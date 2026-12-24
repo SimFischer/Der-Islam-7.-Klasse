@@ -69,13 +69,16 @@
 
 /* Karten verteilen und kurze Fragen */
 .faecher { display: grid; gap: 10px; }
-.fach { min-height: 150px; padding: 8px; display: flex; flex-direction: column; gap: 6px; background: var(--honig); border: 3px solid var(--holz); cursor: pointer; }
+.fach { min-height: 120px; padding: 8px; display: flex; flex-direction: column; gap: 6px; background: var(--honig); border: 3px solid var(--holz); cursor: pointer; }
 .fach b { font-size: 20px; line-height: 1.2; color: var(--petrol); }
 .fach.ueber { background: var(--gold); }
 .vorrat { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
 .karte-wort { min-height: 50px; padding: 5px 12px; font-size: 20px; line-height: 1.2; text-align: left; color: var(--tinte); background: var(--creme); border: 3px solid var(--holz); }
 .karte-wort.gewaehlt { background: var(--gold); }
-.fach .karte-wort { min-height: 0; background: var(--petrol); color: var(--creme); opacity: 1; }
+.fach .karte-wort { min-height: 0; padding: 3px 8px; font-size: 18px; background: var(--petrol); color: var(--creme); opacity: 1; }
+.paare.lang { gap: 50px; }
+.paare.lang .name { font-size: 20px; min-height: 46px; padding: 3px 12px; }
+.tafel:not(.unten) .fuss { position: sticky; bottom: -20px; background: var(--creme); padding: 8px 0 2px; }
 .satz-zeile { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
 .zaehler { font-size: 22px; font-weight: 700; color: var(--petrol); white-space: nowrap; }
 .antworten { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
@@ -150,4 +153,10 @@
   #kirchen-laeden .fluegel { transform: none !important; opacity: 0; transition: opacity .35s; }
   #kirchen-laeden.zu .fluegel { opacity: 1; }
   .stern-knopf.blinkt svg, #zeile.winkt { animation: none; }
+}
+
+@media (max-height: 770px) {
+  .tafel:not(.unten) .vorrat { gap: 6px; margin-top: 10px; }
+  .tafel:not(.unten) .vorrat .karte-wort { min-height: 44px; padding: 3px 10px; }
+  .tafel:not(.unten) .fach { min-height: 104px; }
 }
