@@ -1,0 +1,162 @@
+/* Zusätze für die 3D-Fassung. Farben und Schrift stehen in stil.css. */
+#spiel { isolation: isolate; }
+#raum { position: absolute; inset: 0; overflow: hidden; background: var(--petrol); }
+#leinwand { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; transition: opacity .25s; }
+#an-dingen { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#an-dingen > * { position: absolute; left: 0; top: 0; }
+
+/* Leiste liegt über dem Raum */
+#leiste { pointer-events: none; z-index: 2; }
+#leiste button { pointer-events: auto; }
+.in3d #leiste .knopf.leise { background: var(--petrol); }
+.in3d #leiste .knopf.leise:active { background: var(--petrol-hell); }
+.in3d .stern-knopf { background: var(--petrol); border-radius: 50%; padding: 8px; }
+.stern-knopf.blinkt svg { animation: gold 1.6s var(--ruhig); }
+@keyframes gold { 40% { transform: scale(1.18); filter: brightness(1.4); } }
+
+/* Texte am unteren Rand */
+.tafel.unten { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 46%; padding: 20px 34px calc(18px + env(safe-area-inset-bottom)); gap: 10px; transform: translateY(102%); border-top: 6px solid var(--holz); }
+.tafel.unten.da { transform: none; transition: transform .5s var(--ruhig), visibility 0s; }
+.tafel.unten.sofort { transition: none; }
+.tafel.unten h2 { font-size: 36px; }
+.tafel.unten h2.frage { font-size: 36px; line-height: 1.15; }
+.tafel.unten .wissen { font-size: 24px; line-height: 1.4; max-width: 62em; }
+.tafel.unten .fuss { margin-top: 0; }
+.tafel.unten .fuss .knopf { min-height: 54px; }
+.tafel.unten .fuss .knopf + .knopf { margin-left: 0; }
+
+/* Frage zur Kirche: links Text, rechts die drei Antworten */
+.tafel.unten.breit { display: grid; grid-template-columns: 1fr 1.06fr; column-gap: 34px; row-gap: 8px; align-items: start; max-height: 56%; }
+.breit .kirchen-text { display: grid; gap: 8px; font-size: 22px; line-height: 1.35; }
+.breit .aussage { font-size: 26px; }
+.breit .spalte { min-height: 108px; padding: 8px 6px 6px; gap: 3px; font-size: 22px; }
+.breit .spalte .bilder, .breit .spalte .bilder svg { height: 40px; }
+.breit .spalte .bilder svg { width: 38px; }
+.breit .spalte .wort-urteil { min-height: 24px; }
+.breit .hinweis { font-size: 21px; line-height: 1.3; }
+.breit .unten-links { display: grid; gap: 8px; }
+
+/* Schilder und Buchstaben an Gegenständen */
+#an-dingen .schild { animation: none; white-space: nowrap; font-size: 28px; padding: 6px 20px; }
+#an-dingen .schild.platz { font-size: 22px; padding: 3px 12px; border-width: 3px; }
+.ding-name { white-space: nowrap; font-size: 20px; font-weight: 700; line-height: 1.2; padding: 2px 9px; background: rgba(46, 33, 27, .82); color: var(--creme); }
+.ding-name.zeigen { background: var(--gold); color: var(--tinte); }
+.ding-name.band { background: var(--creme); color: var(--tinte); border: 3px solid var(--holz); }
+.ding-name.gewaehlt { background: var(--gold); outline: 4px solid var(--holz); }
+.ding-name.fest { background: var(--petrol); color: var(--creme); }
+.himmelsbuchstabe { font-size: 26px; font-weight: 700; line-height: 1; color: var(--creme); background: var(--petrol); width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; }
+
+/* Kleines Zahlenschloss an der Spendenkasse */
+.an-kasse { pointer-events: auto; background: var(--creme); border: 5px solid var(--holz); padding: 0 12px; }
+.an-kasse .schloss { gap: 8px; padding: 0; }
+.an-kasse .rad { width: 58px; }
+.an-kasse .dreh { height: 48px; }
+.an-kasse .ziffer { height: 66px; border-width: 3px; }
+.an-kasse .ziffer .jetzt { font-size: 46px; line-height: 60px; }
+.an-kasse .ziffer .nachbar { display: none; }
+.an-kasse .einheit { font-size: 26px; }
+.an-kasse .soll:empty { display: none; }
+
+/* Knöpfe zum Drehen und Pfeil beim Suchen */
+.dreh-knoepfe { display: flex; align-items: center; gap: 12px; margin-right: 12px; }
+.dreh-knoepfe .dreh { width: 60px; height: 54px; box-shadow: inset 0 0 0 2px var(--sand); }
+.dreh-knoepfe .dreh svg { width: 36px; height: 36px; }
+.suchpfeil { position: absolute; right: 24px; top: 40%; display: flex; flex-direction: row-reverse; align-items: center; gap: 8px; padding: 10px 14px; font-size: 22px; font-weight: 700; background: var(--gold); color: var(--tinte); pointer-events: none; }
+.suchpfeil.nach-links { right: auto; left: 24px; flex-direction: row; }
+.suchpfeil svg { width: 40px; height: 40px; }
+.suchpfeil.nach-links svg { transform: scaleX(-1); }
+.suchpfeil[hidden] { display: none; }
+
+/* Karten verteilen und kurze Fragen */
+.faecher { display: grid; gap: 10px; }
+.fach { min-height: 120px; padding: 8px; display: flex; flex-direction: column; gap: 6px; background: var(--honig); border: 3px solid var(--holz); cursor: pointer; }
+.fach b { font-size: 20px; line-height: 1.2; color: var(--petrol); }
+.fach.ueber { background: var(--gold); }
+.vorrat { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.karte-wort { min-height: 50px; padding: 5px 12px; font-size: 20px; line-height: 1.2; text-align: left; color: var(--tinte); background: var(--creme); border: 3px solid var(--holz); }
+.karte-wort.gewaehlt { background: var(--gold); }
+.fach .karte-wort { min-height: 0; padding: 3px 8px; font-size: 18px; background: var(--petrol); color: var(--creme); opacity: 1; }
+.paare.lang { gap: 50px; }
+.paare.lang .name { font-size: 20px; min-height: 46px; padding: 3px 12px; }
+.tafel:not(.unten) .fuss { position: sticky; bottom: -20px; background: var(--creme); padding: 8px 0 2px; }
+.satz-zeile { display: flex; align-items: flex-start; justify-content: space-between; gap: 20px; }
+.zaehler { font-size: 22px; font-weight: 700; color: var(--petrol); white-space: nowrap; }
+.antworten { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.antwort { min-height: 56px; padding: 6px 14px; font-size: 24px; font-weight: 700; color: var(--petrol); background: var(--honig); border: 3px solid var(--holz); }
+.antwort.falsch { opacity: .5; text-decoration: line-through; }
+.antwort.zeigen { background: var(--gold); }
+.antwort.richtig { background: var(--petrol); color: var(--creme); }
+.tafel.unten .aussage { font-size: 28px; }
+.tafel.unten .antworten { margin-top: 8px; }
+.tafel.unten .marken { margin-top: 0; }
+.tafel.unten .marke-knopf { min-height: 54px; padding: 3px 14px; font-size: 20px; }
+
+/* Plan */
+.plan-seite { display: grid; gap: 18px; justify-items: center; }
+.plan { position: relative; width: min(92vw, 128vh); aspect-ratio: 28.8 / 16; }
+.plan > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.knopf.plan-stern { position: absolute; transform: translate(-50%, -28px); min-height: 0; width: 168px; padding: 0; background: none; box-shadow: none; border: 0; display: grid; justify-items: center; color: var(--tinte); font-size: 20px; font-weight: 700; line-height: 1.1; text-align: center; }
+.plan-stern svg { width: 56px; height: 56px; display: block; }
+.plan-stern path { fill: #cdbfa6; stroke: var(--holz); stroke-width: 6; }
+.plan-stern.da path { fill: var(--gold); }
+.plan-stern:disabled { opacity: .45; }
+.plan-zeile { display: flex; align-items: center; gap: 36px; font-size: 24px; color: var(--creme); }
+.plan-ort::before { content: ""; display: inline-block; width: 18px; height: 18px; margin-right: 10px; border-radius: 50%; background: var(--terra); border: 3px solid var(--creme); vertical-align: -3px; }
+
+#hand { position: absolute; right: 24px; bottom: calc(var(--karte, 0px) + 20px); min-height: 52px; font-size: 21px; padding: 6px 22px; }
+#zeile { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); width: max-content; max-width: 84%; padding: 14px 28px; font-size: 25px; line-height: 1.3; text-align: center; background: var(--creme); color: var(--tinte); border: 4px solid var(--holz); pointer-events: none; }
+#zeile.winkt { animation: winken .7s; }
+@keyframes winken { 30%, 70% { background: var(--gold); } }
+
+/* Fensterläden zwischen Moschee und Kirche */
+#kirchen-laeden { position: absolute; inset: 0; perspective: 1500px; z-index: 1; overflow: hidden; }
+#kirchen-laeden .fluegel { position: absolute; top: 0; bottom: 0; width: 50.1%; background: #8a4d29; box-shadow: inset 0 0 0 16px #6b3a1d, inset 0 0 0 20px #c98b50; transition: transform .85s var(--ruhig); }
+#kirchen-laeden .links { left: 0; transform-origin: 0 50%; transform: rotateY(96deg); }
+#kirchen-laeden .rechts { right: 0; transform-origin: 100% 50%; transform: rotateY(-96deg); }
+#kirchen-laeden.zu .fluegel { transform: none; }
+#kirchen-laeden .fluegel svg { position: absolute; inset: 34px; width: calc(100% - 68px); height: calc(100% - 68px); }
+
+/* Der bewegliche Himmel */
+.sonnenweg { display: grid; grid-template-columns: 1fr 2.4fr; gap: 6px 20px; align-items: center; }
+.tageszeit { font-weight: 700; font-size: 26px; color: var(--petrol); }
+.bahn { grid-column: 1 / 3; position: relative; height: 56px; margin: 0 26px; touch-action: none; cursor: grab; }
+.bahn::before { content: ""; position: absolute; left: -26px; right: -26px; top: 23px; height: 10px; background: linear-gradient(90deg, #1d4152 0 18%, #b57f8c 21%, #f4b557 25%, #8cc4d8 36% 64%, #ee8450 75%, #94576a 79%, #1d4152 83%); }
+.bahn .fahne { top: 54px; }
+.sonnenweg .bahn { height: 84px; }
+.sonnenweg .marke-knopf { background: var(--honig); box-shadow: inset 0 0 0 3px var(--holz); }
+.sonne { position: absolute; top: 0; width: 56px; height: 56px; margin-left: -28px; border-radius: 50%; background: var(--gold); border: 4px solid var(--holz); }
+.sonne.mond { background: var(--petrol); box-shadow: inset 13px -4px 0 -2px var(--honig); }
+
+.zacke-zeile { display: flex; align-items: center; gap: 30px; }
+.zacke-zeile .knopf { margin-left: auto; flex: none; }
+.zacke-buchstabe { width: 96px; height: 96px; flex: none; display: grid; place-items: center; font-size: 64px; font-weight: 700; background: var(--gold); }
+#darueber-inhalt .worte .zacke-buchstabe { font-size: 64px; color: #3a2413; }
+
+/* Einfache Ansicht */
+#einfach { position: absolute; inset: 0; }
+#wahl { position: absolute; left: 0; right: 0; top: 84px; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 26px; padding: 26px 40px 34px; align-items: center; }
+.nische { display: grid; gap: 14px; justify-items: center; text-align: center; font-size: 24px; font-weight: 700; line-height: 1.2; }
+.nische .bogenbild { position: relative; width: 100%; height: min(54vh, 32vw); background: var(--gold); clip-path: polygon(0 100%, 0 34%, 3% 25%, 10% 17%, 22% 10%, 36% 5%, 50% 0, 64% 5%, 78% 10%, 90% 17%, 97% 25%, 100% 34%, 100% 100%); }
+.nische .bogenbild i { position: absolute; inset: 6px; background-repeat: no-repeat; clip-path: inherit; }
+.nische:active .bogenbild { background: var(--honig); }
+.nische span { min-height: 2.4em; }
+.nische .fertig-wort { display: block; min-height: 0; font-weight: 400; font-size: 21px; color: var(--gold); }
+
+#leistung { position: absolute; left: 12px; top: 92px; padding: 8px 12px; font: 15px/1.45 Consolas, Menlo, monospace; white-space: pre; background: rgba(46, 33, 27, .85); color: var(--creme); pointer-events: none; z-index: 3; }
+
+@media (max-height: 770px) {
+  .tafel.unten { padding-top: 14px; gap: 8px; }
+  .tafel.unten .wissen { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tafel.unten, .tafel.unten.da { transition: opacity .3s; }
+  #kirchen-laeden .fluegel { transform: none !important; opacity: 0; transition: opacity .35s; }
+  #kirchen-laeden.zu .fluegel { opacity: 1; }
+  .stern-knopf.blinkt svg, #zeile.winkt { animation: none; }
+}
+
+@media (max-height: 770px) {
+  .tafel:not(.unten) .vorrat { gap: 6px; margin-top: 10px; }
+  .tafel:not(.unten) .vorrat .karte-wort { min-height: 44px; padding: 3px 10px; }
+  .tafel:not(.unten) .fach { min-height: 104px; }
+}
