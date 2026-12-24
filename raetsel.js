@@ -379,7 +379,7 @@ const RAETSEL = {
     /* Mit dem Haken wird mancher Kasten höher. Dann wandern die Linien mit. */
     const nachziehen = () => verbunden.forEach(([l, a, b]) => l.setAttribute("d", `M${rand(a)}L${rand(b)}`));
     new ResizeObserver(nachziehen).observe(svg);
-    feld.append(bau("div", { class: "paare" }, svg,
+    feld.append(bau("div", { class: "paare" + (daten.paare.flat().some(t => t.length > 16) ? " lang" : "") }, svg,
       bau("div", { class: "seite" }, bau("p", {}, daten.links), ...links.map(p => p.k)),
       bau("div", { class: "seite" }, bau("p", {}, daten.rechts), ...rechts.map(p => p.k))));
   },

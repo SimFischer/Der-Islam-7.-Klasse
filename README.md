@@ -1,54 +1,61 @@
-# Das Geheimnis des achtzackigen Sterns – begehbare Moschee
+# Das Geheimnis des achtzackigen Sterns
 
-Ein Lernspiel für den Religionsunterricht in Klasse 7. Immer zwei Jugendliche gehen auf einem iPad durch Hof und Gebetsraum einer Moschee und lösen Rätsel.
+Eine Web-App für den Religionsunterricht in Klasse 7. Zwei Kinder spielen an einem iPad im Querformat, erkunden eine Moschee und lösen an acht Stationen Rätsel zur ganzen Einheit. An jeder Station gibt es auch einen Blick in die Kirche. Vor dem Lösungswort kommen zwei Rätsel zur Wiederholung.
 
-**Stand:** Alle acht Stationen und das Finale sind spielbar. Auf einem echten iPad ist das Spiel noch nicht getestet, dafür gibt es eine Liste: [TEST-IPAD.md](TEST-IPAD.md).
+Die Seite besteht nur aus HTML, CSS und JavaScript. Es gibt keine Anmeldung, keine Cookies und kein Tracking. Sie lädt nichts von fremden Servern. Der Spielstand bleibt auf dem iPad.
 
-Das Spiel braucht ein iPad mit iPadOS 15 oder neuer. Läuft die 3D-Ansicht nicht, startet die einfache Ansicht mit Bildern.
+## Ansehen
 
-## Auf dem eigenen Computer ansehen
+`index.html` doppelt anklicken. Das Fenster muss breiter als hoch sein.
 
-Ein Doppelklick auf `index.html` reicht nicht, weil der Browser die 3D-Dateien dann nicht lädt. Es braucht einen kleinen Webserver:
+| Am Ende der Adresse | Was passiert |
+| --- | --- |
+| `?alles` | Alle Stationen sind gelöst, das Finale lässt sich sofort testen. Der echte Spielstand bleibt erhalten. |
+| `?bearbeiten` | Stationen auf den Bildern verschieben |
 
-- **Windows:** Doppelklick auf `start.cmd`. Der Browser öffnet sich von selbst. Das schwarze Fenster offen lassen, zum Beenden schließen.
-- **Mac oder Linux mit Python:** im Ordner `python3 -m http.server 8123` eingeben und `http://localhost:8123/` öffnen.
+Beispiel: `index.html?alles`
 
-Der Server ist nur auf diesem Computer erreichbar. Für das iPad braucht es GitHub Pages.
+## Texte ändern
 
-## Mit GitHub Pages veröffentlichen
+Alle Texte, Fragen, Tipps und Lösungen stehen in `inhalte.js`.
 
-1. Im Repository **Settings → Pages** öffnen.
-2. Bei **Source** „Deploy from a branch“ wählen, darunter **main** und **/(root)**, dann **Save**.
-3. Nach ein bis zwei Minuten steht oben auf derselben Seite die Adresse.
+1. Die Datei mit einem Texteditor öffnen, zum Beispiel mit dem Windows-Editor.
+2. Nur den Text zwischen den Zeichen \` und \` ändern. Diese Zeichen und die Kommas müssen stehen bleiben.
+3. Speichern und die Seite neu laden.
 
-## Zusätze zur Adresse
+Bleibt die Seite danach leer oder petrolfarben, fehlt meistens eines dieser Zeichen oder ein Komma.
 
-| Zusatz | Wirkung |
-|---|---|
-| `?leistung` | zeigt oben links Bilder pro Sekunde, Zeichenaufrufe und Dreiecke |
-| `?alles` | alle Stationen gelten als gelöst, der Spielstand bleibt unberührt |
-| `?leistung&alles` | beides zusammen |
-| `?bearbeiten` | zeigt Standort und Blickrichtung der Kamera, passend zu `stationen.js` |
+Das Lösungswort im Finale und die Buchstaben der Stationen müssen zusammenpassen.
 
-## Etwas ändern
+## Bilder austauschen
 
-| Was | Datei |
-|---|---|
-| Texte, Fragen, Antworten, Tipps | `inhalte.js` |
-| Positionen, Blickpunkte, Wege, Bilder | `stationen.js`, alle Maße in Metern |
-| Gebäude und Gegenstände | `moschee.js`, `kirche3d.js`, `bauteile.js` |
-| Möbel und Alltagsgegenstände | `einrichtung.js` |
-| Kacheln, Teppich, Holz | `muster.js` |
-| Himmel und Tageszeit | `himmel.js` |
-| Kamera, Tippen, Tragen, Bildrate | `welt.js` |
-| Spielablauf in 3D | `spiel3d.js` |
-| Rätsel in 3D | `raetsel3d.js` |
-| Rätsel in der einfachen Ansicht | `raetsel.js` |
-| Start, Pause, Code, einfache Ansicht | `app.js` |
+1. Das neue Bild in den Ordner `assets` legen. Dateinamen am besten klein und ohne Leerzeichen und Umlaute schreiben.
+2. Oben in `stationen.js` den Dateinamen ändern.
+3. Hof, Gebetsraum und Kirche brauchen das Querformat 3:2, am besten mindestens 2400 Pixel breit. Die Ausblicke im Fenster brauchen das Hochformat 2:3.
 
-Der Spielstand liegt nur im Browser des iPads. Es werden keine Daten verschickt und keine fremden Server aufgerufen.
+## Stationen verschieben
 
-## Lizenzen
+1. Die Seite mit `?bearbeiten` öffnen, am besten am Computer.
+2. Die Rahmen verschieben. An der Ecke unten rechts ändert man die Größe.
+3. „Text kopieren“ antippen.
+4. In `stationen.js` alles ab `const STATIONEN` durch den kopierten Text ersetzen und speichern.
 
-- three.js r182, MIT-Lizenz: `vendor/three/LICENSE`
-- Schrift Philosopher, SIL Open Font License: `assets/lizenz-philosopher.txt`
+## Veröffentlichen mit GitHub Pages
+
+1. Alle Dateien in das Repository hochladen. `index.html` muss ganz oben liegen, nicht in einem Unterordner.
+2. Im Repository auf **Settings** und dann auf **Pages** gehen.
+3. Unter **Source** „Deploy from a branch“ wählen, darunter den Branch `main` und den Ordner `/ (root)`. Mit **Save** speichern.
+4. Nach ein paar Minuten steht die Adresse der Seite oben auf derselben Seite.
+
+Nach jeder Änderung die Dateien neu hochladen und etwas warten. Zeigt ein iPad noch die alte Fassung, hilft es, die Seite neu zu laden.
+
+**Wichtig:** Wer das Repository oder die Dateien der Seite öffnet, kann in `inhalte.js` die Lösungen lesen. Namen von Schule oder Kindern gehören nicht hinein.
+
+## Im Unterricht
+
+- Die Seite braucht WLAN nur beim Laden. Solange sie offen bleibt, läuft sie ohne Netz weiter.
+- Unter „Pause“ steht ein Code aus vier Zeichen. Damit kann ein Team am nächsten Tag auf einem anderen iPad weiterspielen.
+
+## Schrift
+
+Philosopher, Lizenz in `assets/lizenz-philosopher.txt`.

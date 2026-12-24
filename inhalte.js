@@ -23,7 +23,7 @@ const INHALTE = {
   },
 
   einstieg: {
-    text: `Die Tür der Moschee ist noch zu. Darüber hängt ein Stern, aber seine acht Zacken fehlen. Findet sie. Jede Zacke bringt euch einen Buchstaben.`,
+    text: `Die Tür der Moschee steht offen. An der Wand hängt ein Stern, aber seine acht Zacken fehlen. Findet sie. Jede Zacke bringt euch einen Buchstaben.`,
     knopf: `Hineingehen`
   },
 
@@ -85,12 +85,13 @@ const INHALTE = {
 
   finale: {
     knopf: `Zum Finale`,
-    licht: `Alle acht Zacken leuchten, und der Stern scheint durch die Tür. Auf dem Teppich liegt noch ein Geheimnis. Zeigt, was ihr über den Islam gelernt habt.`,
+    anfang: `Ihr habt alle acht Zacken gefunden. Bevor ihr das Wort legt, zeigt, was ihr über den Islam gelernt habt.`,
     los: `Los`,
     raetsel: [
       {
         art: "sortieren",
         frage: `Was sagen Christen und Muslime über Gott?`,
+        anleitung: `Tippt eine Karte an und dann ihr Feld.`,
         spalten: [`nur Christen`, `beide`, `nur Muslime`],
         karten: [
           { text: `Er wird in Jesus Mensch.`, spalte: 0 },
@@ -121,12 +122,11 @@ const INHALTE = {
           { text: `Die meisten Muslime sind Araber.`, richtig: 1, erklaerung: `Die meisten leben in Asien, zum Beispiel in Indonesien und Pakistan.` },
           { text: `Alle Musliminnen tragen ein Kopftuch.`, richtig: 1, erklaerung: `Manche tragen eines, andere nicht.` },
           { text: `Islam und Islamismus sind dasselbe.`, richtig: 1, erklaerung: `Der Islam ist eine Religion. Islamismus ist eine politische Richtung, die sich auf ihn beruft.` },
-          { text: `Jede Moschee hat einen Turm.`, richtig: 1, erklaerung: `Diese hier hat keinen.` }
+          { text: `Jede Moschee hat einen Turm.`, richtig: 1, erklaerung: `Viele haben keinen, auch in Deutschland.` }
         ],
         erklaerung: `Zu jedem Satz gehört ein Buchstabe. Jetzt fehlt nur noch das Wort.`
       }
     ],
-    anleitung3d: `Tippt die Buchstaben auf dem Teppich nacheinander an.`,
     frage: `Welches Wort steckt in den acht Zacken?`,
     anleitung: `Tippt die Buchstaben nacheinander an oder zieht sie auf ihren Platz.`,
     unvollstaendig: `Legt erst alle acht Buchstaben.`,
@@ -142,43 +142,6 @@ const INHALTE = {
     zurueck: `Zurück in die Moschee`
   },
 
-  /* ----------------------------------------------------------------
-     NUR IN DER 3D-FASSUNG
-     ---------------------------------------------------------------- */
-  raum3d: {
-    bauen: `Die Moschee wird gebaut.`,
-    anfang: `Wischt, um euch umzusehen. Tippt auf einen Stern am Boden, um dorthin zu gehen.`,
-    schuhe: `Stellt eure Schuhe ins Regal.`,
-    schuheZiel: `Tippt auf das Regal.`,
-    schuheFertig: `Jetzt könnt ihr hineingehen.`,
-    schuhpaar: `ein Paar Schuhe`,
-    zuruecklegen: `Zurücklegen`,
-    verlassen: `Zurück`,
-    nochmal: `Rätsel noch einmal`,
-    wechsel: `Jetzt ist die andere Person am iPad.`,
-    tafelHinweis: `Tippt eine Holztafel an und dann die Tür.`,
-    sortHinweis: `Tippt ein Teil an und dann seinen Platz.`,
-    naeher: `Geht näher heran.`,
-    fehltNoch: `Es fehlt noch etwas.`,
-    gefundenZahl: `Gefunden:`,
-    setzen: [`Hier beginnt das Fasten`, `Hier endet das Fasten`],
-    himmelsrichtungen: [`N`, `O`, `S`, `W`],
-    schaut: `Dort entlang`,
-    plan: `Plan`,
-    planText: `Tippt auf einen Stern, um dorthin zu gehen.`,
-    planOrt: `Ihr seid hier.`,
-    zurKirche: `In die Kirche schauen`,
-    zurMoschee: `In die Moschee schauen`,
-    sonneZiehen: `Zieht die Sonne über den Himmel.`,
-    tageszeiten: [`Nacht`, `Morgendämmerung`, `Sonnenaufgang`, `Vormittag`, `Mittag`, `Nachmittag`, `Sonnenuntergang`, `Abenddämmerung`],
-    einfach: `Einfache Ansicht`,
-    nach3d: `In die 3D-Moschee`,
-    einfachHinweis: `Tippt eine Station an.`,
-    gefunden: `Zacke gefunden`,
-    langsam: `Die 3D-Moschee läuft auf diesem iPad langsam. In der einfachen Ansicht geht es genauso weiter.`,
-    verloren: `Die 3D-Moschee kann gerade nicht gezeigt werden. In der einfachen Ansicht geht es genauso weiter.`,
-    in3dBleiben: `In 3D bleiben`
-  },
   /* ----------------------------------------------------------------
      DIE STATIONEN
      ---------------------------------------------------------------- */
@@ -205,19 +168,16 @@ const INHALTE = {
           erklaerung: `Das heißt: Und mit euch sei Friede. „Islam“ ist mit „Salam“ verwandt. Man übersetzt es oft mit Hingabe an Gott.`
         },
         {
-          // "ding" ist der Gegenstand in der 3D-Moschee
           art: "mehrfach",
           frage: `Der Teppich drinnen soll sauber bleiben. Was bleibt draußen?`,
           anleitung: `Tippt alles an, was draußen bleibt.`,
-          anleitung3d: `Tippt ein Ding an und dann das Regal oder den Korb.`,
           antworten: [
-            { text: `blaue Schuhe`, ding: "schuh0", richtig: true },
-            { text: `Gebetskette`, ding: "kette" },
-            { text: `rote Schuhe`, ding: "schuh1", richtig: true },
-            { text: `Fußball`, ding: "ball", richtig: true },
-            { text: `Gebetsteppich`, ding: "rolle" }
+            { text: `blaue Schuhe`, richtig: true },
+            { text: `Gebetskette` },
+            { text: `rote Schuhe`, richtig: true },
+            { text: `Fußball`, richtig: true },
+            { text: `Gebetsteppich` }
           ],
-          ziele: [`bleibt draußen`, `darf hinein`],
           tipps: [
             `Woran klebt Schmutz von der Straße?`,
             `Drei Dinge bleiben draußen, zwei braucht man zum Beten.`
@@ -247,9 +207,6 @@ const INHALTE = {
           // "anfang" sagt, wie die Teile am Anfang liegen (0 ist das erste Teil).
           art: "reihenfolge", form: "reihe",
           frage: `Bringt die vier Bilder in die richtige Reihenfolge.`,
-          suchen3d: `Vier Kacheln fehlen am Waschplatz. Sie liegen hier im Hof. Findet sie.`,
-          frage3d: `Womit fängt man an? Hängt die Kacheln von links nach rechts über die Wasserhähne.`,
-          pruefen3d: `Wasser aufdrehen`,
           anleitung: `Zieht ein Bild auf ein anderes, dann tauschen sie den Platz. Ihr könnt sie auch nacheinander antippen.`,
           teile: [
             { text: `Gesicht`, bild: "gesicht" },
@@ -286,8 +243,6 @@ const INHALTE = {
       raetsel: [
         {
           art: "schloss",
-          schild3d: `4000 Euro von Frau Yıldız`,
-          frage3d: `Jede der 40 Münzen steht für 100 Euro. Wie viel Zakat gibt Frau Yıldız?`,
           frage: `Frau Yıldız hat 4000 Euro gespart. Wie viel Zakat gibt sie?`,
           loesung: "100",
           einheit: `Euro`,
@@ -296,14 +251,11 @@ const INHALTE = {
             `Ein Prozent sind 40 Euro. Ihr braucht zweieinhalb davon.`
           ],
           erklaerung: `Ein Prozent sind 40 Euro. Zweieinhalb mal 40 Euro sind 100 Euro.`,
-          erklaerung3d: `Zweieinhalb mal 40 Euro sind 100 Euro. Das ist eine Münze. 39 bleiben liegen.`
         },
         {
           art: "mehrfach",
           frage: `Zakat ist eine der fünf Säulen. Welche fünf tragen den Islam?`,
           anleitung: `Tippt die fünf Säulen an.`,
-          frage3d: `Das Dach steht schief. Welche fünf Säulen tragen den Islam?`,
-          anleitung3d: `Tippt ein Brett an und dann eine Säule.`,
           antworten: [
             { text: `Salat: Gebet`, richtig: true },
             { text: `Hidschab: Kopftuch` },
@@ -341,7 +293,6 @@ const INHALTE = {
           art: "himmel",
           frage: `Wann beginnt das Fasten am Tag, wann endet es?`,
           anleitung: `Setzt beide Marken an den Himmel.`,
-          anleitung3d: `Zieht die Sonne über den Himmel und setzt beide Marken.`,
           zeiten: [`Mitternacht`, `Morgendämmerung`, `Sonnenaufgang`, `Mittag`, `Nachmittag`, `Sonnenuntergang`, `Nacht`],
           marken: [
             { name: `Beginn`, richtig: 1 },   // Morgendämmerung (gezählt ab 0)
@@ -357,8 +308,6 @@ const INHALTE = {
           art: "mehrfach",
           frage: `Wer muss nicht fasten?`,
           anleitung: `Tippt alle an, die passen.`,
-          frage3d: `Es ist Mittag im Ramadan. Wer muss nicht fasten?`,
-          anleitung3d: `Tippt die Platzkarten an und stellt dort einen Teller hin.`,
           antworten: [
             { text: `ein kleines Kind`, richtig: true },
             { text: `ein gesunder Erwachsener` },
@@ -395,9 +344,6 @@ const INHALTE = {
           art: "kompass",
           frage: `Dreht den Teppich, bis er nach Mekka zeigt.`,
           anleitung: `Die Spitze auf dem Teppich zeigt die Richtung.`,
-          anleitung3d: `Zieht am Teppich. Der Kompass zeigt Norden, die Landkarte hängt neben der Tür.`,
-          zurKarte: `Landkarte ansehen`, zumTeppich: `Zurück zum Teppich`,
-          erklaerung3d: `Von hier aus liegt Mekka im Südosten. Die Nische in der Wand zeigt nach Mekka. Der ganze Raum ist danach gebaut.`,
           richtungen: [`Norden`, `Nordosten`, `Osten`, `Südosten`, `Süden`, `Südwesten`, `Westen`, `Nordwesten`],
           hier: `Schleswig-Holstein`,
           dort: `Mekka`,
@@ -412,8 +358,7 @@ const INHALTE = {
           // Links stehen die Orte in der Reihenfolge des Weges, rechts das, was die Pilger dort tun.
           art: "paare",
           frage: `Einmal im Leben nach Mekka: Was tun die Pilger wo?`,
-          frage3d: `Hier steht der Weg der Pilger als Modell. Was tun sie wo?`,
-          anleitung3d: `Tippt eine Holztafel an und dann den Ort.`,
+          anleitung: `Tippt einen Ort an und dann, was die Pilger dort tun.`,
           links: `Der Weg der Pilger`,
           rechts: `Das tun sie dort`,
           paare: [
@@ -435,6 +380,7 @@ const INHALTE = {
           // "spalte" sagt, wohin die Karte gehört (gezählt ab 0)
           art: "sortieren",
           frage: `Vier Wörter für Gott. Welches gehört zu welcher Sprache?`,
+          anleitung: `Tippt eine Karte an und dann ihr Feld.`,
           spalten: [`Arabisch: Christen und Muslime`, `Maltesisch: Katholiken auf Malta`, `Hebräisch: Altes Testament`, `Aramäisch: Sprache Jesu`],
           karten: [
             { text: `Elohim`, spalte: 2 },
@@ -470,7 +416,6 @@ const INHALTE = {
           // "richtig" ist die Nummer der Antwort (gezählt ab 0)
           art: "fragen",
           frage: `Welcher der 99 Namen passt zu diesem Moment?`,
-          anleitung3d: `Tippt die Perle mit dem passenden Namen an.`,
           antworten: [`Der König`, `Der Allhörende`, `Der Schöpfer`, `Der Ewige`, `Der Vergebende`, `Der Gerechte`],
           fragen: [
             { text: `Samira hat ihre Schwester angelogen. Jetzt tut es ihr leid.`, richtig: 4, tipp: `Sie wünscht sich, dass Gott ihr nicht mehr böse ist.` },
@@ -483,6 +428,7 @@ const INHALTE = {
         {
           art: "sortieren",
           frage: `Welche Namen passen zusammen?`,
+          anleitung: `Tippt eine Karte an und dann ihr Feld.`,
           spalten: [`Gott ist mächtig`, `Gott ist gut`, `Gott weiß alles`],
           karten: [
             { text: `Der Allsehende`, spalte: 2 },
@@ -503,8 +449,6 @@ const INHALTE = {
         },
         {
           art: "auswahl", form: "kacheln",
-          suchen3d: `Vier Kacheln mit Namen hängen an den Wänden. Eine gehört nicht zu den 99 Namen. Geht hin und nehmt sie ab.`,
-          kirche3d: `Hier passt die Kachel. Tippt auf das leere Feld.`,
           frage: `Eine gehört nicht zu den 99 Namen. Welche?`,
           antworten: [
             { text: `Der Barmherzige` },
@@ -559,12 +503,12 @@ const INHALTE = {
             `Medina kommt nach der ersten Offenbarung und vor der Rückkehr.`
           ],
           loesung: `Die Zahlen zeigen, auf welche Stufe jedes Ereignis gehört. Stufe 1 ist unten.`,
-          frage3d: `Hängt Mohammeds Leben an das Geländer, das Älteste nach unten.`,
           erklaerung: `Auf den Stufen seht ihr jetzt die Jahreszahlen. Die Auswanderung 622 heißt Hidschra. Mit ihr beginnt die islamische Zeitrechnung.`
         },
         {
           art: "sortieren",
           frage: `In Medina ist Mohammed Prophet und Politiker. Was gehört wohin?`,
+          anleitung: `Tippt eine Karte an und dann ihr Feld.`,
           spalten: [`als Prophet`, `als Politiker`],
           karten: [
             { text: `schließt einen Vertrag`, spalte: 1 },
@@ -601,7 +545,6 @@ const INHALTE = {
         {
           art: "paare",
           frage: `Welche Namen gehören zusammen? Verbindet sie.`,
-          anleitung3d: `Tippt unten ein Leseband an und dann oben den Namen aus der Bibel.`,
           links: `Im Koran`,
           rechts: `In der Bibel`,
           paare: [
@@ -621,8 +564,9 @@ const INHALTE = {
           erklaerung: `Viele Personen kommen in Koran und Bibel vor. Auf Abraham berufen sich Juden, Christen und Muslime.`
         },
         {
-          art: "sortieren", stil: "buch",
+          art: "sortieren",
           frage: `Bibel, Koran oder beide? Räumt das Regal ein.`,
+          anleitung: `Tippt eine Karte an und dann ihr Feld.`,
           spalten: [`Bibel`, `beide`, `Koran`],
           karten: [
             { text: `Noah baut ein Schiff`, spalte: 1 },
