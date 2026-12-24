@@ -1,16 +1,18 @@
-/* Was in der 3D-Moschee passiert: gehen, tragen, Schuhe, Stationen. */
+/* Was in der 3D-Moschee passiert: gehen, Stationen betreten, Zacken finden.
+   Die einzelnen Rätsel stehen in raetsel3d.js. */
 import { weltBauen } from "./welt.js";
+import { raetselBauen } from "./raetsel3d.js";
 export { phase } from "./himmel.js";
 
 export function spielBauen(app) {
-  const { T, stand, warte, ruhig, knopf, unten, zeile, $ } = app, D = T.raum3d;
+  const { T, stand, warte, ruhig, knopf, unten, zeile, bau, $ } = app, D = T.raum3d, FINALE = 9;
   const welt = weltBauen($("leinwand"), {
     ruhig, leistung: app.leistung, beiVerlust: app.beiVerlust, beiZurueck: app.beiZurueck, beiLangsam: app.beiLangsam
   });
-  const { hof, innen, k } = welt, V = (x, y, z) => new welt.T.Vector3(x, y, z);
+  const { hof, innen, kirche, k } = welt, V = (x, y, z) => new welt.T.Vector3(x, y, z);
 
-  let modus = "gehen", nr = 0, schritt = "";
-  const geloest = n => stand().geloest.includes(n);
+  let modus = "gehen", nr = 0, schritt = "", sucht = false, sortiert = false;
+  const geloest = n => stand().geloest.includes(n), alleDa = () => stand().geloest.length === 8;
   const augen = p => [WEGPUNKTE[p].ort[0], AUGENHOEHE, WEGPUNKTE[p].ort[1]];
   const punkt = () => WEGPUNKTE[stand().punkt] ? stand().punkt : ANFANG.punkt;
   const raumDa = r => { const h = WEGPUNKTE[punkt()].raum; return h === "tuer" || h === r; };
@@ -27,7 +29,7 @@ export function spielBauen(app) {
   welt.beiWischen = () => gelerntHaben("schauen");
 
   /* ---------------- Gehen ---------------- */
-  const erreichbar = p => WEGPUNKTE[punkt()].zu.includes(p) && (WEGPUNKTE[p].raum === "hof" || geloest(1));
+  const erreichbar = p => WEGPUNKTE[punkt()].zu.includes(p) && (WEGPUNKTE[p].raum === "hof" || geloest(1)) && (!sucht || WEGPUNKTE[p].raum === WEGPUNKTE[punkt()].raum);
   async function gehen(p) {
     if (p === "tuer" && WEGPUNKTE[punkt()].raum === "hof" && !alleSchuhe()) { zeile(D.schuhe, "schuhe", true); return; }
     gelerntHaben("gehen");
@@ -42,11 +44,20 @@ export function spielBauen(app) {
   /* Stellt alles so hin, wie es zum Spielstand passt. */
   function zeigen() {
     const frei = modus === "gehen";
-    for (const [p, n] of Object.entries(welt.wege)) n.visible = frei && erreichbar(p);
+    for (const [p, n] of Object.entries(welt.wege)) n.visible = (frei || sucht) && erreichbar(p);
     for (const [n, s] of Object.entries(welt.scheine)) s.visible = frei && !geloest(Number(n)) && raumDa(ORTE[n].raum);
-    hof.schuhe.forEach((g, i) => { if (welt.hand !== schuhTeile[i] && schuheDrin(i)) { g.position.set(...PLAETZE[i]); g.rotation.set(0, 0, 0); } else if (welt.hand !== schuhTeile[i]) { g.position.copy(schuhAnfang[i].ort); g.quaternion.copy(schuhAnfang[i].dreh); } });
-    hof.staender.visible = schritt === "gruss";
-    hof.tafeln.forEach((t, i) => { t.visible = schritt === "gruss" || (schritt === "gruss-fertig" && T.stationen[1].raetsel[0].antworten[i].richtig); });
+    if (!sortiert) for (const [name, d] of Object.entries(DINGE)) {
+      if (welt.hand && welt.hand.netz === d.netz) continue;
+      const weg = d.schuh === undefined ? geloest(1) || alleSchuhe() : schuheDrin(d.schuh), l = weg ? d.ende : d.anfang;
+      d.netz.position.copy(l.ort); d.netz.quaternion.copy(l.q); d.netz.scale.setScalar(1);
+    }
+    if (schritt !== "raetsel") {
+      hof.staender.visible = false; hof.tafeln.forEach(t => { t.visible = false; });
+      hof.muenze.visible = !geloest(3); hof.deckel.rotation.x = 0;
+      innen.gebetsteppich.rotation.set(0, geloest(5) ? 0 : 2.2, 0);
+    }
+    kirche.tuch.visible = nr === 4; kirche.felder.visible = nr === 6;
+    r3.schein.visible = alleDa();
     lichterStellen();
     welt.neu(); app.leiste();
   }
@@ -58,19 +69,26 @@ export function spielBauen(app) {
     innen.grundlicht.intensity = 2.3 + menge * .08;
   }
 
-  /* ---------------- Bewegliche Dinge ---------------- */
-  const PLAETZE = [[-2.75, .125, .6], [-2.25, .125, .6]];
-  const schuhAnfang = hof.schuhe.map(g => ({ ort: g.position.clone(), dreh: g.quaternion.clone() }));
-  const schuhTeile = hof.schuhe.map((netz, i) => ({ netz, schuh: i, gross: .75, schraeg: .5, name: D.schuhpaar }));
-  const tafelTeile = hof.tafeln.map((netz, i) => ({ netz, tafel: i, gross: .3, seite: .16, name: T.stationen[1].raetsel[0].antworten[i].text }));
+  /* ---------------- Bewegliche Dinge an der Tür ---------------- */
+  const lage = (ort, dreh = [0, 0, 0]) => ({ ort: V(...ort), q: new welt.T.Quaternion().setFromEuler(new welt.T.Euler(...dreh)) });
+  const anfang = g => ({ ort: g.position.clone(), q: g.quaternion.clone() });
+  const DINGE = {
+    schuh0: { netz: hof.schuhe[0], schuh: 0, anfang: anfang(hof.schuhe[0]), ende: lage([-2.75, .125, .6]) },
+    schuh1: { netz: hof.schuhe[1], schuh: 1, anfang: anfang(hof.schuhe[1]), ende: lage([-2.25, .125, .6]) },
+    ball: { netz: hof.dinge.ball, anfang: anfang(hof.dinge.ball), ende: lage([-2.5, 1.205, .6]) },
+    rolle: { netz: hof.dinge.rolle, anfang: anfang(hof.dinge.rolle), ende: lage([1.58, .42, .46], [.12, 0, .16]) },
+    kette: { netz: hof.dinge.kette, anfang: anfang(hof.dinge.kette), ende: lage([1.67, .385, .62], [.35, 0, -.1]) }
+  };
+  const schuhTeile = [0, 1].map(i => ({ netz: hof.schuhe[i], schuh: i, gross: .75, schraeg: .5 }));
   welt.beiHand = teil => { $("hand").hidden = !teil; };
   $("hand").textContent = D.zuruecklegen;
   $("hand").addEventListener("click", () => { if (!welt.gesperrt) welt.zuruecklegen(); });
 
+  /* Nach dem Einstieg mit Code stehen die Schuhe wieder vor der Tür. */
   async function schuheAbstellen() {
     const i = welt.hand.schuh;
     stand().schuhe.push(i); app.speichern();
-    await welt.ablegenBei(PLAETZE[i]);
+    await welt.ablegenBei(DINGE["schuh" + i].ende.ort.toArray());
     if (alleSchuhe()) zeile(D.schuheFertig, "schuhe");
     zeigen();
   }
@@ -78,108 +96,102 @@ export function spielBauen(app) {
   /* ---------------- Was man antippen kann ---------------- */
   const kastenUm = (netz, x, y, z) => [[netz.position.x - x, netz.position.y - y, netz.position.z - z], [netz.position.x + x, netz.position.y + y, netz.position.z + z]];
   const ziele = [];
-  for (const p of Object.keys(WEGPUNKTE)) ziele.push({ art: "weg", liegt: true, radius: .36, punkt: () => welt.wege[p].position, aktiv: () => modus === "gehen" && !welt.hand && erreichbar(p), tun: () => gehen(p) });
+  for (const p of Object.keys(WEGPUNKTE)) ziele.push({ art: "weg", liegt: true, radius: .36, punkt: () => welt.wege[p].position, aktiv: () => (modus === "gehen" || sucht) && welt.wo === "moschee" && !welt.hand && erreichbar(p), tun: () => gehen(p) });
   for (const n of Object.keys(ORTE).map(Number)) for (const box of [ORTE[n].treffer, ORTE[n].treffer2]) if (box)
     ziele.push({ art: "station", box, aktiv: () => modus === "gehen" && !welt.hand && raumDa(ORTE[n].raum) && !(n === 1 && box === ORTE[1].treffer2 && geloest(1)), tun: () => station(n) });
   schuhTeile.forEach((teil, i) => ziele.push({ art: "teil", teil, get box() { return kastenUm(teil.netz, .2, .16, .2); }, aktiv: () => modus === "gehen" && geloest(1) && !schuheDrin(i) && !welt.hand && raumDa("hof"), tun: () => { welt.nehmen(teil); zeile(D.schuheZiel, "schuhe"); } }));
-  ziele.push({ art: "ziel", box: [[-3.3, 0, .3], [-1.7, 1.3, 1]], aktiv: () => !!welt.hand && welt.hand.schuh !== undefined, tun: schuheAbstellen });
-  tafelTeile.forEach(teil => ziele.push({ art: "teil", teil, get box() { return kastenUm(teil.netz, .8, .17, .03); }, aktiv: () => schritt === "gruss" && !welt.hand, tun: () => welt.nehmen(teil) }));
-  ziele.push({ art: "ziel", box: [[-1.1, 1, -.2], [1.1, 3.3, .1]], aktiv: () => schritt === "gruss" && !!welt.hand, tun: () => tafelAnhaengen() });
+  ziele.push({ art: "ziel", box: [[-3.3, 0, .3], [-1.7, 1.3, 1]], aktiv: () => schuhTeile.includes(welt.hand), tun: schuheAbstellen });
   welt.ziele = ziele;
 
-  /* ---------------- Stationen ---------------- */
-  let vorher = null, abbau = [];
-  const aufraeumen = () => { abbau.forEach(f => f()); abbau = []; };
-  const blickNach = () => { const c = Math.cos(k.nick); return [k.ort.x - Math.sin(k.gier) * c, k.ort.y + Math.sin(k.nick), k.ort.z - Math.cos(k.gier) * c]; };
-
-  async function station(n) {
-    modus = "station"; nr = n; schritt = "";
-    vorher = { ort: k.ort.toArray(), blick: blickNach() };
-    zeile(""); sterneAus(); app.leiste();
-    const s = T.stationen[n];
-    const inhalt = [app.bau("h2", {}, s.name), app.bau("p", { class: "wissen" }, s.wissen)];
-    if (n === 1 && !geloest(1)) inhalt.push(app.bau("div", { class: "fuss" }, knopf(T.hilfe.zumRaetsel, () => gruss())));
-    else if (n === 1) inhalt.push(app.bau("div", { class: "fuss" }, knopf(D.nochmal, nochmal), knopf(D.verlassen, verlassen)));
-    else {
-      if (n === 4) inhalt.push(sonnenweg());
-      else inhalt.push(app.bau("p", { class: "baustelle" }, D.baustelle));
-      inhalt.push(app.bau("div", { class: "fuss" }, knopf(D.verlassen, verlassen)));
+  /* ---------------- Was die Rätsel brauchen ---------------- */
+  let vorher = null, abbau = [], lauf = 0, letzteKarte = [];
+  const aufraeumen = () => { lauf++; abbau.reverse().forEach(f => f()); abbau = []; sucht = false; if (welt.hand) welt.zuruecklegen(); };
+  const weg = f => abbau.push(f);
+  /* Sternchen am Bildrand: hilft, wenn beim Suchen lange nichts gefunden wird */
+  function suchhilfe(orte) {
+    let zeit = 0;
+    const licht = [], pfeil = bau("div", { class: "suchpfeil", hidden: true, html: `<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M14 6L28 20L14 34" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>` }, bau("span", {}, D.schaut));
+    $("raum").append(pfeil);
+    const an = () => { orte().forEach((o, i) => { if (!licht[i]) { const s = new welt.T.Sprite(new welt.T.SpriteMaterial({ map: welt.muster.schein, transparent: true, depthWrite: false, depthTest: false, blending: welt.T.AdditiveBlending, opacity: .55 })); s.scale.setScalar(1.7); s.renderOrder = 5; licht.push(s); (o.z > 0 ? hof : innen).szene.add(s); } licht[i].position.copy(o); licht[i].visible = true; }); };
+    const aus = () => { licht.forEach(s => { s.visible = false; }); pfeil.hidden = true; welt.neu(); };
+    const uhr = setInterval(() => {
+      if (!welt.laeuft || !sucht) return;
+      zeit++;
+      if (zeit === 45) { an(); welt.neu(); }
+      if (zeit < 90 || !orte().length) { pfeil.hidden = true; return; }
+      const o = orte().slice().sort((a, b) => a.distanceTo(k.ort) - b.distanceTo(k.ort))[0], dx = o.x - k.ort.x, dz = o.z - k.ort.z;
+      const w = Math.atan2(-dx, -dz) - k.gier, d = Math.atan2(Math.sin(w), Math.cos(w));
+      pfeil.hidden = Math.abs(d) < .6; pfeil.classList.toggle("nach-links", d > 0);
+    }, 1000);
+    weg(() => { clearInterval(uhr); licht.forEach(s => { s.removeFromParent(); s.material.dispose(); }); pfeil.remove(); welt.neu(); });
+    return { gefunden() { zeit = 0; aus(); } };
+  }
+  const k3 = {
+    welt, app, hof, innen, kirche, D, DINGE, weg, aufraeumen, suchhilfe,
+    ziel(z) {
+      const war = z.aktiv, da = lauf; z.aktiv = () => da === lauf && welt.wo === (z.kirche ? "kirche" : "moschee") && war();
+      ziele.push(z); weg(() => ziele.splice(ziele.indexOf(z), 1));
+    },
+    karte(kinder) { letzteKarte = kinder; unten(kinder); },
+    vorFuss(el) { letzteKarte[letzteKarte.length - 1].prepend(el); },
+    async warte(ms) { const da = lauf; await warte(ms); return da === lauf; },
+    sortiertGerade(an) { sortiert = an; },
+    suchtGerade: () => sucht,
+    suchen(an) {
+      sucht = an;
+      if (an && WEGPUNKTE[punkt()].raum !== ORTE[nr].raum) stand().punkt = ORTE[nr].raum === "hof" ? "vorDerTuer" : "vorne";
+      zeigen();
+    },
+    zumSuchen() {
+      const [x, , z] = augen(punkt());
+      return welt.fahren(augen(punkt()), ORTE[nr].raum === "hof" ? (z < 5 ? [0, 1, 13] : [0, 1, 0]) : [x < 0 ? 6.9 : -6.9, 1.9, -7]);
     }
-    unten(inhalt);
+  };
+  const r3 = raetselBauen(k3);
+
+  /* ---------------- Stationen ---------------- */
+  const blickNach = () => { const c = Math.cos(k.nick); return [k.ort.x - Math.sin(k.gier) * c, k.ort.y + Math.sin(k.nick), k.ort.z - Math.cos(k.gier) * c]; };
+  const fuss = (...kinder) => bau("div", { class: "fuss" }, ...kinder);
+  function betreten(n) {
+    modus = "station"; nr = n; schritt = ""; vorher = { punkt: punkt(), ort: k.ort.toArray(), blick: blickNach() };
+    zeile(""); zeigen(); sterneAus();
+  }
+  async function station(n) {
+    betreten(n);
+    const s = T.stationen[n];
+    unten([bau("h2", {}, s.name), bau("p", { class: "wissen" }, s.wissen), fuss(knopf(geloest(n) ? D.nochmal : T.hilfe.zumRaetsel, () => starten(0)), knopf(D.verlassen, verlassen, "leise"))]);
     await welt.fahren(ORTE[n].kamera, ORTE[n].blick);
+  }
+  async function starten(i) {
+    if (nr === 1 && i === 0 && welt.tuerOffen) await tuerBewegen(1, 0, 1600);
+    schritt = "raetsel";
+    const liste = r3.spiele[nr];
+    liste[i](() => {
+      if (nr === FINALE) return finaleWeiter(i);
+      return i + 1 < liste.length ? starten(i + 1) : raetselFertig();
+    });
+    app.leiste();
+  }
+  async function raetselFertig() {
+    if (nr === 1) return tuerAuf();
+    await zurKirche();
   }
 
   async function verlassen() {
     const n = nr;
-    aufraeumen(); if (welt.hand) welt.zuruecklegen();
-    schritt = ""; unten(null);
-    if (geloest(1)) welt.tuer(1); else welt.tuer(0);
-    if (n === 4) uhr(welt.NACHMITTAG, false);
-    modus = "zurueck"; zeigen();
-    await welt.fahren(vorher.ort, vorher.blick);
-    modus = "gehen"; nr = 0; zeigen();
+    schritt = ""; aufraeumen(); sortiert = false; unten(null);
+    welt.tuer(geloest(1) ? 1 : 0);
+    if (n === 4) r3.uhr(welt.NACHMITTAG, false, 1400);
+    modus = "zurueck"; nr = 0; zeigen(); sterneAus();
+    if (vorher.punkt === punkt()) await welt.fahren(vorher.ort, vorher.blick); else await welt.fahren(augen(punkt()), blickNach());
+    modus = "gehen"; zeigen();
     if (geloest(1) && !alleSchuhe() && raumDa("hof")) zeile(D.schuhe, "schuhe");
   }
 
-  /* Station 1 noch einmal ansehen: Die Tür geht dafür wieder zu. */
-  async function nochmal() { await tuerBewegen(1, 0, 1600); gruss(); }
-
-  /* ---- Station 1, Teil 1: die richtige Antwort an die Tür hängen ---- */
-  let falschGruss = null, spielGruss = null, tafelSchilder = [];
-  function gruss() {
-    aufraeumen();
-    const daten = T.stationen[1].raetsel[0], { hinweis, fuss, spiel } = app.rahmen(() => buchstaben());
-    schritt = "gruss"; zeigen();
-    hof.tafeln.forEach((t, i) => { t.position.set(-.35, [1.215, .795, .375][i], 1.97); t.rotation.set(0, 0, 0); t.scale.setScalar(1); });
-    const schild = app.schild(daten.schild, "schild");
-    abbau.push(welt.haften(schild, V(0, 3.62, .16)));
-    tafelSchilder = tafelTeile.map((teil, i) => {
-      const el = app.schild(daten.antworten[i].text, "tafel-schrift");
-      const oben = V(0, 0, 0);
-      abbau.push(welt.haften(el, () => oben.copy(teil.netz.position)));
-      return el;
-    });
-    falschGruss = app.hilfe(daten, spiel, () => daten.antworten.forEach((a, i) => tafelSchilder[i].classList.toggle("zeigen", !!a.richtig)));
-    spielGruss = spiel;
-    spiel.hinweis([["", D.tafelHinweis]]);
-    return unten([app.bau("h2", { class: "frage" }, daten.frage), hinweis, fuss]);
-  }
-  async function tafelAnhaengen() {
-    const teil = welt.hand, daten = T.stationen[1].raetsel[0], a = daten.antworten[teil.tafel];
-    const platz = teil.netz && [1.215, .795, .375][teil.tafel];
-    welt.sperren(true);
-    await welt.ablegenBei([0, 2.05, -.1]);
-    if (a.richtig) {
-      schritt = "gruss-fertig"; zeigen();
-      tafelSchilder.forEach((el, i) => { el.hidden = i !== teil.tafel; el.classList.remove("zeigen"); });
-      spielGruss.geloest(daten.erklaerung);
-    } else {
-      falschGruss();
-      await warte(700);
-      const von = teil.netz.position.clone(), nach = V(-.35, platz, 1.97);
-      await welt.ablauf(ruhig.matches ? 120 : 700, t => teil.netz.position.lerpVectors(von, nach, t));
-    }
-    welt.sperren(false);
-  }
-
-  /* ---- Station 1, Teil 2: die gemeinsamen Mitlaute auf den Türflügeln ---- */
-  async function buchstaben() {
-    aufraeumen();
-    schritt = "buchstaben"; zeigen();
-    const daten = T.stationen[1].raetsel[1], { hinweis, fuss, spiel } = app.rahmen(() => tuerAuf());
-    const feld = app.bau("div", { class: "an-tuer" });
-    $("an-dingen").append(feld);
-    RAETSEL.buchstaben(daten, feld, spiel);
-    spiel.hinweis([["", D.buchstabenHinweis]]);
-    unten([app.bau("h2", { class: "frage" }, daten.frage), hinweis, fuss]);
-    feld.style.opacity = 0;
-    abbau.push(welt.haften(feld, V(0, 1.98, -.14)));
-    await welt.fahren(TUER_NAH.kamera, TUER_NAH.blick);
-    feld.style.opacity = 1;
-  }
+  /* ---- Station 1: Die Tür geht auf ---- */
   const tuerBewegen = (von, nach, ms) => welt.ablauf(ruhig.matches ? 300 : ms, t => welt.tuer(von + (nach - von) * t));
   async function tuerAuf() {
-    aufraeumen(); schritt = "tuer"; zeigen(); unten(null);
+    schritt = "tuer"; stand().schuhe = [0, 1]; app.speichern(); sortiert = false; zeigen(); unten(null);
     welt.sperren(true);
     await welt.fahren([0, 1.55, 4.8], [0, 1.75, -8]);
     await tuerBewegen(0, 1, 3200);
@@ -201,19 +213,21 @@ export function spielBauen(app) {
     await app.laeden(false);
   }
   async function zurKirche() {
-    schritt = "kirche"; drueben = null;
-    const { fragen } = app.kirchenFrage(nr, () => zacke());
+    schritt = "kirche"; drueben = null; zeigen(); unten(null);
     await wechseln("kirche");
-    await unten(fragen, "breit");
+    const frage = () => unten(app.kirchenFrage(nr, () => zacke()).fragen, "breit");
+    if (nr === 6) r3.kachelInKirche(frage); else await frage();
   }
 
   /* ---- Die Zacke fliegt zum Stern ---- */
+  const drinnen = n => ORTE[n] && ORTE[n].raum === "gebetsraum", AN_DER_TUER = [0, 1.55, -1.6];
   async function zacke() {
     const n = nr, neu = !geloest(n);
     schritt = "zacke"; unten(null);
     if (welt.wo === "kirche") await wechseln("moschee");
-    app.leiste();
+    aufraeumen(); app.leiste();
     welt.sperren(true);
+    if (drinnen(n)) await welt.fahren(AN_DER_TUER, [0, 1.55, 6]);
     await welt.fahren([0, 1.55, 5.2], [0, 3.1, 0]);
     app.loesen(n);
     const z = hof.zacken[n - 1], c = Math.cos(k.nick), start = V(k.ort.x - Math.sin(k.gier) * c * 1.6, k.ort.y + Math.sin(k.nick) * 1.6 - .25, k.ort.z - Math.cos(k.gier) * c * 1.6).sub(hof.stern.position);
@@ -222,63 +236,65 @@ export function spielBauen(app) {
     z.position.set(0, 0, 0); z.rotation.set(0, 0, 0); z.scale.setScalar(1);
     lichterStellen(); app.leiste(true);
     welt.sperren(false);
-    unten([app.bau("div", { class: "zacke-zeile" },
-      app.bau("p", { class: "zacke-buchstabe" }, T.stationen[n].buchstabe),
-      app.bau("div", {}, app.bau("h2", {}, T.zacke.titel), app.bau("p", {}, `${T.zacke.text} ${T.stationen[n].buchstabe}. ${neu ? D.wechsel : ""}`)),
-      knopf(T.hilfe.weiter, nachDerTuer))]);
+    const fertig = alleDa() && neu;
+    unten([bau("div", { class: "zacke-zeile" },
+      bau("p", { class: "zacke-buchstabe" }, T.stationen[n].buchstabe),
+      bau("div", {}, bau("h2", {}, T.zacke.titel), bau("p", {}, `${T.zacke.text} ${T.stationen[n].buchstabe}. ${neu ? D.wechsel : ""}`)),
+      fertig ? knopf(T.finale.knopf, finale) : knopf(T.hilfe.weiter, nachDerZacke))]);
   }
-  async function nachDerTuer() {
-    unten(null); schritt = "";
-    stand().punkt = "vorDerTuer"; app.speichern();
-    modus = "zurueck"; zeigen();
-    await welt.fahren(augen("vorDerTuer"), alleSchuhe() ? [0, 1.5, -4] : [-.7, .8, 0]);
-    modus = "gehen"; nr = 0; zeigen();
+  async function nachDerZacke() {
+    const n = nr;
+    unten(null); schritt = ""; modus = "zurueck"; nr = 0;
+    if (n === 4) r3.uhr(welt.NACHMITTAG, false, 1400);
+    if (n === 1) stand().punkt = "vorDerTuer";
+    else if (drinnen(n) !== (WEGPUNKTE[punkt()].raum !== "hof")) stand().punkt = drinnen(n) ? "vorne" : "vorDerTuer";
+    app.speichern(); zeigen(); sterneAus();
+    const da = drinnen(n) && WEGPUNKTE[punkt()].raum === "gebetsraum";
+    if (da) await welt.fahren(AN_DER_TUER, [0, 1.5, -6]);
+    await welt.fahren(augen(punkt()), da || (n === 1 && alleSchuhe()) ? [0, 1.5, -13] : [0, 1.7, 0]);
+    modus = "gehen"; zeigen();
     if (!alleSchuhe()) zeile(D.schuhe, "schuhe");
   }
 
-  /* ---- Station 4: der bewegliche Himmel, noch ohne Rätsel ---- */
-  let uhrLauf = 0;
-  function uhr(ziel, mitBlick = true) {
-    const lauf = ++uhrLauf, von = welt.zeit, g = k.gier, mitte = welt.sonnenBlick(12);
-    const abstand = Math.max(-1.5, Math.min(1.5, (ziel - 12) / 6 * Math.PI / 2)), nach = mitte - abstand * .5;
-    return welt.ablauf(mitBlick ? 420 : 1400, t => {
-      if (lauf !== uhrLauf) return;
-      welt.zeitStellen(von + (ziel - von) * t);
-      if (mitBlick && !ruhig.matches && !welt.gesperrt) k.gier = g + Math.atan2(Math.sin(nach - g), Math.cos(nach - g)) * t;
-    });
+  /* ---------------- Finale ---------------- */
+  async function finale() {
+    if (modus === "gehen") betreten(FINALE); else { nr = FINALE; schritt = ""; app.leiste(); }
+    if (!alleSchuhe()) { stand().schuhe = [0, 1]; app.speichern(); }
+    zeigen(); sterneAus(); unten(null);
+    r3.uhr(welt.NACHMITTAG, false, 600);
+    if (k.ort.z > -.4) await welt.fahren([0, 1.55, 4.4], [0, 1.2, -4]);
+    await welt.fahren(BLICKE.lichtfleck.kamera, BLICKE.lichtfleck.blick);
+    stand().punkt = "vorne"; app.speichern(); vorher = { punkt: "vorne", ort: augen("vorne"), blick: [0, 1.6, -13] };
+    unten([bau("h2", {}, T.finale.knopf.replace("Zum ", "")), bau("p", { class: "wissen" }, T.finale.licht), fuss(knopf(T.finale.los, () => starten(stand().finale % 3)), knopf(D.verlassen, verlassen, "leise"))]);
   }
-  function sonnenweg() {
-    const griff = app.bau("div", { class: "sonne" }), name = app.bau("p", { class: "tageszeit", "aria-live": "polite" });
-    const bahn = app.bau("div", { class: "bahn", role: "slider", tabindex: "0", "aria-label": D.sonneZiehen, "aria-valuemin": "0", "aria-valuemax": "24" }, griff);
-    const setzen = (h, sofort) => {
-      h = Math.max(0, Math.min(24, h));
-      griff.style.left = h / 24 * 100 + "%"; griff.classList.toggle("mond", h < 5.6 || h > 18.6);
-      name.textContent = app.phase(h, D.tageszeiten); bahn.setAttribute("aria-valuenow", h.toFixed(1)); bahn.setAttribute("aria-valuetext", name.textContent);
-      if (!sofort) uhr(h);
-    };
-    let zieht = false, stand4 = welt.zeit;
-    const aus = e => { const r = bahn.getBoundingClientRect(); stand4 = (e.clientX - r.left) / r.width * 24; setzen(stand4); };
-    bahn.addEventListener("pointerdown", e => { if (!e.isPrimary) return; zieht = true; try { bahn.setPointerCapture(e.pointerId); } catch (f) { /* geht auch ohne */ } aus(e); });
-    bahn.addEventListener("pointermove", e => { if (zieht) aus(e); });
-    for (const n of ["pointerup", "pointercancel"]) bahn.addEventListener(n, () => { zieht = false; });
-    bahn.addEventListener("keydown", e => { const d = { ArrowRight: .5, ArrowLeft: -.5 }[e.key]; if (d) { stand4 = Math.max(0, Math.min(24, stand4 + d)); setzen(stand4); } });
-    setzen(welt.zeit, true);
-    return app.bau("div", { class: "sonnenweg" }, app.bau("p", {}, D.sonneZiehen), name, bahn);
+  function finaleWeiter(i) {
+    aufraeumen(); schritt = ""; stand().finale = i + 1; app.speichern();
+    if (i === 2) { app.finaleFenster(); return verlassen(); }
+    unten([bau("h2", {}, D.wechsel), fuss(knopf(T.hilfe.weiter, () => starten(i + 1)))]);
   }
 
   /* ---------------- Für die Seite ---------------- */
+  const NAHE = { 1: "vorDerTuer", 2: "wasser", 3: "vorDerTuer", 4: "fenster", 5: "vorne", 6: "links", 7: "kanzel", 8: "buch" };
   return {
-    welt,
+    welt, finale, NAHE,
     get station() { return nr; },
-    get imWechsel() { return ["kirche", "zacke", "tuer"].includes(schritt) || welt.gesperrt; },
+    get unterwegs() { return modus === "gehen" && !welt.gesperrt; },
+    get imWechsel() { return ["kirche", "zacke", "tuer"].includes(schritt) || modus === "zurueck"; },
     get kirche() { return schritt === "kirche" ? welt.wo : null; },
     wechseln: () => wechseln(welt.wo === "kirche" ? "moschee" : "kirche"),
     verlassen,
+    /* Vom Plan aus zu einer Station springen */
+    springen(n) {
+      const p = NAHE[n];
+      if (WEGPUNKTE[p].raum !== "hof" && !alleSchuhe()) { zeile(D.schuhe, "schuhe", true); return; }
+      stand().punkt = p; app.speichern(); zeile("");
+      welt.stellen(augen(p), ORTE[n].leuchten.slice(0, 3)); zeigen();
+    },
+    offen: n => ORTE[n].raum === "hof" || geloest(1),
     /* Neu hineingehen oder nach Pause und einfacher Ansicht weitermachen */
     oeffnen() {
-      if (welt.hand) welt.zuruecklegen();
+      modus = "gehen"; nr = 0; schritt = ""; sortiert = false; welt.wo = "moschee";
       aufraeumen(); unten(null, "", true); app.laedenSofort(false);
-      modus = "gehen"; nr = 0; schritt = ""; welt.wo = "moschee";
       welt.tuer(geloest(1) ? 1 : 0); welt.zeitStellen(welt.NACHMITTAG);
       const p = punkt(), r = WEGPUNKTE[p].raum;
       stand().punkt = p;

@@ -10,6 +10,7 @@ const BILDER = {
   fensterZu:    "assets/fenster-zu.webp",
   fensterOffen: "assets/fenster-offen.webp",
   einstieg:     "assets/ausblick-2.jpg",
+  finale:       "assets/ausblick-20.jpg",
   hof:          "assets/hof.webp",
   gebetsraum:   "assets/gebetsraum.webp",
   kirche:       "assets/kirche.webp"
@@ -42,26 +43,57 @@ const ANFANG = { punkt: "eingang", blick: [0, 1.9, 0] };
    kirche   dieselbe Stelle in der Kirche: kamera und blick */
 const ORTE = {
   1: { raum: "hof",        treffer: [[-3.2, 0, 0.3], [-1.8, 1.2, 0.9]], treffer2: [[-1, 0, -0.3], [1, 3.4, 0.2]],
-       kamera: [-0.35, 1.55, 6], blick: [-0.35, 2.45, 0], leuchten: [-2.5, 0.65, 0.95, 1.9],
+       kamera: [-0.35, 1.55, 6], blick: [-0.35, 2.32, 0], leuchten: [-2.5, 0.65, 0.95, 1.9],
        kirche: { kamera: [-1.2, 1.55, -5.2], blick: [-3.1, 1.75, 0] } },
   2: { raum: "hof",        treffer: [[-7.9, 0, 5.3], [-6.2, 2.4, 8.7]],
-       kamera: [-3.6, 1.55, 7], blick: [-7.6, 1.2, 7], leuchten: [-6.9, 1.1, 7, 2.6] },
+       kamera: [-3.6, 1.55, 7], blick: [-7.6, 1.2, 7], leuchten: [-6.9, 1.1, 7, 2.6],
+       kirche: { kamera: [-1.3, 1.55, -11.9], blick: [-3, 0.95, -14.6] } },
   3: { raum: "hof",        treffer: [[2.1, 0, 0.3], [4.4, 1.5, 1.1]],
-       kamera: [3.1, 1.6, 3], blick: [3.1, 0.95, 0.5], leuchten: [2.5, 1.2, 1, 1.5] },
+       kamera: [3.1, 1.6, 3], blick: [3.1, 0.95, 0.5], leuchten: [2.5, 1.2, 1, 1.5],
+       kirche: { kamera: [1.5, 1.55, -2.9], blick: [2.5, 1.1, 0] } },
   4: { raum: "hof",        treffer: [[7.2, 0.9, 6.1], [8, 3, 7.9]],
-       kamera: [-2.5, 1.55, 11], blick: [4.7, 3.6, 4.1], leuchten: [7.2, 1.9, 7, 2.4] },
+       kamera: [-2.5, 1.55, 11], blick: [4.7, 3.6, 4.1], leuchten: [7.2, 1.9, 7, 2.4],
+       kirche: { kamera: [0, 1.55, -11.7], blick: [0, 1.35, -15.6] } },
   5: { raum: "gebetsraum", treffer: [[-0.8, 0, -7], [1.3, 0.3, -5]],
-       kamera: [0, 1.8, -3.4], blick: [0, 0, -5.9], leuchten: [0, 0.3, -6, 1.8] },
+       kamera: [0, 1.8, -3.4], blick: [0, 0, -5.9], leuchten: [0, 0.3, -6, 1.8],
+       kirche: { kamera: [0, 1.7, -2.2], blick: [0, 1.4, -17] } },
   6: { raum: "gebetsraum", treffer: [[-7, 1.6, -5.1], [-6.7, 3, -3.7]],
-       kamera: [-3.4, 1.55, -6.6], blick: [-7, 1.9, -6.6], leuchten: [-6.75, 2.3, -4.4, 1.7] },
+       kamera: [-3.4, 1.55, -6.6], blick: [-7, 1.9, -6.6], leuchten: [-6.75, 2.3, -4.4, 1.7],
+       kirche: { kamera: [-1.4, 1.7, -8.5], blick: [-5, 2.2, -8.5] } },
   7: { raum: "gebetsraum", treffer: [[2, 0, -13.4], [3, 2.9, -10.8]],
-       kamera: [0.7, 1.55, -8.6], blick: [2.5, 1.2, -12], leuchten: [2.5, 1.3, -10.8, 2] },
+       kamera: [0.7, 1.55, -8.6], blick: [2.5, 1.2, -12], leuchten: [2.5, 1.3, -10.8, 2],
+       kirche: { kamera: [0.9, 1.55, -11.4], blick: [3.3, 1.5, -14.4] } },
   8: { raum: "gebetsraum", treffer: [[-4.7, 0, -11.6], [-3.3, 1.1, -10.4]],
-       kamera: [-3.4, 1.55, -8.6], blick: [-4, 0.65, -11], leuchten: [-4, 0.75, -10.6, 1.5] }
+       kamera: [-3.4, 1.55, -8.6], blick: [-4, 0.65, -11], leuchten: [-4, 0.75, -10.6, 1.5],
+       kirche: { kamera: [0, 1.75, -13.5], blick: [0, 1.1, -15.6] } }
 };
 
-/* So nah geht man beim zweiten Teil von Station 1 an die Tür heran. */
-const TUER_NAH = { kamera: [0, 1.75, 3.9], blick: [0, 1.95, 0] };
+/* Von hier aus löst man die einzelnen Rätsel.
+   ort und winkel: dort steht das Gestell, das nur für dieses Rätsel aufgebaut wird */
+const BLICKE = {
+  sortieren:   { kamera: [-0.55, 1.75, 5.1],  blick: [-0.55, 0.75, 0.6] },
+  waschen:     { kamera: [-5.05, 1.7, 7],     blick: [-7.8, 1.05, 7] },
+  kasse:       { kamera: [3.15, 1.65, 2.75],  blick: [3.15, 0.95, 0.5] },
+  saeulen:     { kamera: [1.2, 1.5, 7.75],    blick: [1.2, 1.12, 4.5], ort: [1.2, 0, 4.5], winkel: 0 },
+  tisch:       { kamera: [0, 2.75, 10.9],     blick: [0, 0.7, 8],      ort: [0, 0, 8], winkel: 0 },
+  teppich:     { kamera: [0.15, 2.4, -3.7],   blick: [0.15, 0, -6.1] },
+  landkarte:   { kamera: [2.75, 2.2, -3.1],   blick: [2.75, 2.35, -0.4] },
+  sprachen:    { kamera: [4, 1.5, -4.75],     blick: [4, 1.3, -1.6],   ort: [4, 0, -1.6], winkel: Math.PI },
+  perlen:      { kamera: [-3.6, 1.6, -7],     blick: [-7, 1.72, -7] },
+  kanzel:      { kamera: [-0.75, 1.45, -11.3], blick: [2, 1.05, -11.3] },
+  rollen:      { kamera: [4.4, 1.5, -6.4],    blick: [4.4, 1.3, -9.6], ort: [4.4, 0, -9.6], winkel: 0 },
+  namen:       { kamera: [-4, 1.7, -8.2],     blick: [-4, 0.42, -13] },
+  buecher:     { kamera: [-3.6, 1.5, -5.4],   blick: [-3.6, 1.3, -8.6], ort: [-3.6, 0, -8.6], winkel: 0 },
+  gott:        { kamera: [-2.6, 1.5, -2.9],   blick: [-2.6, 1.3, -6.3], ort: [-2.6, 0, -6.3], winkel: 0 },
+  lichtfleck:  { kamera: [0, 2.1, -0.75],     blick: [0, 0.35, -4.4] }
+};
+/* Hier liegen die vier fehlenden Kacheln vom Waschplatz: Ort und Drehung */
+const VERSTECKE = [
+  { ort: [-4.25, 0.3, 10.75], dreh: [-0.35, 2.3, 0] },   // am Baum
+  { ort: [4.85, 0.78, 11.98], dreh: [-0.2, 3.3, 0] },    // auf der Bank
+  { ort: [7.15, 0.3, 4.05],   dreh: [-0.25, -1.4, 0] },  // unter dem Bogen
+  { ort: [-1.3, 0.3, 0.2],    dreh: [-0.25, 0.15, 0] }   // neben der Tür
+];
 
 /* ------------------------------------------------------------------
    Einfache Ansicht: Ausschnitte aus den Bildern, in Prozent des Bildes

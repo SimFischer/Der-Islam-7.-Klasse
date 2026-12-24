@@ -58,6 +58,61 @@ function maserung(c, b, h, grund = "#a5673a") {
   }
 }
 
+/* Text auf hellem Holz oder auf Farbe. Maße in Metern, die Schrift schrumpft, bis alles passt. */
+export function tafelBild(text, b, h, { grund = "#f8e3bd", tinte = "#2e211b", rand = "#b98650", schrift = .105, holz = true } = {}) {
+  const q = Math.min(560, 1024 / b), B = Math.round(b * q), H = Math.round(h * q);
+  return flaeche(B, H, c => {
+    c.fillStyle = grund; c.fillRect(0, 0, B, H);
+    if (holz) for (let i = 0; i < 14; i++) { c.strokeStyle = "rgba(160,104,54,.13)"; c.lineWidth = 1 + zufall() * 2; const y = zufall() * H; c.beginPath(); for (let x = 0; x <= B; x += 20) c.lineTo(x, y + 4 * Math.sin(x / 90 + i)); c.stroke(); }
+    c.strokeStyle = rand; c.lineWidth = 8; c.strokeRect(4, 4, B - 8, H - 8);
+    let g = schrift * q, zeilen = [];
+    const passt = () => {
+      c.font = `700 ${g}px Philosopher, serif`; zeilen = [];
+      for (const w of text.split(" ")) { if (w === "|") { zeilen.push(""); continue; } const z = zeilen[zeilen.length - 1]; if (z !== undefined && c.measureText(z + " " + w).width <= B - 32) zeilen[zeilen.length - 1] = (z + " " + w).trim(); else zeilen.push(w); }
+      return zeilen.every(z => c.measureText(z).width <= B - 32) && zeilen.length * g * 1.1 <= H - 22;
+    };
+    while (!passt() && g > 12) g *= .95;
+    c.fillStyle = tinte; c.textAlign = "center"; c.textBaseline = "middle";
+    zeilen.forEach((z, i) => c.fillText(z, B / 2, H / 2 + (i - (zeilen.length - 1) / 2) * g * 1.1 + g * .04));
+  }, { wiederholen: false });
+}
+/* Ein Brett mit Text auf der Vorderseite, ein einziger Zeichenaufruf */
+export function brettMit(bild, b, h, t = .035) {
+  const geo = new T.BoxGeometry(b, h, t), uv = geo.attributes.uv;
+  for (let i = 0; i < uv.count; i++) if (i < 16 || i > 19) uv.setXY(i, .004, .5);
+  const mat = new T.MeshBasicMaterial({ map: bild }); mat.userData.eigen = true;
+  return new T.Mesh(geo, mat);
+}
+export const tafel = (text, b, h, mehr = {}) => brettMit(tafelBild(text, b, h, mehr), b, h, mehr.dicke);
+
+/* Kachel mit einer Zeichnung aus raetsel.js und ihrem Text */
+export function kachelBild(svg, text, fertig) {
+  const t = flaeche(420, 420, c => {
+    c.fillStyle = "#fbf0da"; c.fillRect(0, 0, 420, 420);
+    c.strokeStyle = "#1f5d66"; c.lineWidth = 18; c.strokeRect(9, 9, 402, 402); c.strokeStyle = "#f4b557"; c.lineWidth = 5; c.strokeRect(24, 24, 372, 372);
+    c.fillStyle = "#2e211b"; c.font = "700 54px Philosopher, serif"; c.textAlign = "center"; c.textBaseline = "middle";
+    const w = text.split(" "), z = w.length > 3 ? [w.slice(0, 3).join(" "), w.slice(3).join(" ")] : [text];
+    z.forEach((s, i) => c.fillText(s, 210, (z.length > 1 ? 300 : 332) + i * 52, 356));
+  }, { wiederholen: false });
+  const img = new Image();
+  img.onload = () => { t.image.getContext("2d").drawImage(img, 88, 36, 244, 213); t.needsUpdate = true; fertig(); };
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace("<svg ", "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"540\" height=\"472\" "));
+  return t;
+}
+/* Bilder für Gott in der Kirche: Hirtenstab, Burg, Licht, leeres Feld */
+export function zeichenBild(art) {
+  return flaeche(256, 256, c => {
+    const g = c.createLinearGradient(0, 0, 0, 256), f = { stab: ["#8fb8b8", "#5e97a0"], burg: ["#f6d98a", "#e9b45e"], licht: ["#2c727a", "#1f5d66"], leer: ["#d9d2c4", "#cbc2b0"] }[art];
+    g.addColorStop(0, f[0]); g.addColorStop(1, f[1]); c.fillStyle = g; c.fillRect(0, 0, 256, 256);
+    c.strokeStyle = "#4a4640"; c.lineWidth = 12; c.strokeRect(6, 6, 244, 244);
+    c.lineCap = c.lineJoin = "round"; c.beginPath();
+    if (art === "stab") { c.strokeStyle = "#6a3f20"; c.lineWidth = 17; c.moveTo(150, 218); c.lineTo(150, 88); c.arc(118, 88, 32, 0, Math.PI, true); c.stroke(); }
+    if (art === "burg") { c.fillStyle = "#94502f"; c.fillRect(54, 100, 44, 112); c.fillRect(158, 100, 44, 112); c.fillRect(90, 134, 76, 78); for (const x of [54, 82, 158, 186]) c.fillRect(x, 80, 16, 26); for (const x of [98, 120, 142]) c.fillRect(x, 118, 14, 20); c.fillStyle = "#4a2412"; c.arc(128, 184, 17, Math.PI, 0); c.fill(); c.fillRect(111, 184, 34, 28); }
+    if (art === "licht") { c.fillStyle = "#fbf0da"; c.fillRect(110, 132, 36, 84); c.fillStyle = "rgba(255,214,120,.35)"; c.arc(128, 94, 62, 0, 7); c.fill(); c.beginPath(); c.fillStyle = "#ffd36e"; c.moveTo(128, 50); c.quadraticCurveTo(158, 96, 128, 122); c.quadraticCurveTo(98, 96, 128, 50); c.fill(); }
+    if (art === "leer") { c.setLineDash([16, 14]); c.strokeStyle = "#7a4526"; c.lineWidth = 6; c.strokeRect(34, 34, 188, 188); }
+  }, { wiederholen: false });
+}
+
 export function musterBauen() {
   const m = {};
 

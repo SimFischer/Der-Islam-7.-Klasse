@@ -1,12 +1,14 @@
 /* Hof und Gebetsraum. Beide haben ihre eigene Szene mit eigenem Licht.
    Durch die offene Tür sieht man von einer in die andere. */
 import * as T from "./vendor/three/three.module.min.js";
-import { zufall } from "./muster.js";
+import { zufall, tafel } from "./muster.js";
+import { hofEinrichten, raumEinrichten, dingeBauen } from "./einrichtung.js";
 import { F, Sammler, bogenForm, bogenLoch, rahmenForm, rechteck, tief, flach, mitLoechern, sternForm, zackenForm, aufMass, laterne, LINKS, RECHTS } from "./bauteile.js";
 
 const TUER = [0, 2, 2.05, 3.2];              // Mitte, Breite, Kämpfer, Scheitel
 const FENSTER_Z = [-3, -7, -11], KACHELN = [[-6.9, -4.4], [-6.9, -9.6], [6.9, -5], [6.9, -9]];
 const W = Math.PI / 2;
+export const TAFEL_Y = [1.32, .85, .38];      // Höhen der drei Holztafeln an der Tür
 
 export function hofBauen(mat) {
   const szene = new T.Scene();
@@ -69,11 +71,9 @@ export function hofBauen(mat) {
   s.kasten(.62, .05, .44, "farbe", [2.5, .445, .6], { farbe: F.sand });
   s.brett(.56, .62, .4, [2.5, .78, .6], { farbe: F.brett });
   s.dazu(aufMass(new T.PlaneGeometry(.44, .44)), "schnitzerei", { uv: "eigen", ort: [2.5, .78, .805] });
-  s.brett(.64, .07, .48, [2.5, 1.12, .6], { farbe: F.brettDunkel });
-  s.kasten(.2, .012, .035, "farbe", [2.5, 1.158, .6], { farbe: "#2a150a" });
   s.brett(1.2, .06, .62, [3.75, .74, .65]);
   for (const x of [3.22, 4.28]) for (const z of [.42, .88]) s.brett(.07, .72, .07, [x, .36, z], { farbe: F.brettDunkel });
-  for (let i = 0; i < 40; i++) s.saeule(.043, .043, .016, "farbe", [3.24 + (i % 10) * .113, .778, .47 + Math.floor(i / 10) * .118], { farbe: i % 3 ? "#e0a63e" : "#d3942f" }, 12);
+  for (let i = 0; i < 39; i++) s.saeule(.043, .043, .016, "farbe", [3.24 + (i % 10) * .113, .778, .47 + Math.floor(i / 10) * .118], { farbe: i % 3 ? "#e0a63e" : "#d3942f" }, 12);
   /* Station 4: geschnitztes Fenster mit Mondsichel */
   s.dazu(tief(rahmenForm(7, 1.5, 1.95, 2.72, .15, 1), .16), "farbe", { farbe: F.sand, kante: true, ort: [7.84, 0, 0], dreh: RECHTS });
   s.kasten(.36, .12, 2, "farbe", [7.68, .95, 7], { farbe: F.sand, kante: true });
@@ -101,7 +101,14 @@ export function hofBauen(mat) {
   }
   for (const x of [-4.7, 4.7]) laterne(s, x, 3.35, .32, 4.7);
   for (const [x, z, b, t] of [[-2.5, .6, 1.5, .8], [2.5, .6, 1, .9], [3.75, .65, 1.5, .9], [-5, 11.5, 2.7, 2.7], [4.9, 11.9, 2.2, .8], [-6.4, .75, .9, .9], [6.3, .75, .9, .9]]) s.matte(b, t, "fleck", [x, .014, z]);
+  hofEinrichten(s);
   const netze = s.bauen(szene, { wirft: true, faengt: true });
+  /* Der Deckel der Kasse und die vierzigste Münze sind beweglich. */
+  const deckel = new T.Group(), dk = new Sammler(mat);
+  dk.brett(.64, .07, .48, [0, 0, .24], { farbe: F.brettDunkel }); dk.kasten(.2, .012, .035, "farbe", [0, .038, .24], { farbe: "#2a150a" });
+  dk.bauen(deckel); deckel.position.set(2.5, 1.12, .36); szene.add(deckel);
+  const muenze = new T.Group(), mu = new Sammler(mat); mu.saeule(.043, .043, .016, "farbe", [0, 0, 0], { farbe: "#e0a63e" }, 12); mu.bauen(muenze);
+  muenze.position.set(3.24 + 9 * .113, .778, .47 + 3 * .118); szene.add(muenze);
 
   /* Ranken auf den Mauern */
   const ball = new T.IcosahedronGeometry(1, 0), blatt = [], bluete = [];
@@ -152,7 +159,7 @@ export function hofBauen(mat) {
   szene.add(stern);
 
   /* Zwei Paar Schuhe vor der Tür */
-  const schuhe = [["#2c727a", -.72, 1.15, .25], ["#b4573a", .5, 1.05, -.3]].map(([farbe, x, z, w]) => {
+  const schuhe = [["#2c727a", -.62, 1.25, .25], ["#b4573a", .3, 1.35, -.3]].map(([farbe, x, z, w]) => {
     const g = new T.Group(), t = new Sammler(mat);
     schuhpaar(t, 0, 0, farbe, 0); t.bauen(g, { wirft: false });
     g.position.set(x, .012, z); g.rotation.y = w; szene.add(g); return g;
@@ -160,16 +167,16 @@ export function hofBauen(mat) {
 
   /* Ständer mit den drei Holztafeln, nur bei Station 1 zu sehen */
   const staender = new T.Group(), st = new Sammler(mat);
-  for (const x of [-.86, .86]) { st.brett(.07, 1.38, .07, [x, .69, 0], { farbe: F.brettDunkel }); st.brett(.08, .06, .5, [x, .03, 0], { farbe: F.brettDunkel }); }
-  for (const y of [.2, .62, 1.04]) st.brett(1.72, .05, .13, [0, y, .05], { farbe: F.brettDunkel });
+  for (const x of [-1.02, 1.02]) { st.brett(.07, 1.6, .07, [x, .8, 0], { farbe: F.brettDunkel }); st.brett(.08, .06, .5, [x, .03, 0], { farbe: F.brettDunkel }); }
+  for (const y of TAFEL_Y) st.brett(2.04, .05, .13, [0, y - .225, .05], { farbe: F.brettDunkel });
   st.bauen(staender); staender.position.set(-.35, 0, 1.9); staender.visible = false; szene.add(staender);
-  const tafeln = [1.215, .795, .375].map(y => {
-    const g = new T.Group(), t = new Sammler(mat);
-    t.brett(1.56, .3, .035, [0, 0, 0], { farbe: "#f3cd9a" }); t.bauen(g);
+  const tafeln = TAFEL_Y.map((y, i) => {
+    const g = tafel(INHALTE.stationen[1].raetsel[0].antworten[i].text, 1.9, .4, { schrift: .19 });
     g.position.set(-.35, y, 1.97); g.visible = false; szene.add(g); return g;
   });
+  const dinge = dingeBauen(mat, szene);
 
-  return { szene, netze, sonne, himmelslicht, fluegel, stern, zacken, schuhe, staender, tafeln, TUER };
+  return { szene, netze, sonne, himmelslicht, fluegel, stern, zacken, schuhe, staender, tafeln, dinge, deckel, muenze, TUER };
 }
 
 export function gebetsraumBauen(mat) {
@@ -272,7 +279,9 @@ export function gebetsraumBauen(mat) {
   }
 
   /* Station 5: einzelner Gebetsteppich, Kompass und Karte */
-  s.dazu(aufMass(new T.PlaneGeometry(.95, 1.5)), "gebetsteppich", { uv: "eigen", ort: [0, .03, -6], dreh: [-W, 0, .62] });
+  const gebetsteppich = new T.Group(), gt = new Sammler(mat);
+  gt.dazu(aufMass(new T.PlaneGeometry(.95, 1.5)), "gebetsteppich", { uv: "eigen", dreh: [-W, 0, 0] }); gt.bauen(gebetsteppich);
+  gebetsteppich.position.set(0, .03, -6); gebetsteppich.rotation.y = 2.2; szene.add(gebetsteppich);
   s.saeule(.26, .28, .05, "farbe", [1, .035, -5.6], { farbe: F.messing, kante: true }, 24);
   s.saeule(.23, .23, .01, "farbe", [1, .066, -5.6], { farbe: F.creme }, 24);
   const nord = Math.atan2(.72, -.69);        // Norden liegt bei (-0,72 / 0,69)
@@ -297,19 +306,20 @@ export function gebetsraumBauen(mat) {
     s.dazu(g, "farbe", { farbe: "#6b4a26", ort: von.add(nach).multiplyScalar(.5).toArray() });
     s.saeule(.05, .03, .05, "farbe", [.95 * Math.cos(w), ly + .03, -7 + .95 * Math.sin(w)], { farbe: F.messing }, 8);
   }
+  raumEinrichten(s);
   s.bauen(szene);
   const lampen = new T.InstancedMesh(new T.SphereGeometry(.085, 10, 8), new T.MeshBasicMaterial(), 8);
   for (let i = 0; i < 8; i++) { const w = (i + .5) * Math.PI / 4; lampen.setMatrixAt(i, new T.Matrix4().makeScale(1, 1.35, 1).setPosition(.95 * Math.cos(w), ly + .15, -7 + .95 * Math.sin(w))); lampen.setColorAt(i, new T.Color("#7d7566")); }
   szene.add(lampen);
-  return { szene, grundlicht, lampen };
+  return { szene, grundlicht, lampen, gebetsteppich, KACHELN };
 }
 
 /* ---------- Kleinteile ---------- */
-function hocker(s, x, z) {
+export function hocker(s, x, z) {
   s.brett(.34, .05, .34, [x, .4, z]);
   for (const a of [-.12, .12]) for (const b of [-.12, .12]) s.brett(.05, .38, .05, [x + a, .19, z + b], { farbe: F.brettDunkel, kante: false });
 }
-function schuhpaar(s, x, y, farbe, z = .6) {
+export function schuhpaar(s, x, y, farbe, z = .6) {
   for (const w of [-1, 1]) {
     const f = new T.Shape(); f.moveTo(-.13, .02); f.lineTo(.13, .02); f.quadraticCurveTo(.15, .06, .09, .075); f.quadraticCurveTo(.02, .085, -.02, .13); f.lineTo(-.12, .135); f.quadraticCurveTo(-.145, .08, -.13, .02);
     const g = new T.ExtrudeGeometry(f, { depth: .05, bevelEnabled: true, bevelSize: .014, bevelThickness: .018, bevelSegments: 2, curveSegments: 4 }); g.translate(0, 0, -.025);
@@ -318,7 +328,7 @@ function schuhpaar(s, x, y, farbe, z = .6) {
     s.kasten(.05, .012, .1, "farbe", [x + w * .075, y + .146, z - .075], { farbe: "#3a2417" });
   }
 }
-function blaetterball(r) {
+export function blaetterball(r) {
   const g = new T.IcosahedronGeometry(r, 1), p = g.attributes.position, merk = {};
   for (let i = 0; i < p.count; i++) {
     const k = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(3)).join(), f = merk[k] = merk[k] || .86 + zufall() * .26;

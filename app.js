@@ -6,7 +6,6 @@
   const $ = id => document.getElementById(id);
   const T = INHALTE, D = T.raum3d;
   const NUMMERN = Object.keys(STATIONEN).map(Number);
-  const FERTIG_GEBAUT = [1];                      // Etappe 1: nur diese Stationen haben schon ein Rätsel
   const ruhig = window.matchMedia("(prefers-reduced-motion: reduce)");
   const ADRESSE = new URLSearchParams(location.search);
   const ALLES = ADRESSE.has("alles");             // alle Stationen gelöst, zum Ausprobieren
@@ -14,7 +13,8 @@
 
   /* ---------------- Spielstand ---------------- */
   const SCHLUESSEL = "stern-spielstand-3d";
-  const leer = () => ({ geloest: [], raum: "hof", punkt: ANFANG.punkt, schuhe: [], einfach: false });
+  const leer = () => ({ geloest: [], raum: "hof", punkt: ANFANG.punkt, schuhe: [], finale: 0, einfach: false });
+  const alleDa = () => stand.geloest.length === NUMMERN.length;
   let stand = leer();
 
   function gespeichert() {
@@ -26,7 +26,7 @@
       const schuhe = [0, 1].filter(i => Array.isArray(s.schuhe) && s.schuhe.includes(i));
       let punkt = WEGPUNKTE[s.punkt] ? s.punkt : ANFANG.punkt;
       if (WEGPUNKTE[punkt].raum !== "hof" && !(geloest.includes(1) && schuhe.length === 2)) punkt = ANFANG.punkt;
-      return { geloest, schuhe, punkt, raum: T.raeume[s.raum] ? s.raum : "hof", einfach: !!s.einfach };
+      return { geloest, schuhe, punkt, finale: geloest.length === 8 && [1, 2, 3].includes(s.finale) ? s.finale : 0, raum: T.raeume[s.raum] ? s.raum : "hof", einfach: !!s.einfach };
     } catch (e) { return null; }
   }
   function speichern() {
@@ -142,6 +142,7 @@
   const bild = name => bau("img", { src: bildUrl[name], alt: "", draggable: "false" });
   function aufbauen() {
     document.querySelector("#start .aussicht").append(bild("einstieg"));
+    document.querySelector("#finale .aussicht").append(bild("finale"));
     document.querySelectorAll(".laden").forEach(l => l.style.backgroundImage = `url("${bildUrl.fensterZu}")`);
     document.querySelectorAll(".rahmen").forEach(r => r.style.backgroundImage = `url("${bildUrl.fensterOffen}")`);
     $("kirchen-bild").append(bild("kirche"));
@@ -262,10 +263,11 @@
     if (in3d()) {
       if (spiel3d.kirche) links.append(knopf(spiel3d.kirche === "kirche" ? D.zurMoschee : D.zurKirche, () => spiel3d.wechseln(), "leise"));
       else if (spiel3d.station && !spiel3d.imWechsel) links.append(knopf(D.verlassen, () => spiel3d.verlassen(), "leise"));
+      else if (!spiel3d.station) links.append(...[knopf(D.plan, plan, "leise"), alleDa() ? knopf(T.finale.knopf, () => spiel3d.finale()) : null].filter(Boolean));
     } else if (nah) links.append(bau("button", { class: "knopf leise", "data-frei": true, klick: einmal(stationVerlassen) }, T.raeume[stand.raum].zurueck));
     else {
       links.append(...Object.keys(T.raeume).map(r => bau("button", { class: "raum-wahl", "data-frei": true, "aria-current": String(r === stand.raum), klick: einmal(() => raumWechseln(r)) }, T.raeume[r].name)));
-      mitte.textContent = D.einfachHinweis;
+      if (alleDa()) mitte.replaceChildren(knopf(T.finale.knopf, () => finaleEinfach())); else mitte.textContent = D.einfachHinweis;
     }
     mitte.toggleAttribute("data-frei", !!mitte.textContent);
     const st = $("stern-knopf");
@@ -284,6 +286,7 @@
     const spiel = {
       hinweis: liste => zeilen(liste),
       knopf(text, klick) { if (k) k.remove(); k = bau("button", { class: "knopf", klick }, text); fuss.append(k); hoeheMelden(); },
+      keinKnopf() { if (k) k.remove(); k = null; },
       geloest(erklaerung) { zeilen([[T.hilfe.richtig, erklaerung]], "stimmt"); spiel.knopf(T.hilfe.weiter, geduldig(weiter)); },
       schild(text, antwort) { $("schilder").append(bau("p", { class: "schild" + (antwort ? " antwort" : "") }, text)); }
     };
@@ -354,12 +357,14 @@
     T, $, warte, ruhig, bau, knopf, unten, zeile, speichern, leiste, rahmen, kirchenFrage, loesen, laeden,
     hilfe,
     stand: () => stand,
+    finaleFenster: () => finaleSeite(false),
     laedenSofort(zu) { $("kirchen-laeden").classList.toggle("zu", zu); $("kirchen-laeden").hidden = !zu; },
     schild(text, klasse) { const el = bau("p", { class: klasse }, text); $("an-dingen").append(el); return el; },
     phase(h, namen) { return modul.phase(h, namen); },
-    leistung: ADRESSE.has("leistung") ? w => {
+    leistung: ADRESSE.has("leistung") || ADRESSE.has("bearbeiten") ? w => {
       $("leistung").hidden = false;
-      $("leistung").textContent = Object.keys(NAMEN).map(n => NAMEN[n].padEnd(21) + (n === "fps" || n === "tief" ? w[n].toFixed(0) : n === "dreiecke" ? w[n].toLocaleString("de-DE") : w[n])).join("\n");
+      const k = spiel3d && spiel3d.welt.k, z = v => v.toFixed(2);
+      $("leistung").textContent = (ADRESSE.has("bearbeiten") && k ? `kamera: [${z(k.ort.x)}, ${z(k.ort.y)}, ${z(k.ort.z)}]\nblick:  [${z(k.ort.x - Math.sin(k.gier) * 4)}, ${z(k.ort.y + Math.tan(k.nick) * 4)}, ${z(k.ort.z - Math.cos(k.gier) * 4)}]\n` : "") + Object.keys(NAMEN).map(n => NAMEN[n].padEnd(21) + (n === "fps" || n === "tief" ? w[n].toFixed(0) : n === "dreiecke" ? w[n].toLocaleString("de-DE") : w[n])).join("\n");
     } : null,
     beiLangsam: async () => { while (beschaeftigt()) await warte(200); if (in3d() && !$("spiel").hidden && $("darueber").hidden) anbieten(D.langsam, true); },
     beiVerlust: () => { if (in3d() && !$("spiel").hidden) anbieten(D.verloren, false); },
@@ -418,12 +423,14 @@
     $("wahl").hidden = true; $("buehne").hidden = false;
     $("moschee-bild").replaceChildren(bild(stand.raum));
     leiste(); muster($("spiel"));
-    kamera($("moschee-bild"), STATIONEN[n], false);
-    kamera($("kirchen-bild"), STATIONEN[n].kirche, false);
-    schauen(n);
+    kamera($("moschee-bild"), stelle(n), false);
+    kamera($("kirchen-bild"), stelle(n).kirche, false);
+    if (n === 9) raetsel(9, stand.finale % 3); else schauen(n);
     $("tafel").getBoundingClientRect(); $("tafel").classList.add("da");
     await warte(ruhig.matches ? 400 : 1050);
   }
+  const stelle = n => STATIONEN[n] || STATIONEN[5];      // das Finale (9) spielt auf dem Teppich
+  const finaleEinfach = () => { stand.raum = "gebetsraum"; return stationOeffnen(9); };
   async function stationVerlassen() {
     $("tafel").classList.remove("da");
     await warte(ruhig.matches ? 300 : 700);
@@ -435,13 +442,17 @@
     t.replaceChildren(...kinder); t.scrollTop = 0; t.classList.remove("wechsel");
   }
   function schauen(n) {
-    const s = T.stationen[n], da = FERTIG_GEBAUT.includes(n);
-    return tafel([bau("h2", {}, s.name), bau("p", { class: "wissen" }, s.wissen), da ? null : bau("p", { class: "baustelle" }, D.baustelle),
-      bau("div", { class: "fuss" }, da ? knopf(T.hilfe.zumRaetsel, () => raetsel(n, 0)) : knopf(T.raeume[stand.raum].zurueck, stationVerlassen))].filter(Boolean));
+    const s = T.stationen[n];
+    return tafel([bau("h2", {}, s.name), bau("p", { class: "wissen" }, s.wissen),
+      bau("div", { class: "fuss" }, knopf(stand.geloest.includes(n) ? D.nochmal : T.hilfe.zumRaetsel, () => raetsel(n, 0)))]);
   }
   async function raetsel(n, i) {
-    const liste = T.stationen[n].raetsel, daten = liste[i];
-    const { hinweis, fuss, spiel } = rahmen(() => i + 1 < liste.length ? raetsel(n, i + 1) : kirche(n));
+    if (n === 9 && i > 1) { await finaleSeite(true); raumZeigen(); return; }
+    const liste = n === 9 ? T.finale.raetsel : T.stationen[n].raetsel, daten = liste[i];
+    const { hinweis, fuss, spiel } = rahmen(() => {
+      if (n === 9) { stand.finale = i + 1; speichern(); return raetsel(9, i + 1); }
+      return i + 1 < liste.length ? raetsel(n, i + 1) : kirche(n);
+    });
     const feld = bau("div", {});
     $("schilder").replaceChildren();
     if (daten.schild) spiel.schild(daten.schild);
@@ -463,8 +474,64 @@
         bau("h2", {}, T.zacke.titel), bau("p", {}, T.zacke.text),
         bau("p", { class: "zacke-buchstabe" }, T.stationen[n].buchstabe),
         neu ? bau("p", {}, D.wechsel) : null,
-        knopf(T.raeume[stand.raum].zurueck, async () => { raumZeigen(); await darueberZu(); }))
+        bau("div", { class: "knoepfe" },
+          alleDa() ? knopf(T.finale.knopf, async () => { finaleEinfach(); await darueberZu(); }) : null,
+          knopf(T.raeume[stand.raum].zurueck, async () => { raumZeigen(); await darueberZu(); }, alleDa() ? "leise" : "")))
     ]);
+  }
+
+  /* ---------------- Finale: das Wort und der Blick aus dem Fenster ---------------- */
+  async function finaleSeite(mitWort) {
+    const F = T.finale, stern = $("finale-stern"), fenster = $("finale-fenster");
+    stern.innerHTML = sternSvg(stand.geloest, { buchstaben: true });
+    stern.firstChild.insertAdjacentHTML("beforeend", `<path class="ganz" d="${sternform(0, 0, 98)}"/>`);
+    stern.className = ""; fenster.classList.remove("da", "offen"); fenster.removeAttribute("data-frei");
+    $("finale-text").replaceChildren(); $("finale-text").classList.remove("legeseite");
+    $("finale").classList.add("weg"); $("finale").hidden = false; muster($("finale"));
+    if (mitWort) {
+      const { hinweis, fuss, spiel } = rahmen(sternSchliessen), feld = bau("div", { style: "width:100%" });
+      fuss.append(knopf(F.zurueck, finaleZu, "leise"));
+      RAETSEL.wort({ ...F, buchstaben: NUMMERN.map(n => T.stationen[n].buchstabe) }, feld, spiel);
+      spiel.hinweis([["", F.anleitung]]);
+      await textWechsel($("finale-text"), [bau("h2", {}, F.frage), feld, hinweis, fuss], "legeseite");
+    }
+    $("finale").getBoundingClientRect(); $("finale").classList.remove("weg");
+    await warte(700);
+    if (!mitWort) await sternSchliessen();
+  }
+  async function sternSchliessen() {
+    const F = T.finale, fenster = $("finale-fenster");
+    stand.finale = 3; speichern();
+    $("finale-text").classList.add("aus");
+    $("finale-stern").classList.add("zu");
+    await warte(ruhig.matches ? 900 : 1900);
+    $("finale-stern").classList.add("fort");
+    fenster.classList.add("da"); fenster.setAttribute("data-frei", "");
+    await warte(ruhig.matches ? 700 : 1100);
+    fenster.classList.add("offen");
+    await warte(ruhig.matches ? 500 : 1500);
+    await textWechsel($("finale-text"), [bau("p", { class: "gross" }, F.fenster), knopf(T.hilfe.weiter, () => textWechsel($("finale-text"), [
+      bau("h2", {}, F.papierTitel), bau("p", { class: "gross" }, F.papier), knopf(F.zurueck, finaleZu, "leise")]))]);
+  }
+  async function finaleZu() {
+    $("finale").classList.add("weg");
+    await warte(500);
+    $("finale").hidden = true;
+  }
+
+  /* ---------------- Plan: von oben gesehen, links der Hof, rechts der Gebetsraum ---------------- */
+  function plan() {
+    const X = z => 14.4 - z, Y = x => x + 8, zu = async n => { await darueberZu(); spiel3d.springen(n); };
+    const p = stand.punkt && WEGPUNKTE[stand.punkt].ort, wand = `<rect x=".4" y=".4" width="14" height="15.2"/><rect x="14.4" y="1" width="14" height="14"/>`;
+    const karte = bau("div", { class: "plan", "data-frei": true, html: `<svg viewBox="0 0 28.8 16" aria-hidden="true"><g fill="#fbf0da" stroke="#7a4526" stroke-width=".22">${wand}</g><rect x="14.5" y="1.1" width="13.8" height="13.8" fill="#d98a6a" opacity=".45"/><path d="M14.4 7V9" stroke="#f4b557" stroke-width=".7"/><path d="M28.4 6.900Q29.600 8 28.4 9.100" fill="#fbf0da" stroke="#7a4526" stroke-width=".22"/><circle cx="${X(p[1])}" cy="${Y(p[0])}" r=".42" fill="#b4573a" stroke="#fbf0da" stroke-width=".14"/></svg>` },
+      ...NUMMERN.map(n => {
+        const l = ORTE[n].leuchten, da = stand.geloest.includes(n), offen = spiel3d.offen(n);
+        const k = knopf("", () => zu(n), "plan-stern" + (da ? " da" : ""));
+        k.style.left = (X(l[2]) < 14.4 ? Math.min(X(l[2]), 11.6) : X(l[2])) / 28.8 * 100 + "%"; k.style.top = Math.max(1.5, Math.min(14.2, Y(l[0]))) / 16 * 100 + "%"; k.disabled = !offen;
+        k.replaceChildren(bau("i", { html: `<svg viewBox="-52 -52 104 104" aria-hidden="true"><path d="${sternform(0, 0, 48)}"/></svg>` }), bau("span", {}, T.stationen[n].name));
+        return k;
+      }));
+    return darueber([bau("div", { class: "plan-seite" }, karte, bau("div", { class: "plan-zeile", "data-frei": true }, bau("p", {}, D.planText), bau("p", { class: "plan-ort" }, D.planOrt), knopf(T.stern.schliessen, darueberZu, "leise")))]);
   }
 
   /* ---------------- Pause, großer Stern ---------------- */
@@ -523,7 +590,7 @@
   window.addEventListener("resize", () => {
     if (spiel3d && !$("spiel").hidden && in3d()) { spiel3d.welt.groesse(); hoeheMelden(); }
     if (!$("einfach").hidden) {
-      if (nah) for (const [e, z] of [["moschee-bild", STATIONEN[nah]], ["kirchen-bild", STATIONEN[nah].kirche]]) kamera($(e), z, false);
+      if (nah) for (const [e, z] of [["moschee-bild", stelle(nah)], ["kirchen-bild", stelle(nah).kirche]]) kamera($(e), z, false);
       else $("wahl").childNodes.forEach(k => k.ausschnitt && k.ausschnitt());
     }
     document.querySelectorAll(".wand").forEach(muster);

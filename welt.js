@@ -102,17 +102,24 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     hand = { teil, ort: teil.netz.position.clone(), dreh: teil.netz.quaternion.clone(), finger: null };
     beiHand(teil); neu();
   }
+  function loslassen() { hand = null; beiHand(null); }
   function ablegenBei(ort, dreh = [0, 0, 0]) {
     const h = hand; if (!h) return Promise.resolve();
     hand = null; beiHand(null);
     return gleiten(h.teil.netz, new T.Vector3(...ort), new T.Quaternion().setFromEuler(new T.Euler(...dreh)));
   }
   function zuruecklegen() { const h = hand; if (!h) return Promise.resolve(); hand = null; beiHand(null); return gleiten(h.teil.netz, h.ort, h.dreh); }
-  function gleiten(netz, ort, dreh) {
+  function gleiten(netz, ort, dreh, ms = 600) {
     const a = netz.position.clone(), b = netz.quaternion.clone(), g = netz.scale.x;
-    return ablauf(ruhig.matches ? 120 : 600, t => { netz.position.lerpVectors(a, ort, t); netz.quaternion.slerpQuaternions(b, dreh, t); netz.scale.setScalar(g + (1 - g) * t); });
+    return ablauf(ruhig.matches ? 120 : ms, t => { netz.position.lerpVectors(a, ort, t); netz.quaternion.slerpQuaternions(b, dreh, t); netz.scale.setScalar(g + (1 - g) * t); });
   }
   const hq = new T.Quaternion(), handHoehe = () => hoehe - k.unten - (k.unten > 40 ? 78 : 165), handSeite = () => breite * ((hand && hand.teil.seite) || .5);
+  /* Punkt am Boden (Höhe h) unter einer Stelle auf dem Bildschirm */
+  function amBoden(x, y, h = 0) {
+    v.set(x / breite * 2 - 1, 1 - y / hoehe * 2, .5).unproject(kamera).sub(kamera.position);
+    if (v.y > -.001) return null;
+    const t = (h - kamera.position.y) / v.y; return kamera.position.clone().addScaledVector(v, t);
+  }
   function handHalten(dt) {
     if (!hand) return;
     const [x, y] = hand.finger || [handSeite(), handHoehe()], d = 1.25;
@@ -129,7 +136,7 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     if (!e.isPrimary || !laeuft) return;
     try { flaeche.setPointerCapture(e.pointerId); } catch (f) { /* geht auch ohne */ }
     const p = stelle(e);
-    wischen = { x: p[0], y: p[1], sx: p[0], sy: p[1], gezogen: false, teil: gesperrt ? null : treffer(...p, z => z.art === "teil") };
+    wischen = { x: p[0], y: p[1], sx: p[0], sy: p[1], gezogen: false, teil: gesperrt ? null : treffer(...p, z => z.art === "teil"), griff: gesperrt ? null : treffer(...p, z => z.art === "griff") };
   });
   flaeche.addEventListener("pointermove", e => {
     const w = wischen; if (!w || !e.isPrimary) return;
@@ -139,8 +146,10 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
       w.gezogen = true;
       if (w.teil && w.teil.teil && (!hand || hand.teil !== w.teil.teil)) nehmen(w.teil.teil);
       w.traegt = !!w.teil && !!hand;
+      if (w.griff && !w.traegt) w.griff.start(w.sx, w.sy);
     }
     if (w.traegt) { if (hand) hand.finger = [p[0], p[1] - 24]; neu(); return; }
+    if (w.griff) { w.griff.ziehen(...p); neu(); return; }
     if (!gesperrt) {
       const proPunkt = SICHT * Math.PI / 180 / hoehe;
       k.gier += (p[0] - w.x) * proPunkt; k.nick = Math.max(-.75, Math.min(.85, k.nick + (p[1] - w.y) * proPunkt));
@@ -158,8 +167,8 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
       return;
     }
     if (w.gezogen || gesperrt || Math.hypot(p[0] - w.sx, p[1] - w.sy) >= TIPPEN) return;
-    if (hand && Math.abs(p[0] - handSeite()) < 90 && Math.abs(p[1] - handHoehe()) < 48) return void zuruecklegen();
     const z = treffer(...p);
+    if (hand && !(z && z.art === "ziel") && Math.abs(p[0] - handSeite()) < 90 && Math.abs(p[1] - handHoehe()) < 48) return void zuruecklegen();
     if (z) z.tun();
   });
   flaeche.addEventListener("pointercancel", () => { if (wischen && wischen.traegt) zuruecklegen(); wischen = null; });
@@ -208,8 +217,9 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
       if (z > -.36 || durchTuer) { himmel.mitnehmen(k.ort); renderer.render(hof.szene, kamera); }
       if (z <= -.36 || durchTuer) renderer.render(innen.szene, kamera);
     }
-    schilderStellen();
+    schilderStellen(); if (beiBild) beiBild();
   }
+  let beiBild = null;
 
   /* ---------------- Uhrwerk und Leistung ---------------- */
   let letzte = 0, puls = 0, gezeichnet = 0, bilder = [], langsam = 0, gesenkt = 0, angeboten = false;
@@ -251,7 +261,7 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
   document.addEventListener("visibilitychange", () => { letzte = 0; bilder = []; if (wischen && wischen.traegt) zuruecklegen(); wischen = null; neu(); });
 
   const welt = {
-    T, k, hof, innen, kirche, renderer, fahren, stellen, ablauf, haften, nehmen, ablegenBei, zuruecklegen, wege, scheine, neu, groesse, aufSchirm,
+    T, k, hof, innen, kirche, renderer, fahren, stellen, ablauf, haften, nehmen, loslassen, ablegenBei, zuruecklegen, wege, scheine, neu, groesse, aufSchirm,
     set ziele(z) { ziele = z; }, get ziele() { return ziele; },
     get hand() { return hand && hand.teil; }, set beiHand(f) { beiHand = f; }, set beiWischen(f) { beiWischen = f; },
     get gesperrt() { return gesperrt > 0; }, sperren(an) { gesperrt += an ? 1 : -1; },
@@ -264,6 +274,7 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
       tuerOffen = t; hof.fluegel[0].rotation.y = t * 1.75; hof.fluegel[1].rotation.y = -t * 1.75;
       renderer.shadowMap.needsUpdate = true; neu();
     },
+    mat, muster, gleiten, amBoden, set beiBild(f) { beiBild = f; }, get masse() { return [breite, hoehe]; }, kamera,
     get tuerOffen() { return tuerOffen; },
     an() { if (laeuft) return; laeuft = true; letzte = 0; bilder = []; groesse(); requestAnimationFrame(takt); },
     aus() { laeuft = false; for (const a of [...ablaeufe]) { ablaeufe.delete(a); a.tun(1, 1); a.fertig(); } if (wischen && wischen.traegt) zuruecklegen(); wischen = null; },

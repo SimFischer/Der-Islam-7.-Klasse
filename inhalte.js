@@ -84,7 +84,49 @@ const INHALTE = {
   },
 
   finale: {
-    knopf: `Zum Lösungswort`,
+    knopf: `Zum Finale`,
+    licht: `Alle acht Zacken leuchten, und der Stern scheint durch die Tür. Auf dem Teppich liegt noch ein Geheimnis. Zeigt, was ihr über den Islam gelernt habt.`,
+    los: `Los`,
+    raetsel: [
+      {
+        art: "sortieren",
+        frage: `Was sagen Christen und Muslime über Gott?`,
+        spalten: [`nur Christen`, `beide`, `nur Muslime`],
+        karten: [
+          { text: `Er wird in Jesus Mensch.`, spalte: 0 },
+          { text: `Es gibt nur einen Gott.`, spalte: 1 },
+          { text: `Er offenbart den Koran.`, spalte: 2 },
+          { text: `Er hat die Welt erschaffen.`, spalte: 1 },
+          { text: `Er hat keinen Sohn.`, spalte: 2 },
+          { text: `Er ist der Gott Abrahams.`, spalte: 1 },
+          { text: `Er ist Vater, Sohn und Heiliger Geist.`, spalte: 0 },
+          { text: `Er ist barmherzig und gerecht.`, spalte: 1 }
+        ],
+        tipps: [
+          `Fragt euch bei jeder Tafel: Was denken Christen über Jesus, was denken Muslime über ihn?`,
+          `Vier Tafeln passen zu beiden, zwei nur zu Christen und zwei nur zu Muslimen.`
+        ],
+        erklaerung: `Vieles teilen sie, manches nicht. Ob es derselbe Gott ist, darüber wird bis heute gestritten. Was sagt ihr?`
+      },
+      {
+        // Die acht Sätze aus der ersten Stunde (M1, „Dein erster Blick“)
+        art: "fragen",
+        frage: `Diese Sätze kennt ihr aus der ersten Stunde. Stimmt das?`,
+        antworten: [`stimmt`, `stimmt nicht`],
+        fragen: [
+          { text: `Jesus kommt im Koran vor.`, richtig: 0, erklaerung: `Er heißt dort Isa und ist ein wichtiger Prophet.` },
+          { text: `Muslime glauben, dass Mohammed sich den Koran ausgedacht hat.`, richtig: 1, erklaerung: `Für Muslime ist der Koran Gottes Wort. Mohammed hat ihn nur weitergegeben.` },
+          { text: `Im Ramadan essen Muslime einen Monat lang nichts.`, richtig: 1, erklaerung: `Gefastet wird nur von der Morgendämmerung bis zum Sonnenuntergang.` },
+          { text: `Abraham ist auch für Muslime wichtig.`, richtig: 0, erklaerung: `Im Koran heißt er Ibrahim.` },
+          { text: `Die meisten Muslime sind Araber.`, richtig: 1, erklaerung: `Die meisten leben in Asien, zum Beispiel in Indonesien und Pakistan.` },
+          { text: `Alle Musliminnen tragen ein Kopftuch.`, richtig: 1, erklaerung: `Manche tragen eines, andere nicht.` },
+          { text: `Islam und Islamismus sind dasselbe.`, richtig: 1, erklaerung: `Der Islam ist eine Religion. Islamismus ist eine politische Richtung, die sich auf ihn beruft.` },
+          { text: `Jede Moschee hat einen Turm.`, richtig: 1, erklaerung: `Diese hier hat keinen.` }
+        ],
+        erklaerung: `Zu jedem Satz gehört ein Buchstabe. Jetzt fehlt nur noch das Wort.`
+      }
+    ],
+    anleitung3d: `Tippt die Buchstaben auf dem Teppich nacheinander an.`,
     frage: `Welches Wort steckt in den acht Zacken?`,
     anleitung: `Tippt die Buchstaben nacheinander an oder zieht sie auf ihren Platz.`,
     unvollstaendig: `Legt erst alle acht Buchstaben.`,
@@ -113,10 +155,18 @@ const INHALTE = {
     zuruecklegen: `Zurücklegen`,
     verlassen: `Zurück`,
     nochmal: `Rätsel noch einmal`,
-    baustelle: `Diese Station wird noch gebaut.`,
     wechsel: `Jetzt ist die andere Person am iPad.`,
     tafelHinweis: `Tippt eine Holztafel an und dann die Tür.`,
-    buchstabenHinweis: `Tippt die Buchstaben auf der Tür an.`,
+    sortHinweis: `Tippt ein Teil an und dann seinen Platz.`,
+    naeher: `Geht näher heran.`,
+    fehltNoch: `Es fehlt noch etwas.`,
+    gefundenZahl: `Gefunden:`,
+    setzen: [`Hier beginnt das Fasten`, `Hier endet das Fasten`],
+    himmelsrichtungen: [`N`, `O`, `S`, `W`],
+    schaut: `Dort entlang`,
+    plan: `Plan`,
+    planText: `Tippt auf einen Stern, um dorthin zu gehen.`,
+    planOrt: `Ihr seid hier.`,
     zurKirche: `In die Kirche schauen`,
     zurMoschee: `In die Moschee schauen`,
     sonneZiehen: `Zieht die Sonne über den Himmel.`,
@@ -152,19 +202,27 @@ const INHALTE = {
             `Der Gruß bedeutet: Friede sei mit euch.`,
             `In der Antwort steckt dasselbe Wort noch einmal.`
           ],
-          erklaerung: `„Wa aleikum as-salam“ heißt: Und mit euch sei Friede.`
+          erklaerung: `Das heißt: Und mit euch sei Friede. In „Salam“ steckt Frieden. „Islam“ und „Muslim“ sind mit dem Wort verwandt.`
         },
         {
-          // Die richtigen Buchstaben stehen in eckigen Klammern.
-          art: "buchstaben",
-          frage: `Markiert in jedem Wort die drei gemeinsamen Mitlaute.`,
-          woerter: [`[S]a[l]a[m]`, `I[s][l]a[m]`, `Mu[s][l]i[m]`],
-          tipps: [
-            `Mitlaute sind alle Buchstaben außer a, e, i, o und u.`,
-            `Sprecht die Wörter langsam. Welche drei Laute kommen immer in derselben Reihenfolge?`
+          // "ding" ist der Gegenstand in der 3D-Moschee
+          art: "mehrfach",
+          frage: `Der Teppich drinnen soll sauber bleiben. Was bleibt draußen?`,
+          anleitung: `Tippt alles an, was draußen bleibt.`,
+          anleitung3d: `Tippt ein Ding an und dann das Regal oder den Korb.`,
+          antworten: [
+            { text: `blaue Schuhe`, ding: "schuh0", richtig: true },
+            { text: `Gebetskette`, ding: "kette" },
+            { text: `rote Schuhe`, ding: "schuh1", richtig: true },
+            { text: `Fußball`, ding: "ball", richtig: true },
+            { text: `Gebetsteppich`, ding: "rolle" }
           ],
-          fast: `Fast. Das M am Anfang von „Muslim“ zählt nicht, nur das am Ende.`,
-          erklaerung: `S, L und M. Wörter mit denselben drei Mitlauten gehören zu einer Familie. In dieser Familie geht es darum, heil und in Frieden zu sein.`
+          ziele: [`bleibt draußen`, `darf hinein`],
+          tipps: [
+            `Woran klebt Schmutz von der Straße?`,
+            `Drei Dinge bleiben draußen, zwei braucht man zum Beten.`
+          ],
+          erklaerung: `An Schuhen und Ball klebt Schmutz. Drinnen berühren Muslime beim Beten mit der Stirn den Boden, deshalb bleibt beides draußen.`
         }
       ],
       kirche: {
@@ -189,6 +247,9 @@ const INHALTE = {
           // "anfang" sagt, wie die Teile am Anfang liegen (0 ist das erste Teil).
           art: "reihenfolge", form: "reihe",
           frage: `Bringt die vier Bilder in die richtige Reihenfolge.`,
+          suchen3d: `Vier Kacheln fehlen am Waschplatz. Sie liegen hier im Hof. Findet sie.`,
+          frage3d: `Womit fängt man an? Hängt die Kacheln von links nach rechts über die Wasserhähne.`,
+          pruefen3d: `Wasser aufdrehen`,
           anleitung: `Zieht ein Bild auf ein anderes, dann tauschen sie den Platz. Ihr könnt sie auch nacheinander antippen.`,
           teile: [
             { text: `Gesicht`, bild: "gesicht" },
@@ -225,6 +286,8 @@ const INHALTE = {
       raetsel: [
         {
           art: "schloss",
+          schild3d: `4000 Euro von Frau Yıldız`,
+          frage3d: `Jede der 40 Münzen steht für 100 Euro. Wie viel Zakat gibt Frau Yıldız?`,
           frage: `Frau Yıldız hat 4000 Euro gespart. Wie viel Zakat gibt sie?`,
           loesung: "100",
           einheit: `Euro`,
@@ -232,7 +295,29 @@ const INHALTE = {
             `Rechnet erst ein Prozent aus.`,
             `Ein Prozent sind 40 Euro. Ihr braucht zweieinhalb davon.`
           ],
-          erklaerung: `Ein Prozent sind 40 Euro. Zweieinhalb mal 40 Euro sind 100 Euro.`
+          erklaerung: `Ein Prozent sind 40 Euro. Zweieinhalb mal 40 Euro sind 100 Euro.`,
+          erklaerung3d: `Zweieinhalb mal 40 Euro sind 100 Euro. Das ist eine Münze. 39 bleiben liegen.`
+        },
+        {
+          art: "mehrfach",
+          frage: `Zakat ist eine der fünf Säulen. Welche fünf tragen den Islam?`,
+          anleitung: `Tippt die fünf Säulen an.`,
+          frage3d: `Das Dach steht schief. Welche fünf Säulen tragen den Islam?`,
+          anleitung3d: `Tippt ein Brett an und dann eine Säule.`,
+          antworten: [
+            { text: `Gebet`, richtig: true },
+            { text: `Kopftuch` },
+            { text: `Pilgerfahrt`, richtig: true },
+            { text: `Zakat`, richtig: true },
+            { text: `Glaubensbekenntnis`, richtig: true },
+            { text: `Minarett` },
+            { text: `Fasten`, richtig: true }
+          ],
+          tipps: [
+            `Die Säulen sind Dinge, die Muslime tun, keine Kleidung und kein Bauwerk.`,
+            `Bekennen, beten, geben, fasten und reisen gehören dazu.`
+          ],
+          erklaerung: `Glaubensbekenntnis, Gebet, Zakat, Fasten im Ramadan und die Pilgerfahrt nach Mekka. Diese fünf tragen das Leben vieler Muslime.`
         }
       ],
       kirche: {
@@ -256,6 +341,7 @@ const INHALTE = {
           art: "himmel",
           frage: `Wann beginnt das Fasten am Tag, wann endet es?`,
           anleitung: `Setzt beide Marken an den Himmel.`,
+          anleitung3d: `Zieht die Sonne über den Himmel und setzt beide Marken.`,
           zeiten: [`Mitternacht`, `Morgendämmerung`, `Sonnenaufgang`, `Mittag`, `Nachmittag`, `Sonnenuntergang`, `Nacht`],
           marken: [
             { name: `Beginn`, richtig: 1 },   // Morgendämmerung (gezählt ab 0)
@@ -271,6 +357,8 @@ const INHALTE = {
           art: "mehrfach",
           frage: `Wer muss nicht fasten?`,
           anleitung: `Tippt alle an, die passen.`,
+          frage3d: `Es ist Mittag im Ramadan. Wer muss nicht fasten?`,
+          anleitung3d: `Tippt die Platzkarten an und stellt dort einen Teller hin.`,
           antworten: [
             { text: `ein kleines Kind`, richtig: true },
             { text: `ein gesunder Erwachsener` },
@@ -307,6 +395,9 @@ const INHALTE = {
           art: "kompass",
           frage: `Dreht den Teppich, bis er nach Mekka zeigt.`,
           anleitung: `Die Spitze auf dem Teppich zeigt die Richtung.`,
+          anleitung3d: `Zieht am Teppich. Der Kompass zeigt Norden, die Landkarte hängt neben der Tür.`,
+          zurKarte: `Landkarte ansehen`, zumTeppich: `Zurück zum Teppich`,
+          erklaerung3d: `Von hier aus liegt Mekka im Südosten. Die Nische in der Wand zeigt nach Mekka. Der ganze Raum ist danach gebaut.`,
           richtungen: [`Norden`, `Nordosten`, `Osten`, `Südosten`, `Süden`, `Südwesten`, `Westen`, `Nordwesten`],
           hier: `Schleswig-Holstein`,
           dort: `Mekka`,
@@ -316,6 +407,23 @@ const INHALTE = {
             `Mekka liegt südlich und östlich von hier.`
           ],
           erklaerung: `Von Schleswig-Holstein aus liegt Mekka im Südosten.`
+        },
+        {
+          // "spalte" sagt, wohin die Karte gehört (gezählt ab 0)
+          art: "sortieren",
+          frage: `Vier Wörter für Gott. Welches gehört zu welcher Sprache?`,
+          spalten: [`Arabisch: Christen und Muslime`, `Maltesisch: Katholiken auf Malta`, `Hebräisch: Altes Testament`, `Aramäisch: Sprache Jesu`],
+          karten: [
+            { text: `Elohim`, spalte: 2 },
+            { text: `Alla`, spalte: 1 },
+            { text: `Elaha`, spalte: 3 },
+            { text: `Allah`, spalte: 0 }
+          ],
+          tipps: [
+            `Maltesisch stammt vom Arabischen ab. Die beiden Wörter klingen fast gleich.`,
+            `Elohim steht im Alten Testament, Elaha gehört zur Sprache Jesu.`
+          ],
+          erklaerung: `Die Sprachen sind verwandt, darum klingen die Wörter ähnlich. „Allah“ ist einfach das arabische Wort für Gott. Auch arabische Christen sagen es.`
         }
       ],
       kirche: {
@@ -336,7 +444,23 @@ const INHALTE = {
       wissen: `Im Islam hat Gott 99 schöne Namen. Jeder zeigt eine andere Seite. Trotzdem kann kein Mensch Gott ganz beschreiben.`,
       raetsel: [
         {
+          // "richtig" ist die Nummer der Antwort (gezählt ab 0)
+          art: "fragen",
+          frage: `Welcher der 99 Namen passt zu diesem Moment?`,
+          anleitung3d: `Tippt die Perle mit dem passenden Namen an.`,
+          antworten: [`Der König`, `Der Hörende`, `Der Schöpfer`, `Der Versorger`, `Der Vergebende`, `Der Gerechte`],
+          fragen: [
+            { text: `Samira hat ihre Schwester angelogen. Jetzt tut es ihr leid.`, richtig: 4, tipp: `Sie wünscht sich, dass Gott ihr nicht mehr böse ist.` },
+            { text: `Yusuf liegt nachts im Gras und staunt, wie viele Sterne es gibt.`, richtig: 2, tipp: `Er fragt sich, wer das alles gemacht hat.` },
+            { text: `Eine alte Frau betet so leise, dass niemand es mitbekommt.`, richtig: 1, tipp: `Sie vertraut darauf, dass Gott sie trotzdem bemerkt.` },
+            { text: `Ein Mann wurde betrogen und niemand glaubt ihm.`, richtig: 5, tipp: `Er hofft, dass am Ende jeder bekommt, was ihm zusteht.` }
+          ],
+          erklaerung: `Jeder Name zeigt eine andere Seite. Mit einer Gebetskette zählen Muslime kurze Gebete, manche sprechen dabei die 99 Namen.`
+        },
+        {
           art: "auswahl", form: "kacheln",
+          suchen3d: `Vier Kacheln mit Namen hängen an den Wänden. Eine gehört nicht zu den 99 Namen. Geht hin und nehmt sie ab.`,
+          kirche3d: `Hier passt die Kachel. Tippt auf das leere Feld.`,
           frage: `Eine gehört nicht zu den 99 Namen. Welche?`,
           antworten: [
             { text: `Der Barmherzige` },
@@ -391,7 +515,26 @@ const INHALTE = {
             `Medina kommt nach der ersten Offenbarung und vor der Rückkehr.`
           ],
           loesung: `Die Zahlen zeigen, auf welche Stufe jedes Ereignis gehört. Stufe 1 ist unten.`,
+          frage3d: `Hängt Mohammeds Leben an das Geländer, das Älteste nach unten.`,
           erklaerung: `Auf den Stufen seht ihr jetzt die Jahreszahlen.`
+        },
+        {
+          art: "sortieren",
+          frage: `In Medina ist Mohammed Prophet und Politiker. Was gehört wohin?`,
+          spalten: [`als Prophet`, `als Politiker`],
+          karten: [
+            { text: `schließt einen Vertrag`, spalte: 1 },
+            { text: `leitet das Gebet`, spalte: 0 },
+            { text: `führt Kriege`, spalte: 1 },
+            { text: `gibt weiter, was er als Gottes Wort versteht`, spalte: 0 },
+            { text: `schlichtet Streit zwischen Stämmen`, spalte: 1 },
+            { text: `entfernt die Götterfiguren aus der Kaaba`, spalte: 0 }
+          ],
+          tipps: [
+            `Beim Propheten geht es um Gott, beim Politiker um die Stadt und ihre Menschen.`,
+            `Zu jeder Seite gehören drei Tafeln.`
+          ],
+          erklaerung: `In Medina leitet Mohammed das Gebet und regiert zugleich die Stadt. Nicht alles lässt sich so sauber trennen.`
         }
       ],
       kirche: {
@@ -414,6 +557,7 @@ const INHALTE = {
         {
           art: "paare",
           frage: `Welche Namen gehören zusammen? Verbindet sie.`,
+          anleitung3d: `Tippt unten ein Leseband an und dann oben den Namen aus der Bibel.`,
           links: `Im Koran`,
           rechts: `In der Bibel`,
           paare: [
@@ -431,6 +575,24 @@ const INHALTE = {
           ],
           loesung: `Gleiche Zahlen gehören zusammen.`,
           erklaerung: `Viele Personen kommen in Koran und Bibel vor.`
+        },
+        {
+          art: "sortieren", stil: "buch",
+          frage: `Bibel, Koran oder beide? Räumt das Regal ein.`,
+          spalten: [`Bibel`, `beide`, `Koran`],
+          karten: [
+            { text: `Noah baut ein Schiff`, spalte: 1 },
+            { text: `114 Suren auf Arabisch`, spalte: 2 },
+            { text: `Jesus stirbt am Kreuz`, spalte: 0 },
+            { text: `Josef wird in den Brunnen geworfen`, spalte: 1 },
+            { text: `Maria bringt ihr Kind unter einer Palme zur Welt`, spalte: 2 },
+            { text: `66 Bücher von vielen Menschen`, spalte: 0 }
+          ],
+          tipps: [
+            `Noah heißt im anderen Buch Nuh, Josef heißt dort Yusuf.`,
+            `In jedes Fach gehören zwei Bücher.`
+          ],
+          erklaerung: `Manche Geschichten stehen in beiden Büchern. Dass Jesus am Kreuz stirbt, steht nur in der Bibel. Die Palme kommt nur im Koran vor.`
         }
       ],
       kirche: {

@@ -2,6 +2,7 @@
    Der Eingang liegt bei z = 0, der Altar im Osten bei z = -17. */
 import * as T from "./vendor/three/three.module.min.js";
 import { F, Sammler, bogenForm, bogenLoch, rahmenForm, rechteck, tief, flach, mitLoechern, aufMass, LINKS, RECHTS } from "./bauteile.js";
+import { brettMit, zeichenBild } from "./muster.js";
 
 const W = Math.PI / 2, B = 5, L = 18, H = 6.4, FENSTER = [-4.5, -8.5, -12.5];
 
@@ -79,7 +80,17 @@ export function kircheBauen(mat) {
   s.dazu(new T.CylinderGeometry(.7, .7, .08, 6), "holz", { farbe: F.brettDunkel, kante: true, ort: [3.3, 2.28, -14.4] });
   s.dazu(new T.CylinderGeometry(.55, .25, .5, 6), "holz", { farbe: F.brettDunkel, kante: true, ort: [3.3, 1, -14.4] }); s.brett(.36, .75, .36, [3.3, .5, -14.4], { farbe: F.brettDunkel });
   s.bauen(szene);
-  return { szene };
+  /* Violettes Tuch für die Zeit vor Ostern, nur bei Station 4 */
+  const tuch = new T.Group(), t = new Sammler(mat);
+  t.kasten(.9, .82, .025, "farbe", [0, .74, -15.02], { farbe: "#6b4a86" }); t.kasten(.9, .012, 1.08, "farbe", [0, 1.162, -15.58], { farbe: "#6b4a86" });
+  t.bauen(tuch); tuch.visible = false; szene.add(tuch);
+  /* Vier Felder vor dem mittleren Fenster links, eines ist leer. Nur bei Station 6 */
+  const felder = new T.Group();
+  [["stab", 0, 1], ["burg", 1, 1], ["licht", 0, 0], ["leer", 1, 0]].forEach(([art, x, y]) => {
+    const n = brettMit(zeichenBild(art), .86, .86, .05); n.position.set(-4.86, 1.95 + y * .92, -8.04 - x * .92); n.rotation.y = W; felder.add(n);
+  });
+  felder.visible = false; szene.add(felder);
+  return { szene, tuch, felder };
 }
 
 /* Der Hut hängt am Haken, die Öffnung zeigt zur Wand. */

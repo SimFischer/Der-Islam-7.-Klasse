@@ -2,7 +2,7 @@
 
 Ein Lernspiel für den Religionsunterricht in Klasse 7. Immer zwei Jugendliche gehen auf einem iPad durch Hof und Gebetsraum einer Moschee und lösen Rätsel.
 
-**Stand: Etappe 1.** Der Hof, der Gebetsraum und alle acht Gegenstände sind da. Station 1 (Tür und Schuhregal) ist fertig. Am Fenster mit Mond lässt sich schon der Himmel bewegen. Die übrigen Rätsel folgen nach dem Test auf dem iPad, siehe [TEST-IPAD.md](TEST-IPAD.md).
+**Stand:** Alle acht Stationen und das Finale sind spielbar. Auf einem echten iPad ist das Spiel noch nicht getestet, dafür gibt es eine Liste: [TEST-IPAD.md](TEST-IPAD.md).
 
 Das Spiel braucht ein iPad mit iPadOS 15 oder neuer. Läuft die 3D-Ansicht nicht, startet die einfache Ansicht mit Bildern.
 
@@ -28,6 +28,7 @@ Der Server ist nur auf diesem Computer erreichbar. Für das iPad braucht es GitH
 | `?leistung` | zeigt oben links Bilder pro Sekunde, Zeichenaufrufe und Dreiecke |
 | `?alles` | alle Stationen gelten als gelöst, der Spielstand bleibt unberührt |
 | `?leistung&alles` | beides zusammen |
+| `?bearbeiten` | zeigt Standort und Blickrichtung der Kamera, passend zu `stationen.js` |
 
 ## Etwas ändern
 
@@ -36,10 +37,13 @@ Der Server ist nur auf diesem Computer erreichbar. Für das iPad braucht es GitH
 | Texte, Fragen, Antworten, Tipps | `inhalte.js` |
 | Positionen, Blickpunkte, Wege, Bilder | `stationen.js`, alle Maße in Metern |
 | Gebäude und Gegenstände | `moschee.js`, `kirche3d.js`, `bauteile.js` |
+| Möbel und Alltagsgegenstände | `einrichtung.js` |
 | Kacheln, Teppich, Holz | `muster.js` |
 | Himmel und Tageszeit | `himmel.js` |
 | Kamera, Tippen, Tragen, Bildrate | `welt.js` |
 | Spielablauf in 3D | `spiel3d.js` |
+| Rätsel in 3D | `raetsel3d.js` |
+| Rätsel in der einfachen Ansicht | `raetsel.js` |
 | Start, Pause, Code, einfache Ansicht | `app.js` |
 
 Der Spielstand liegt nur im Browser des iPads. Es werden keine Daten verschickt und keine fremden Server aufgerufen.

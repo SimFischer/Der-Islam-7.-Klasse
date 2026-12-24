@@ -206,7 +206,7 @@ const RAETSEL = {
   /* Zahlenschloss: Pfeile antippen oder am Rad ziehen */
   schloss(daten, feld, spiel) {
     let fertig = false;
-    const ziffern = [...daten.loesung].map(() => 0);
+    const ziffern = [...daten.loesung].map(() => 0), klein = feld.classList.contains("an-kasse");   // ohne Nachbarzahlen zählt der obere Pfeil hoch
     const pfeil = auf => `<svg viewBox="0 0 40 24" aria-hidden="true"><path d="${auf ? "M6 20L20 5L34 20" : "M6 4L20 19L34 4"}" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     const raeder = ziffern.map((_, i) => {
       const zahl = bau("div", { class: "ziffer" }), soll = bau("div", { class: "soll" });
@@ -220,8 +220,8 @@ const RAETSEL = {
       for (const n of ["pointerup", "pointercancel"]) zahl.addEventListener(n, () => { y = null; });
       malen();
       return { setze, soll, el: bau("div", { class: "rad", role: "group", "aria-label": "Rad " + (i + 1) },
-        bau("button", { class: "dreh", "aria-label": "kleiner", html: pfeil(true), klick: () => setze(ziffern[i] - 1) }), zahl,
-        bau("button", { class: "dreh", "aria-label": "größer", html: pfeil(false), klick: () => setze(ziffern[i] + 1) }), soll) };
+        bau("button", { class: "dreh", "aria-label": klein ? "größer" : "kleiner", html: pfeil(true), klick: () => setze(ziffern[i] + (klein ? 1 : -1)) }), zahl,
+        bau("button", { class: "dreh", "aria-label": klein ? "kleiner" : "größer", html: pfeil(false), klick: () => setze(ziffern[i] + (klein ? -1 : 1)) }), soll) };
     });
     const falsch = hilfe(daten, spiel, () => raeder.forEach((r, i) => { r.setze(0); r.soll.textContent = daten.loesung[i]; }));
     const kasten = bau("div", { class: "schloss" }, ...raeder.map(r => r.el), bau("span", { class: "einheit" }, daten.einheit));
@@ -378,6 +378,51 @@ const RAETSEL = {
     feld.append(bau("div", { class: "paare" }, svg,
       bau("div", { class: "seite" }, bau("p", {}, daten.links), ...links.map(p => p.k)),
       bau("div", { class: "seite" }, bau("p", {}, daten.rechts), ...rechts.map(p => p.k))));
+  },
+
+  /* Karten auf zwei bis vier Felder verteilen: Karte antippen, dann das Feld. Richtige bleiben liegen. */
+  sortieren(daten, feld, spiel) {
+    let gewaehlt = -1, offen = daten.karten.length;
+    const karten = daten.karten.map((k, i) => {
+      const el = bau("button", { class: "karte-wort", klick: e => { if (el.disabled) return; e.stopPropagation(); gewaehlt = gewaehlt === i ? -1 : i; malen(); } }, k.text);
+      ziehbar(el, ".fach", z => { if (z) legen(i, Number(z.dataset.fach)); });
+      return el;
+    });
+    const faecher = daten.spalten.map((s, i) => bau("div", { class: "fach", "data-fach": i, role: "button", tabindex: "0", klick: () => { if (gewaehlt >= 0) legen(gewaehlt, i); } }, bau("b", {}, s)));
+    const falsch = hilfe(daten, spiel, () => { karten.forEach((k, i) => { if (!k.disabled) k.textContent = `${daten.karten[i].text} (${daten.spalten[daten.karten[i].spalte].split(":")[0]})`; }); });
+    function legen(i, f) {
+      gewaehlt = -1; malen();
+      if (karten[i].disabled) return;
+      if (daten.karten[i].spalte !== f) return falsch();
+      karten[i].disabled = true; karten[i].textContent = daten.karten[i].text; faecher[f].append(karten[i]);
+      if (--offen === 0) spiel.geloest(daten.erklaerung);
+    }
+    const malen = () => karten.forEach((k, i) => { k.classList.toggle("gewaehlt", i === gewaehlt); k.setAttribute("aria-pressed", i === gewaehlt); });
+    malen();
+    feld.append(bau("div", { class: "faecher", style: `grid-template-columns: repeat(${daten.spalten.length}, 1fr)` }, ...faecher), bau("div", { class: "vorrat" }, ...karten));
+  },
+
+  /* Mehrere kurze Fragen nacheinander mit denselben Antworten. beiRichtig(nummer) meldet jeden Treffer. */
+  fragen(daten, feld, spiel, form, beiRichtig) {
+    let nr = 0, fehler = 0, wartet = false;
+    const H = INHALTE.hilfe, satz = bau("p", { class: "aussage" }), zaehler = bau("p", { class: "zaehler" });
+    const knoepfe = daten.antworten.map((a, i) => bau("button", { class: "antwort", klick: () => {
+      if (wartet) return;
+      const f = daten.fragen[nr];
+      if (i !== f.richtig) {
+        fehler++; knoepfe[i].classList.add("falsch");
+        if (fehler > 1 || daten.antworten.length === 2) knoepfe[f.richtig].classList.add("zeigen");
+        return spiel.hinweis([["", H.falsch], [H.tipp, f.tipp || f.erklaerung]]);
+      }
+      wartet = true; knoepfe.forEach(k => k.classList.remove("falsch", "zeigen")); knoepfe[i].classList.add("richtig");
+      if (beiRichtig) beiRichtig(nr);
+      if (nr + 1 === daten.fragen.length) return spiel.geloest([f.erklaerung, daten.erklaerung].filter(Boolean).join(" "));
+      spiel.hinweis([["", H.richtig + " " + (f.erklaerung || "")]]);
+      spiel.knopf(H.weiter, () => { nr++; fehler = 0; wartet = false; spiel.keinKnopf(); spiel.hinweis([]); malen(); });
+    } }, a));
+    function malen() { satz.textContent = `„${daten.fragen[nr].text}“`; zaehler.textContent = `${nr + 1} / ${daten.fragen.length}`; knoepfe.forEach(k => k.classList.remove("falsch", "zeigen", "richtig")); }
+    malen();
+    feld.append(bau("div", { class: "satz-zeile" }, satz, zaehler), bau("div", { class: "antworten" + (knoepfe.length === 2 ? " zwei" : "") }, ...knoepfe));
   },
 
   /* Lösungswort legen: Antippen legt auf das nächste freie Feld, Ziehen auf ein bestimmtes */
