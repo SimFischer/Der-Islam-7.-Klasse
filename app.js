@@ -399,7 +399,7 @@
     $("tafel").classList.remove("da"); $("schilder").replaceChildren(); $("kirchen-bild").classList.remove("faehrt", "da");
     $("wahl").replaceChildren(...NUMMERN.filter(n => STATIONEN[n].raum === stand.raum).map(n => {
       const da = stand.geloest.includes(n), i = bau("i", {});
-      const k = bau("button", { class: "nische", "data-frei": true, "data-nr": n, klick: einmal(() => stationOeffnen(n)) },
+      const k = bau("button", { class: "nische", "data-frei": true, "data-nr": n, klick: geduldig(() => stationOeffnen(n)) },
         bau("div", { class: "bogenbild" }, i), bau("span", {}, T.stationen[n].name, da ? bau("span", { class: "fertig-wort" }, D.gefunden) : null));
       k.ausschnitt = () => {                        // zeigt den Gegenstand aus dem großen Bild
         const s = STATIONEN[n], B = i.clientWidth, H = i.clientHeight, b = Math.max(B / (s.breite / 100) * .92, H / (s.hoehe / 100) * .92 * 1.5, B, H * 1.5), h = b / 1.5;

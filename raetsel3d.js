@@ -241,7 +241,7 @@ export function raetselBauen(k3) {
       const m = new T.MeshLambertMaterial({ color: "#b9ab94" }); m.userData.eigen = true;
       const n = stelle(new T.Mesh(new T.CylinderGeometry(.13, .15, 1.44, 14), m), szene, [X(i), .92, z - .05]); n.scale.set(.75, .93, .75); return n;
     });
-    const teile = daten.antworten.map((a, i) => { const oben = i < 4, k = oben ? i - 1.5 : i - 5; return { netz: stelle(tafel(a.text, .9, .22, { schrift: .13 }), szene, [ort[0] + k * .92, oben ? .57 : .3, z + .53]), richtig: !!a.richtig, gross: .4, seite: .5 }; });
+    const teile = daten.antworten.map((a, i) => { const oben = i < 4, k = oben ? i - 1.5 : i - 5; return { netz: stelle(tafel(a.text.replace(": ", ": | "), .9, .24, { schrift: .105 }), szene, [ort[0] + k * .92, oben ? .57 : .3, z + .53]), richtig: !!a.richtig, gross: .4, seite: .5 }; });
     const falsch = app.hilfe(daten, spiel, () => teile.forEach(t => { if (!t.fest && t.richtig) t.marke = schild(I.hilfe.loesung, ueber(t.netz, .13), "ding-name zeigen"); }));
     ablegen({ teile, noetig: 5, passt: t => t.richtig, falsch,
       plaetze: saeule.map((n, i) => ({ einzeln: true, i, box: [[X(i) - .42, .7, z - .2], [X(i) + .42, 1.85, z + .2]], wo: () => ({ ort: V(X(i), 1.25, z + .14), q: lage() }) })),
@@ -392,7 +392,7 @@ export function raetselBauen(k3) {
     fahre("perlen");
   }
   function kachelAbnehmen(weiter) {
-    const daten = I.stationen[6].raetsel[1], spiel = aufgabe(daten, weiter, { frage: daten.suchen3d, hinweis: "" });
+    const daten = I.stationen[6].raetsel[2], spiel = aufgabe(daten, weiter, { frage: daten.suchen3d, hinweis: "" });
     k3.suchen(true);
     let fertig = false;
     const da = innen.KACHELN.map(([x, z], i) => {
@@ -412,13 +412,51 @@ export function raetselBauen(k3) {
   }
   /* In der Kirche: Die Kachel „Der Vater“ kommt in das freie Feld. */
   function kachelInKirche(weiter) {
-    const daten = I.stationen[6].raetsel[1], leeres = kirche.felder.children[3];
+    const daten = I.stationen[6].raetsel[2], leeres = kirche.felder.children[3];
     k3.karte([bau("h2", { class: "frage" }, daten.kirche3d)]);
     const n = stelle(tafel(daten.antworten.find(a => a.richtig).text, .8, .8, { grund: "#fbf0da", rand: "#1f5d66", tinte: "#1f5d66", holz: false, schrift: .16 }), kirche.szene, [-4.2, 1.75, -10.15], lage(0, W * .8));
     const t = { netz: n, gross: .6, seite: .5 }; let fertig = false;
     const setzen = async () => { if (fertig) return; fertig = true; if (welt.hand) welt.loslassen(); await welt.gleiten(n, leeres.position.clone().add(V(.05, 0, 0)), leeres.quaternion.clone(), 1000); if (await kurz(500)) weiter(); };
     ziel({ art: "teil", teil: t, kirche: true, get box() { return kasten(n); }, aktiv: () => !fertig && !welt.hand, tun: () => welt.nehmen(t) });
     ziel({ art: "ziel", kirche: true, box: kasten(leeres), aktiv: () => !fertig, tun: setzen });
+  }
+
+  /* Der Weg der Pilger als Modell auf einem Tisch. Unter jedem Ort ist Platz für eine Holztafel. */
+  function pilgerweg(weiter) {
+    const daten = I.stationen[5].raetsel[1], spiel = aufgabe(daten, weiter), { ort, winkel } = BLICKE.pilgerweg, szene = innen.szene, n = daten.paare.length, takt = .94, b = .9, h = .24, oben = 1.04;
+    const X = i => (i - (n - 1) / 2) * takt, breit = n * takt + .06, q = lage(0, winkel), c = Math.cos(winkel), s0 = Math.sin(winkel);
+    const punkt = (x, y, z) => V(ort[0] + x * c + z * s0, y, ort[2] - x * s0 + z * c), Y = { name: .9, platz: .62, vorrat: .3 };
+    const sand = "#d9b67e", fels = "#b98f5c", huegel = (r, y) => { const g = new T.SphereGeometry(r, 14, 7, 0, Math.PI * 2, 0, W); g.scale(1, y, 1); return g; };
+    moebel(szene, ort, winkel, s => {
+      s.brett(breit, .05, .8, [0, oben - .025, -.3]); s.kasten(breit - .08, .02, .7, "farbe", [0, oben + .01, -.3], { farbe: sand });
+      s.brett(breit, .62, .03, [0, .74, .06], { farbe: F.brettDunkel });
+      for (const w of [-1, 1]) for (const z of [-.62, .05]) s.brett(.07, oben - .05, .07, [w * (breit / 2 - .04), (oben - .05) / 2, z], { farbe: F.brettDunkel });
+      s.brett(breit, .025, .14, [0, Y.platz - h / 2 - .014, .12]); s.brett(breit, .025, .14, [0, Y.vorrat - h / 2 - .014, .2], { farbe: "#a2622f" });
+      s.matte(breit + .5, 1.5, "fleck", [0, .02, -.1]);
+      const y = oben + .02, z = -.32;
+      for (let i = 0; i < (n - 1) * 5; i++) if (i % 5) s.dazu(new T.CylinderGeometry(.018, .018, .008, 8), "farbe", { farbe: F.gold, ort: [X(i / 5), y + .004, z + .28] });
+      for (const w of [-.17, .17]) s.kasten(.09, .3, .1, "farbe", [X(0) + w, y + .15, z], { farbe: F.stein, kante: true });
+      s.kasten(.46, .07, .12, "farbe", [X(0), y + .33, z], { farbe: F.petrolHell, kante: true });
+      s.dazu(new T.CylinderGeometry(.3, .3, .014, 28), "farbe", { farbe: "#f3ead8", ort: [X(1), y + .007, z] });
+      s.kasten(.25, .3, .25, "farbe", [X(1), y + .16, z], { farbe: "#1d1a1a", kante: true }); s.kasten(.256, .035, .256, "farbe", [X(1), y + .245, z], { farbe: F.gold });
+      for (const w of [-.24, .24]) s.dazu(huegel(.17, 1.1), "farbe", { farbe: fels, ort: [X(2) + w, y, z - .02], kante: true });
+      s.dazu(huegel(.32, .85), "farbe", { farbe: fels, ort: [X(3), y, z - .02], kante: true }); s.kasten(.035, .11, .035, "farbe", [X(3), y + .31, z - .02], { farbe: "#f3ead8" });
+      for (const w of [-.24, 0, .24]) s.kasten(.1, .3, .07, "farbe", [X(4) + w, y + .15, z], { farbe: F.stein, kante: true });
+    });
+    daten.paare.forEach((p, i) => stelle(tafel(`${i + 1}. ${p[0]}`, b, .21, { grund: "#1f5d66", tinte: "#fbf0da", rand: "#f4b557", holz: false, schrift: .1 }), szene, punkt(X(i), Y.name, .1).toArray(), q));
+    const teile = daten.rechtsAnfang.map((nr, j) => ({ nr, netz: stelle(tafel(daten.paare[nr][1], b, h, { schrift: .1 }), szene, punkt(X(j), Y.vorrat, .22).toArray(), q), gross: .4, seite: .5 }));
+    const falsch = app.hilfe(daten, spiel, () => teile.forEach(t => { if (!t.fest) t.marke = schild(String(t.nr + 1), ueber(t.netz, h * .5), "ding-name zeigen"); }));
+    const plaetze = daten.paare.map((_, i) => {
+      const box = new T.Box3().setFromPoints([punkt(X(i) - b / 2, Y.platz - h / 2, -.6), punkt(X(i) + b / 2, oben + .4, .2)]);
+      return { i, einzeln: true, box: [box.min.toArray(), box.max.toArray()], wo: () => ({ ort: punkt(X(i), Y.platz, .13), q }) };
+    });
+    ablegen({ teile, plaetze, passt: (t, p) => t.nr === p.i, falsch,
+      beiPassend: async (t, p) => {
+        const stern = stelle(new T.Mesh(flach(sternForm(.09)), farbig("#f7bd52", { side: T.DoubleSide })), szene, punkt(X(p.i), oben + .52, -.32).toArray(), q);
+        await welt.ablauf(langsam(500), a => stern.scale.setScalar(Math.max(.01, a)));
+      },
+      fertig: () => spiel.geloest(daten.erklaerung) });
+    fahre("pilgerweg");
   }
 
   /* ================= 7 Kanzel ================= */
@@ -507,7 +545,8 @@ export function raetselBauen(k3) {
     uhr, schein, kachelInKirche,
     spiele: {
       1: [gruss, wegraeumen], 2: [kachelnSuchen, wasser], 3: [kasse, saeulen], 4: [himmel, tisch],
-      5: [teppich, w => sortierwand(I.stationen[5].raetsel[1], "sprachen", w)], 6: [perlen, kachelAbnehmen],
+      5: [teppich, pilgerweg, w => sortierwand(I.stationen[5].raetsel[2], "sprachen", w)],
+      6: [perlen, w => sortierwand(I.stationen[6].raetsel[1], "gruppen", w), kachelAbnehmen],
       7: [lebenslauf, w => sortierwand(I.stationen[7].raetsel[1], "rollen", w)], 8: [lesebaender, w => sortierwand(I.stationen[8].raetsel[1], "buecher", w)],
       9: [w => sortierwand(FI.raetsel[0], "gott", w), ersterBlick, wort]
     }

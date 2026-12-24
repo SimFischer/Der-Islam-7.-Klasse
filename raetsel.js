@@ -345,7 +345,7 @@ const RAETSEL = {
 
   /* Links und rechts verbinden. Ein richtiges Paar bleibt liegen. */
   paare(daten, feld, spiel) {
-    let gewaehlt = null, offen = daten.paare.length;
+    let gewaehlt = null, offen = daten.paare.length; const verbunden = [];
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
     svg.setAttribute("class", "faeden"); svg.setAttribute("aria-hidden", "true");
     const neu = (seite, nr) => {
@@ -370,11 +370,15 @@ const RAETSEL = {
       const g = gewaehlt;
       waehle(null);
       if (g.nr !== p.nr) return falsch();
-      const [a, b] = [rand(g), rand(p)];
-      linie().setAttribute("d", `M${a}L${b}`);
+      verbunden.push([linie(), g, p]);
+
       for (const x of [g, p]) { x.fest = true; x.k.classList.add("fest"); x.k.querySelector(".zahl").innerHTML = '<svg viewBox="0 0 24 24" aria-label="verbunden"><path d="M4 13l5 6L20 5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+      nachziehen();
       if (--offen === 0) spiel.geloest(daten.erklaerung);
     }
+    /* Mit dem Haken wird mancher Kasten höher. Dann wandern die Linien mit. */
+    const nachziehen = () => verbunden.forEach(([l, a, b]) => l.setAttribute("d", `M${rand(a)}L${rand(b)}`));
+    new ResizeObserver(nachziehen).observe(svg);
     feld.append(bau("div", { class: "paare" }, svg,
       bau("div", { class: "seite" }, bau("p", {}, daten.links), ...links.map(p => p.k)),
       bau("div", { class: "seite" }, bau("p", {}, daten.rechts), ...rechts.map(p => p.k))));

@@ -187,7 +187,7 @@ const INHALTE = {
     1: {
       name: `Tür und Schuhregal`,
       buchstabe: `B`,
-      wissen: `Bevor man den Gebetsraum betritt, zieht man die Schuhe aus. Der Teppich soll sauber bleiben, denn hier berühren Muslime beim Beten mit der Stirn den Boden.`,
+      wissen: `Auf Arabisch heißt die Moschee Masdschid, das bedeutet Ort der Niederwerfung. Beim Beten berühren Muslime mit der Stirn den Boden. Darum zieht man vor dem Teppich die Schuhe aus.`,
       raetsel: [
         {
           art: "auswahl",
@@ -202,7 +202,7 @@ const INHALTE = {
             `Der Gruß bedeutet: Friede sei mit euch.`,
             `In der Antwort steckt dasselbe Wort noch einmal.`
           ],
-          erklaerung: `Das heißt: Und mit euch sei Friede. In „Salam“ steckt Frieden. „Islam“ und „Muslim“ sind mit dem Wort verwandt.`
+          erklaerung: `Das heißt: Und mit euch sei Friede. „Islam“ ist mit „Salam“ verwandt. Man übersetzt es oft mit Hingabe an Gott.`
         },
         {
           // "ding" ist der Gegenstand in der 3D-Moschee
@@ -282,7 +282,7 @@ const INHALTE = {
     3: {
       name: `Spendenkasse`,
       buchstabe: `C`,
-      wissen: `Zakat ist eine der fünf Säulen. Wer genug besitzt, gibt jedes Jahr einen festen Teil ab, meist 2,5 Prozent vom Ersparten. Das Geld ist zum Beispiel für Arme bestimmt.`,
+      wissen: `Zakat ist eine der fünf Säulen. Wer genug besitzt, gibt einmal im Jahr einen festen Teil ab, meist 2,5 Prozent vom Ersparten. Das hilft zum Beispiel Armen. Andere Spenden kommen freiwillig dazu.`,
       raetsel: [
         {
           art: "schloss",
@@ -305,19 +305,19 @@ const INHALTE = {
           frage3d: `Das Dach steht schief. Welche fünf Säulen tragen den Islam?`,
           anleitung3d: `Tippt ein Brett an und dann eine Säule.`,
           antworten: [
-            { text: `Gebet`, richtig: true },
-            { text: `Kopftuch` },
-            { text: `Pilgerfahrt`, richtig: true },
-            { text: `Zakat`, richtig: true },
-            { text: `Glaubensbekenntnis`, richtig: true },
-            { text: `Minarett` },
-            { text: `Fasten`, richtig: true }
+            { text: `Salat: Gebet`, richtig: true },
+            { text: `Hidschab: Kopftuch` },
+            { text: `Hadsch: Pilgerfahrt`, richtig: true },
+            { text: `Zakat: Abgabe`, richtig: true },
+            { text: `Schahada: Bekenntnis`, richtig: true },
+            { text: `Minarett: Turm` },
+            { text: `Saum: Fasten`, richtig: true }
           ],
           tipps: [
             `Die Säulen sind Dinge, die Muslime tun, keine Kleidung und kein Bauwerk.`,
             `Bekennen, beten, geben, fasten und reisen gehören dazu.`
           ],
-          erklaerung: `Glaubensbekenntnis, Gebet, Zakat, Fasten im Ramadan und die Pilgerfahrt nach Mekka. Diese fünf tragen das Leben vieler Muslime.`
+          erklaerung: `Die erste Säule ist die Schahada: Es gibt keinen Gott außer Gott, und Mohammed ist sein Gesandter. Dann folgen Salat, Zakat, Saum und Hadsch.`
         }
       ],
       kirche: {
@@ -335,7 +335,7 @@ const INHALTE = {
     4: {
       name: `Fenster mit Mond`,
       buchstabe: `A`,
-      wissen: `Im Monat Ramadan fasten viele Muslime. Der islamische Kalender richtet sich nach dem Mond. Deshalb beginnt der Ramadan jedes Jahr etwa elf Tage früher.`,
+      wissen: `Im Monat Ramadan fasten viele Muslime. Sie glauben, dass Mohammed in diesem Monat die erste Offenbarung empfing. Der Kalender richtet sich nach dem Mond, darum beginnt der Ramadan jedes Jahr etwa elf Tage früher.`,
       raetsel: [
         {
           art: "himmel",
@@ -371,7 +371,7 @@ const INHALTE = {
             `Fasten soll niemanden krank machen.`,
             `Es sind vier. Auch wer unterwegs ist, gehört dazu.`
           ],
-          erklaerung: `Kleine Kinder, Schwangere, Kranke und Reisende müssen nicht fasten.`
+          erklaerung: `Kleine Kinder, Schwangere, Kranke und Reisende müssen nicht fasten. Am Ende des Ramadan wird das Zuckerfest gefeiert.`
         }
       ],
       kirche: {
@@ -389,7 +389,7 @@ const INHALTE = {
     5: {
       name: `Gebetsteppich`,
       buchstabe: `A`,
-      wissen: `Fünfmal am Tag ist Gebetszeit. Muslime beten in Richtung der Kaaba in Mekka. Beten kann man überall, wo es sauber ist.`,
+      wissen: `Fünfmal am Tag ist Gebetszeit: vor Sonnenaufgang, mittags, nachmittags, nach Sonnenuntergang und in der Nacht. Muslime beten in Richtung der Kaaba in Mekka.`,
       raetsel: [
         {
           art: "kompass",
@@ -407,6 +407,29 @@ const INHALTE = {
             `Mekka liegt südlich und östlich von hier.`
           ],
           erklaerung: `Von Schleswig-Holstein aus liegt Mekka im Südosten.`
+        },
+        {
+          // Links stehen die Orte in der Reihenfolge des Weges, rechts das, was die Pilger dort tun.
+          art: "paare",
+          frage: `Einmal im Leben nach Mekka: Was tun die Pilger wo?`,
+          frage3d: `Hier steht der Weg der Pilger als Modell. Was tun sie wo?`,
+          anleitung3d: `Tippt eine Holztafel an und dann den Ort.`,
+          links: `Der Weg der Pilger`,
+          rechts: `Das tun sie dort`,
+          paare: [
+            [`Vor Mekka`, `weißes Gewand anziehen`],
+            [`Kaaba`, `siebenmal herumgehen`],
+            [`Safa und Marwa`, `siebenmal hin und her laufen`],
+            [`Ebene Arafat`, `beten bis zum Abend`],
+            [`Mina`, `Steine auf Säulen werfen`]
+          ],
+          rechtsAnfang: [3, 1, 4, 0, 2],
+          tipps: [
+            `Am Anfang ziehen sich alle gleich an. Die Kaaba ist ein großer Würfel, um den man herumgehen kann.`,
+            `Safa und Marwa sind zwei Hügel. In Mina stehen drei Säulen, in Arafat bleibt man lange an einem Ort.`
+          ],
+          loesung: `Gleiche Zahlen gehören zusammen.`,
+          erklaerung: `Das Gewand zeigt: Vor Gott sind alle gleich. Beim Laufen denken die Pilger an Hagar, die Wasser für ihren Sohn suchte. Die Steine gelten dem Teufel. Danach ist Opferfest.`
         },
         {
           // "spalte" sagt, wohin die Karte gehört (gezählt ab 0)
@@ -441,14 +464,14 @@ const INHALTE = {
     6: {
       name: `Wandkacheln mit Namen`,
       buchstabe: `R`,
-      wissen: `Im Islam hat Gott 99 schöne Namen. Jeder zeigt eine andere Seite. Trotzdem kann kein Mensch Gott ganz beschreiben.`,
+      wissen: `Im Islam hat Gott 99 schöne Namen. Manche klingen sanft, zum Beispiel „der Freund“, andere streng, zum Beispiel „der Richter“. Trotzdem kann kein Mensch Gott ganz beschreiben.`,
       raetsel: [
         {
           // "richtig" ist die Nummer der Antwort (gezählt ab 0)
           art: "fragen",
           frage: `Welcher der 99 Namen passt zu diesem Moment?`,
           anleitung3d: `Tippt die Perle mit dem passenden Namen an.`,
-          antworten: [`Der König`, `Der Hörende`, `Der Schöpfer`, `Der Versorger`, `Der Vergebende`, `Der Gerechte`],
+          antworten: [`Der König`, `Der Allhörende`, `Der Schöpfer`, `Der Ewige`, `Der Vergebende`, `Der Gerechte`],
           fragen: [
             { text: `Samira hat ihre Schwester angelogen. Jetzt tut es ihr leid.`, richtig: 4, tipp: `Sie wünscht sich, dass Gott ihr nicht mehr böse ist.` },
             { text: `Yusuf liegt nachts im Gras und staunt, wie viele Sterne es gibt.`, richtig: 2, tipp: `Er fragt sich, wer das alles gemacht hat.` },
@@ -456,6 +479,27 @@ const INHALTE = {
             { text: `Ein Mann wurde betrogen und niemand glaubt ihm.`, richtig: 5, tipp: `Er hofft, dass am Ende jeder bekommt, was ihm zusteht.` }
           ],
           erklaerung: `Jeder Name zeigt eine andere Seite. Mit einer Gebetskette zählen Muslime kurze Gebete, manche sprechen dabei die 99 Namen.`
+        },
+        {
+          art: "sortieren",
+          frage: `Welche Namen passen zusammen?`,
+          spalten: [`Gott ist mächtig`, `Gott ist gut`, `Gott weiß alles`],
+          karten: [
+            { text: `Der Allsehende`, spalte: 2 },
+            { text: `Der Starke`, spalte: 0 },
+            { text: `Der Freund`, spalte: 1 },
+            { text: `Der Barmherzige`, spalte: 1 },
+            { text: `Der Allwissende`, spalte: 2 },
+            { text: `Der König`, spalte: 0 },
+            { text: `Der Mächtige`, spalte: 0 },
+            { text: `Der Gütige`, spalte: 1 },
+            { text: `Der Allhörende`, spalte: 2 }
+          ],
+          tipps: [
+            `Fragt euch: Geht es um Kraft, um Güte oder darum, dass Gott alles mitbekommt?`,
+            `Zu jeder Gruppe gehören drei Namen.`
+          ],
+          erklaerung: `Ein Name allein reicht nicht. Vielleicht habt ihr im Unterricht andere Gruppen gefunden. Auch das kann stimmen.`
         },
         {
           art: "auswahl", form: "kacheln",
@@ -516,7 +560,7 @@ const INHALTE = {
           ],
           loesung: `Die Zahlen zeigen, auf welche Stufe jedes Ereignis gehört. Stufe 1 ist unten.`,
           frage3d: `Hängt Mohammeds Leben an das Geländer, das Älteste nach unten.`,
-          erklaerung: `Auf den Stufen seht ihr jetzt die Jahreszahlen.`
+          erklaerung: `Auf den Stufen seht ihr jetzt die Jahreszahlen. Die Auswanderung 622 heißt Hidschra. Mit ihr beginnt die islamische Zeitrechnung.`
         },
         {
           art: "sortieren",
@@ -552,7 +596,7 @@ const INHALTE = {
     8: {
       name: `Buchständer mit Koran`,
       buchstabe: `N`,
-      wissen: `Der Koran hat 114 Suren. Muslime glauben, dass er Gottes Wort ist. Man behandelt ihn mit Respekt und legt ihn nicht auf den Boden.`,
+      wissen: `„Koran“ bedeutet Lesung oder Vortrag. Muslime glauben, dass er Gottes Wort ist. Mohammed trug ihn mündlich vor, nach seinem Tod wurde er als Buch gesammelt. Man legt ihn nicht auf den Boden.`,
       raetsel: [
         {
           art: "paare",
@@ -574,7 +618,7 @@ const INHALTE = {
             `Dschibril ist ein Engel, Isa ist der Sohn von Maryam.`
           ],
           loesung: `Gleiche Zahlen gehören zusammen.`,
-          erklaerung: `Viele Personen kommen in Koran und Bibel vor.`
+          erklaerung: `Viele Personen kommen in Koran und Bibel vor. Auf Abraham berufen sich Juden, Christen und Muslime.`
         },
         {
           art: "sortieren", stil: "buch",
@@ -586,11 +630,14 @@ const INHALTE = {
             { text: `Jesus stirbt am Kreuz`, spalte: 0 },
             { text: `Josef wird in den Brunnen geworfen`, spalte: 1 },
             { text: `Maria bringt ihr Kind unter einer Palme zur Welt`, spalte: 2 },
-            { text: `66 Bücher von vielen Menschen`, spalte: 0 }
+            { text: `66 Bücher von vielen Menschen`, spalte: 0 },
+            { text: `Gott erschafft Adam`, spalte: 1 },
+            { text: `Paulus schreibt Briefe`, spalte: 0 },
+            { text: `Lange Suren stehen vorn, kurze hinten`, spalte: 2 }
           ],
           tipps: [
             `Noah heißt im anderen Buch Nuh, Josef heißt dort Yusuf.`,
-            `In jedes Fach gehören zwei Bücher.`
+            `In jedes Fach gehören drei Bücher.`
           ],
           erklaerung: `Manche Geschichten stehen in beiden Büchern. Dass Jesus am Kreuz stirbt, steht nur in der Bibel. Die Palme kommt nur im Koran vor.`
         }
