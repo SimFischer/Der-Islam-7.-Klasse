@@ -1,0 +1,278 @@
+/* Kamera, Bewegung, Antippen und Zeichnen. Die Spielregeln stehen in spiel3d.js. */
+import * as T from "./vendor/three/three.module.min.js";
+import { musterBauen } from "./muster.js";
+import { materialien } from "./bauteile.js";
+import { hofBauen, gebetsraumBauen } from "./moschee.js";
+import { kircheBauen } from "./kirche3d.js";
+import { himmelBauen, sonnenGrad } from "./himmel.js";
+
+const NACHMITTAG = 15.7, SICHT = 62, TIPPEN = 10, FINGER = 48;
+const sanft = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const kurz = w => Math.atan2(Math.sin(w), Math.cos(w));
+
+export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, beiLangsam }) {
+  const renderer = new T.WebGLRenderer({ canvas: flaeche, antialias: true, powerPreference: "high-performance" });
+  renderer.autoClear = false; renderer.info.autoReset = false;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
+  let dichte = Math.min(window.devicePixelRatio || 1, 1.5);
+  renderer.setPixelRatio(dichte);
+
+  const muster = musterBauen(), mat = materialien(muster);
+  const hof = hofBauen(mat), innen = gebetsraumBauen(mat), kirche = kircheBauen(mat), himmel = himmelBauen(hof.szene);
+  const kamera = new T.PerspectiveCamera(SICHT, 1, .08, 200);
+  kamera.rotation.order = "YXZ";
+
+  const k = { ort: new T.Vector3(0, 1.55, 11.6), gier: 0, nick: 0, unten: 0 };   // unten: so viele Punkte verdeckt die Karte
+  let breite = 1, hoehe = 1, schmutzig = true, laeuft = false, wo = "moschee", zeit = NACHMITTAG, tuerOffen = 0, untenZiel = 0;
+  const neu = () => { schmutzig = true; };
+
+  function groesse() {
+    breite = flaeche.clientWidth || 1; hoehe = flaeche.clientHeight || 1;
+    renderer.setSize(breite, hoehe, false);
+    kamera.aspect = breite / hoehe; neu();
+  }
+
+  /* ---------------- Bewegungen ---------------- */
+  const ablaeufe = new Set();
+  function ablauf(ms, tun) {
+    if (!laeuft) { tun(1, 1); neu(); return Promise.resolve(); }      // steht die Ansicht still, gilt sofort das Ende
+    return new Promise(fertig => { ablaeufe.add({ ms, tun, t: 0, fertig }); neu(); });
+  }
+  function ablaeufeWeiter(dt) {
+    for (const a of [...ablaeufe]) {
+      a.t += dt;
+      const t = Math.min(1, a.t / a.ms);
+      a.tun(sanft(t), t); neu();
+      if (t >= 1) { ablaeufe.delete(a); a.fertig(); }
+    }
+  }
+  const blickAuf = (von, ziel) => { const x = ziel[0] - von[0], y = ziel[1] - von[1], z = ziel[2] - von[2]; return { gier: Math.atan2(-x, -z), nick: Math.atan2(y, Math.hypot(x, z)) }; };
+
+  let gesperrt = 0;
+  async function fahren(ort, blick) {
+    const ziel = blick ? blickAuf(ort, blick) : { gier: k.gier, nick: k.nick * .35 };
+    const von = { o: k.ort.clone(), g: k.gier, n: k.nick }, nach = new T.Vector3(...ort), dg = kurz(ziel.gier - k.gier);
+    gesperrt++; wischen = null;
+    if (ruhig.matches) {
+      flaeche.style.opacity = 0; await new Promise(r => setTimeout(r, 260));
+      k.ort.copy(nach); k.gier = ziel.gier; k.nick = ziel.nick; neu(); flaeche.style.opacity = 1;
+      await new Promise(r => setTimeout(r, 260));
+    } else {
+      const ms = Math.max(1000, Math.min(2000, von.o.distanceTo(nach) * 230), Math.min(2600, Math.abs(dg) * 1150));
+      await ablauf(ms, t => { k.ort.lerpVectors(von.o, nach, t); k.gier = von.g + dg * t; k.nick = von.n + (ziel.nick - von.n) * t; });
+    }
+    gesperrt--;
+  }
+  function stellen(ort, blick) { const b = blickAuf(ort, blick); k.ort.set(...ort); k.gier = b.gier; k.nick = b.nick; neu(); }
+
+  /* ---------------- Antippen ----------------
+     ziele: { id, art, box | punkt, aktiv(), tun(), teil }  */
+  let ziele = [];
+  const v = new T.Vector3();
+  function aufSchirm(x, y, z) {
+    v.set(x, y, z).project(kamera);
+    return v.z > 1 || v.z < -1 ? null : [(v.x + 1) / 2 * breite, (1 - v.y) / 2 * hoehe];
+  }
+  function rahmen(z) {
+    let e;
+    if (z.box) { const [a, b] = z.box; e = []; for (const x of [a[0], b[0]]) for (const y of [a[1], b[1]]) for (const w of [a[2], b[2]]) e.push(aufSchirm(x, y, w)); }
+    else { const p = z.punkt(), r = z.radius || .2; e = [aufSchirm(p.x, p.y, p.z)]; if (e[0]) for (const [i, j] of [[-r, 0], [r, 0], [0, -r], [0, r]]) e.push(aufSchirm(p.x + i * Math.cos(k.gier), p.y + (z.liegt ? 0 : j), p.z - i * Math.sin(k.gier) + (z.liegt ? j : 0))); }
+    e = e.filter(Boolean);
+    if (!e.length) return null;
+    let x1 = Math.min(...e.map(p => p[0])), x2 = Math.max(...e.map(p => p[0])), y1 = Math.min(...e.map(p => p[1])), y2 = Math.max(...e.map(p => p[1]));
+    const fx = Math.max(0, FINGER - (x2 - x1)) / 2, fy = Math.max(0, FINGER - (y2 - y1)) / 2;
+    return { x1: x1 - fx, x2: x2 + fx, y1: y1 - fy, y2: y2 + fy };
+  }
+  function treffer(x, y, passt = () => true) {
+    let best = null, klein = Infinity;
+    for (const z of ziele) {
+      if (!z.aktiv() || !passt(z)) continue;
+      const r = rahmen(z);
+      if (!r || x < r.x1 || x > r.x2 || y < r.y1 || y > r.y2) continue;
+      const f = (r.x2 - r.x1) * (r.y2 - r.y1);
+      if (f < klein) { klein = f; best = z; }
+    }
+    return best;
+  }
+
+  /* ---------------- Tragen: immer nur ein Teil ---------------- */
+  let hand = null, beiHand = () => {};
+  function nehmen(teil) {
+    if (hand) zuruecklegen();
+    hand = { teil, ort: teil.netz.position.clone(), dreh: teil.netz.quaternion.clone(), finger: null };
+    beiHand(teil); neu();
+  }
+  function ablegenBei(ort, dreh = [0, 0, 0]) {
+    const h = hand; if (!h) return Promise.resolve();
+    hand = null; beiHand(null);
+    return gleiten(h.teil.netz, new T.Vector3(...ort), new T.Quaternion().setFromEuler(new T.Euler(...dreh)));
+  }
+  function zuruecklegen() { const h = hand; if (!h) return Promise.resolve(); hand = null; beiHand(null); return gleiten(h.teil.netz, h.ort, h.dreh); }
+  function gleiten(netz, ort, dreh) {
+    const a = netz.position.clone(), b = netz.quaternion.clone(), g = netz.scale.x;
+    return ablauf(ruhig.matches ? 120 : 600, t => { netz.position.lerpVectors(a, ort, t); netz.quaternion.slerpQuaternions(b, dreh, t); netz.scale.setScalar(g + (1 - g) * t); });
+  }
+  const hq = new T.Quaternion(), handHoehe = () => hoehe - k.unten - (k.unten > 40 ? 78 : 165), handSeite = () => breite * ((hand && hand.teil.seite) || .5);
+  function handHalten(dt) {
+    if (!hand) return;
+    const [x, y] = hand.finger || [handSeite(), handHoehe()], d = 1.25;
+    v.set(x / breite * 2 - 1, 1 - y / hoehe * 2, .5).unproject(kamera).sub(kamera.position).normalize().multiplyScalar(d).add(kamera.position);
+    const n = hand.teil.netz, z = 1 - Math.exp(-dt / 90), g = hand.teil.gross || .5;
+    if (n.position.distanceToSquared(v) > 1e-5 || Math.abs(n.scale.x - g) > .002) neu();
+    n.position.lerp(v, z); n.scale.setScalar(n.scale.x + (g - n.scale.x) * z);
+    hq.setFromEuler(new T.Euler(k.nick, k.gier + (hand.teil.schraeg || 0), 0, "YXZ")); n.quaternion.slerp(hq, z);
+  }
+
+  /* ---------------- Finger ---------------- */
+  let wischen = null, beiWischen = () => {};
+  flaeche.addEventListener("pointerdown", e => {
+    if (!e.isPrimary || !laeuft) return;
+    try { flaeche.setPointerCapture(e.pointerId); } catch (f) { /* geht auch ohne */ }
+    const p = stelle(e);
+    wischen = { x: p[0], y: p[1], sx: p[0], sy: p[1], gezogen: false, teil: gesperrt ? null : treffer(...p, z => z.art === "teil") };
+  });
+  flaeche.addEventListener("pointermove", e => {
+    const w = wischen; if (!w || !e.isPrimary) return;
+    const p = stelle(e);
+    if (!w.gezogen) {
+      if (Math.hypot(p[0] - w.sx, p[1] - w.sy) < TIPPEN) return;
+      w.gezogen = true;
+      if (w.teil && w.teil.teil && (!hand || hand.teil !== w.teil.teil)) nehmen(w.teil.teil);
+      w.traegt = !!w.teil && !!hand;
+    }
+    if (w.traegt) { if (hand) hand.finger = [p[0], p[1] - 24]; neu(); return; }
+    if (!gesperrt) {
+      const proPunkt = SICHT * Math.PI / 180 / hoehe;
+      k.gier += (p[0] - w.x) * proPunkt; k.nick = Math.max(-.75, Math.min(.85, k.nick + (p[1] - w.y) * proPunkt));
+      w.weit = (w.weit || 0) + Math.abs(p[0] - w.x); if (w.weit > 60) beiWischen();
+      neu();
+    }
+    w.x = p[0]; w.y = p[1];
+  });
+  flaeche.addEventListener("pointerup", e => {
+    const w = wischen; wischen = null; if (!w || !e.isPrimary) return;
+    const p = stelle(e);
+    if (w.traegt) {
+      const z = treffer(...p, q => q.art === "ziel");
+      if (hand) { hand.finger = null; if (z) z.tun(); else zuruecklegen(); }
+      return;
+    }
+    if (w.gezogen || gesperrt || Math.hypot(p[0] - w.sx, p[1] - w.sy) >= TIPPEN) return;
+    if (hand && Math.abs(p[0] - handSeite()) < 90 && Math.abs(p[1] - handHoehe()) < 48) return void zuruecklegen();
+    const z = treffer(...p);
+    if (z) z.tun();
+  });
+  flaeche.addEventListener("pointercancel", () => { if (wischen && wischen.traegt) zuruecklegen(); wischen = null; });
+  const stelle = e => { const r = flaeche.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+
+  /* ---------------- Schilder aus HTML, die an Dingen haften ---------------- */
+  const schilder = new Set();
+  function haften(el, punkt, { mitte = true } = {}) {
+    const s = { el, punkt: typeof punkt === "function" ? punkt : () => punkt, mitte }; schilder.add(s); neu();
+    return () => { schilder.delete(s); el.remove(); };
+  }
+  function schilderStellen() {
+    for (const s of schilder) {
+      const p = s.punkt(), q = aufSchirm(p.x, p.y, p.z), da = !!q && laeuft;
+      s.el.style.visibility = da ? "" : "hidden";
+      if (da) s.el.style.transform = `translate(${q[0].toFixed(1)}px, ${q[1].toFixed(1)}px) translate(-50%, -50%)`;
+    }
+  }
+
+  /* ---------------- Sterne am Boden und Leuchten der Stationen ---------------- */
+  const wegMat = new T.MeshBasicMaterial({ map: muster.wegstern, transparent: true, depthWrite: false });
+  const wege = {};
+  for (const [name, w] of Object.entries(WEGPUNKTE)) {
+    const n = new T.Mesh(new T.PlaneGeometry(.78, .78), wegMat);
+    n.rotation.x = -Math.PI / 2; n.position.set(w.ort[0], w.raum === "tuer" ? .09 : .035, w.ort[1]); n.renderOrder = 3; n.visible = false;
+    (w.raum === "gebetsraum" ? innen : hof).szene.add(n); wege[name] = n;
+  }
+  const scheine = {};
+  for (const [nr, o] of Object.entries(ORTE)) {
+    const sp = new T.Sprite(new T.SpriteMaterial({ map: muster.schein, transparent: true, depthWrite: false, blending: T.AdditiveBlending, opacity: .3 }));
+    sp.position.set(...o.leuchten.slice(0, 3)); sp.scale.setScalar(o.leuchten[3]); sp.renderOrder = 4;
+    (o.raum === "hof" ? hof : innen).szene.add(sp); scheine[nr] = sp;
+  }
+
+  /* ---------------- Zeichnen ---------------- */
+  const kegel = new T.Frustum(), pm = new T.Matrix4(), tuerKasten = new T.Box3(new T.Vector3(-1, 0, -.4), new T.Vector3(1, 3.2, .1));
+  function zeichnen() {
+    kamera.position.copy(k.ort); kamera.rotation.set(k.nick, k.gier, 0);
+    kamera.setViewOffset(breite, hoehe, 0, k.unten / 2, breite, hoehe);
+    kamera.updateMatrixWorld();
+    renderer.info.reset(); renderer.clear();
+    if (wo === "kirche") renderer.render(kirche.szene, kamera);
+    else {
+      const z = k.ort.z, schwelle = z < 1 && z > -1.4;
+      const durchTuer = tuerOffen > 0 && (schwelle || kegel.setFromProjectionMatrix(pm.multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse)).intersectsBox(tuerKasten));
+      if (z > -.36 || durchTuer) { himmel.mitnehmen(k.ort); renderer.render(hof.szene, kamera); }
+      if (z <= -.36 || durchTuer) renderer.render(innen.szene, kamera);
+    }
+    schilderStellen();
+  }
+
+  /* ---------------- Uhrwerk und Leistung ---------------- */
+  let letzte = 0, puls = 0, gezeichnet = 0, bilder = [], langsam = 0, gesenkt = 0, angeboten = false;
+  const verlauf = [];
+  function takt(t) {
+    if (!laeuft) return;
+    requestAnimationFrame(takt);
+    const vorher = letzte, dt = letzte ? t - letzte : 16; letzte = t;
+    if (dt > 400) { bilder = []; }                    // App war im Hintergrund
+    const schritt = Math.min(dt, 60);
+    ablaeufeWeiter(schritt);
+    if (Math.abs(untenZiel - k.unten) > .5) { k.unten += (untenZiel - k.unten) * (ruhig.matches ? 1 : 1 - Math.exp(-schritt / 130)); neu(); } else k.unten = untenZiel;
+    handHalten(schritt);
+    const bewegt = schmutzig;
+    if (t - puls > 110) {                             // leises Leuchten mit wenigen Bildern
+      puls = t;
+      const a = ruhig.matches ? .5 : .5 + .5 * Math.sin(t / 900);
+      wegMat.opacity = .72 + .28 * a;
+      for (const s of Object.values(scheine)) s.material.opacity = .1 + .26 * a;
+      if (wo === "moschee") neu();
+    }
+    if (schmutzig || leistung) { schmutzig = false; zeichnen(); if ((bewegt || leistung) && gezeichnet === vorher) messen(dt, t); gezeichnet = t; }
+  }
+  function messen(dt, t) {
+    if (dt > 400) return;
+    bilder.push(dt);
+    let summe = bilder.reduce((a, b) => a + b, 0);
+    if (summe < 1000) return;
+    const fps = bilder.length * 1000 / summe; bilder = [];
+    verlauf.push([t, fps]); while (verlauf.length && verlauf[0][0] < t - 60000) verlauf.shift();
+    if (dichte > 1 && fps < 27) { if (++langsam >= 2) { dichte = 1; renderer.setPixelRatio(1); groesse(); langsam = 0; gesenkt = t; } }
+    else if (dichte <= 1 && fps < 20) { if (t - gesenkt > 2000 && ++langsam >= 5 && !angeboten) { angeboten = true; beiLangsam(); } }
+    else langsam = 0;
+    if (leistung) leistung({ fps, tief: Math.min(...verlauf.map(x => x[1])), aufrufe: renderer.info.render.calls, dreiecke: renderer.info.render.triangles, dichte });
+  }
+
+  flaeche.addEventListener("webglcontextlost", e => { e.preventDefault(); beiVerlust(); });
+  flaeche.addEventListener("webglcontextrestored", () => { renderer.shadowMap.needsUpdate = true; neu(); beiZurueck(); });
+  document.addEventListener("visibilitychange", () => { letzte = 0; bilder = []; if (wischen && wischen.traegt) zuruecklegen(); wischen = null; neu(); });
+
+  const welt = {
+    T, k, hof, innen, kirche, renderer, fahren, stellen, ablauf, haften, nehmen, ablegenBei, zuruecklegen, wege, scheine, neu, groesse, aufSchirm,
+    set ziele(z) { ziele = z; }, get ziele() { return ziele; },
+    get hand() { return hand && hand.teil; }, set beiHand(f) { beiHand = f; }, set beiWischen(f) { beiWischen = f; },
+    get gesperrt() { return gesperrt > 0; }, sperren(an) { gesperrt += an ? 1 : -1; },
+    get wo() { return wo; }, set wo(w) { wo = w; neu(); },
+    karteHoch(px, sofort) { untenZiel = px; if (sofort) k.unten = px; neu(); },
+    get zeit() { return zeit; },
+    zeitStellen(h) { zeit = h; himmel.stellen(h, hof); renderer.shadowMap.needsUpdate = true; neu(); },
+    sonnenBlick(h) { const w = (sonnenGrad(h) - 134) * Math.PI / 180; return -w; },
+    tuer(t) {
+      tuerOffen = t; hof.fluegel[0].rotation.y = t * 1.75; hof.fluegel[1].rotation.y = -t * 1.75;
+      renderer.shadowMap.needsUpdate = true; neu();
+    },
+    get tuerOffen() { return tuerOffen; },
+    an() { if (laeuft) return; laeuft = true; letzte = 0; bilder = []; groesse(); requestAnimationFrame(takt); },
+    aus() { laeuft = false; for (const a of [...ablaeufe]) { ablaeufe.delete(a); a.tun(1, 1); a.fertig(); } if (wischen && wischen.traegt) zuruecklegen(); wischen = null; },
+    get laeuft() { return laeuft; }
+  };
+  groesse(); welt.zeitStellen(NACHMITTAG);
+  /* Einmal alles zeichnen, damit später nichts ruckelt */
+  for (const s of [hof.szene, innen.szene, kirche.szene]) renderer.compile(s, kamera);
+  for (const t of Object.values(muster)) renderer.initTexture(t);
+  welt.NACHMITTAG = NACHMITTAG;
+  return welt;
+}

@@ -1,0 +1,356 @@
+@font-face { font-family: Philosopher; src: url("assets/philosopher-regular.ttf"); font-weight: 400; font-display: block; }
+@font-face { font-family: Philosopher; src: url("assets/philosopher-bold.ttf"); font-weight: 700; font-display: block; }
+
+:root {
+  --petrol: #1F5D66; --petrol-hell: #2C727A; --creme: #FBF0DA; --honig: #FBE6BE; --gold: #F4B557;
+  --sand: #E9C48A; --holz: #7A4526; --terra: #B4573A; --tinte: #2E211B;
+  --ruhig: cubic-bezier(.45, .05, .25, 1);
+}
+
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
+html, body {
+  position: fixed; inset: 0; overflow: hidden; overscroll-behavior: none; background: var(--petrol);
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+  touch-action: manipulation; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+}
+body { font: 400 22px/1.45 Philosopher, serif; color: var(--honig); }
+img { display: block; pointer-events: none; -webkit-user-drag: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: inherit; touch-action: manipulation; cursor: pointer; border-radius: 0; }
+button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+.tafel button:focus-visible { outline-color: var(--petrol); }
+h1, h2 { font-weight: 700; line-height: 1.12; text-wrap: balance; }
+h1 { font-size: 56px; }
+h2 { font-size: 38px; }
+
+.wand { position: absolute; inset: 0; background: var(--petrol); overflow: hidden; transition: opacity .5s; }
+.wand.weg { opacity: 0; pointer-events: none; }
+.muster { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.muster path { fill: none; stroke: var(--petrol-hell); stroke-width: 2; }
+
+/* Knöpfe */
+.knopf { display: inline-flex; align-items: center; justify-content: center; min-height: 60px; padding: 8px 30px; font-weight: 700; font-size: 24px; line-height: 1.2; background: var(--gold); color: var(--tinte); }
+.knopf:active { background: var(--sand); }
+.knopf.leise { background: none; color: var(--honig); box-shadow: inset 0 0 0 2px var(--honig); }
+.knopf.leise:active { background: var(--petrol-hell); }
+.tafel .knopf { background: var(--petrol); color: var(--honig); }
+.tafel .knopf:active { background: var(--petrol-hell); }
+.knopf[disabled] { opacity: .4; }
+
+/* Laden */
+.laden-mitte { position: absolute; left: 50%; top: 50%; width: 460px; transform: translate(-50%, -50%); text-align: center; }
+.balken { height: 14px; margin: 22px 0; border: 2px solid var(--honig); }
+#balken-voll { height: 100%; width: 0; background: var(--gold); transition: width .2s; }
+
+/* Start */
+#start, #finale { --fh: min(92vh, 63vw); }
+.fenster { position: absolute; left: 6vw; top: 50%; height: var(--fh); width: calc(var(--fh) * .66667); margin-top: calc(var(--fh) * -.5); }
+.fenster > *, .laden { position: absolute; inset: 0; background-size: 100% 100%; }
+.aussicht { clip-path: polygon(17.4% 91.5%, 17.4% 37%, 18% 33%, 19.5% 29.2%, 23% 25.4%, 28% 22.2%, 34% 19.4%, 41% 16.8%, 46% 15.2%, 49.8% 13.8%, 53.6% 15.2%, 58.6% 16.8%, 65.6% 19.4%, 71.6% 22.2%, 76.6% 25.4%, 79.5% 29.2%, 80.8% 33%, 81.4% 37%, 81.4% 91.5%); }
+.aussicht { background: var(--honig) 50% 50% no-repeat; }
+.aussicht img { position: absolute; left: 10.8%; top: 13.6%; width: 78%; }
+.laeden { perspective: calc(var(--fh) * 1.6); perspective-origin: 50% 50%; }
+.laden { transition: transform 1.7s var(--ruhig), filter 1.7s, opacity .6s; backface-visibility: visible; }
+.laden.links  { transform-origin: 18% 50%; clip-path: polygon(18% 91%, 18% 37%, 18.6% 33%, 20.4% 29.2%, 24% 25.6%, 29% 22.4%, 35% 19.7%, 41.5% 17.2%, 49.8% 14.2%, 49.8% 91%); }
+.laden.rechts { transform-origin: 80.6% 50%; clip-path: polygon(80.6% 91%, 80.6% 37%, 80% 33%, 78.6% 29.2%, 75.4% 25.6%, 70.6% 22.4%, 64.6% 19.7%, 58.1% 17.2%, 49.8% 14.2%, 49.8% 91%); }
+.offen .laden { filter: brightness(.62); }
+.offen .laden.links  { transform: rotateY(84deg); }
+.offen .laden.rechts { transform: rotateY(-84deg); }
+#start .fenster { transition: transform 1.5s var(--ruhig); transform-origin: 62% 65%; }
+#start.hinein .fenster { transform: scale(5.5); }
+#start.hinein .start-text { opacity: 0; }
+#start.weg { transition: opacity .7s; }
+
+.start-text { position: absolute; left: calc(6vw + var(--fh) * .66667 + 5vw); right: 6vw; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 34px; transition: opacity .35s; }
+.start-text.aus { opacity: 0; }
+.start-text p { max-width: 24em; }
+.start-text .gross { font-size: 28px; line-height: 1.45; }
+.knoepfe { display: flex; flex-wrap: wrap; gap: 18px; }
+
+/* Code */
+.start-text.eng { gap: 14px; }
+.start-text.eng > .knopf { min-height: 52px; font-size: 21px; }
+.start-text.eng .teil { width: 100%; padding-top: 16px; border-top: 2px solid var(--petrol-hell); display: flex; flex-direction: column; gap: 12px; align-items: flex-start; }
+.start-text.eng .hier { flex-direction: row; align-items: center; gap: 18px; }
+.hier svg { width: 84px; height: 84px; flex: none; }
+.hier-text { display: grid; gap: 8px; justify-items: start; }
+.hier .knopf { min-height: 52px; font-size: 22px; }
+.code-felder { display: flex; gap: 10px; align-items: center; }
+.code-feld { width: 56px; height: 62px; display: grid; place-items: center; font-weight: 700; font-size: 38px; border-bottom: 4px solid var(--honig); }
+.code-feld.dran { border-color: var(--gold); background: var(--petrol-hell); }
+.tasten { display: grid; grid-template-columns: repeat(6, 1fr); gap: 7px; width: 100%; max-width: 500px; }
+.taste { min-width: 0; height: 50px; font-size: 26px; font-weight: 700; text-align: center; background: var(--honig); color: var(--tinte); }
+.taste:active { background: var(--gold); }
+.code-felder .knopf { min-height: 54px; margin-left: 10px; padding: 6px 20px; font-size: 21px; }
+.meldung-zeile { min-height: 32px; }
+
+/* Leiste */
+#leiste { position: absolute; left: 0; right: 0; top: 0; height: 84px; padding: 0 20px 0 24px; display: flex; align-items: center; gap: 20px; }
+#leiste-links { display: flex; gap: 10px; }
+#leiste-mitte { flex: 1; text-align: center; font-size: 21px; line-height: 1.2; }
+#leiste .knopf { min-height: 52px; padding: 6px 22px; font-size: 21px; }
+.raum-wahl { min-height: 56px; padding: 4px 14px; font-size: 24px; font-weight: 700; border-bottom: 4px solid transparent; }
+.raum-wahl[aria-current=true] { border-color: var(--gold); color: var(--gold); }
+.stern-knopf { width: 76px; height: 76px; flex: none; }
+.stern-knopf svg { width: 100%; height: 100%; }
+.stern-knopf .stern .fehlt { stroke-opacity: .85; stroke-width: 3; }
+
+/* Stern */
+.stern { display: block; overflow: visible; }
+.stern .fehlt { fill: none; stroke: var(--honig); stroke-opacity: .6; stroke-width: 1.6; stroke-linejoin: round; }
+.stern .da { fill: var(--gold); stroke: var(--petrol); stroke-width: 1.6; stroke-linejoin: round; }
+.stern text { font: 700 17px Philosopher, serif; fill: var(--tinte); text-anchor: middle; }
+.stern .neu { animation: zacke 1.8s .35s var(--ruhig) both; }
+@keyframes zacke { 0% { opacity: 0; transform: translate(var(--dx), var(--dy)); } 60% { opacity: 1; transform: none; filter: brightness(1.35); } 100% { filter: none; } }
+
+/* Bühne */
+#buehne { position: absolute; left: 0; right: 0; top: 84px; bottom: 0; overflow: hidden; transition: opacity .3s; }
+.kamera { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.kamera.faehrt { transition: transform 1.1s var(--ruhig), opacity .8s; }
+.kamera img { width: 100%; height: 100%; }
+#kirchen-bild { opacity: 0; pointer-events: none; }
+#kirchen-bild.da { opacity: 1; }
+
+.fundort { position: absolute; transform: translate(-50%, -50%); min-width: 64px; min-height: 64px; }
+.fundort::before { content: ""; position: absolute; inset: -14%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 252, 232, .8), rgba(255, 236, 170, .75) 45%, rgba(246, 160, 40, .6) 72%, rgba(244, 150, 40, 0)); animation: leuchten 4s ease-in-out infinite; }
+.fundort:nth-of-type(2)::before { animation-delay: -1s; } .fundort:nth-of-type(3)::before { animation-delay: -2s; } .fundort:nth-of-type(4)::before { animation-delay: -3s; }
+@keyframes leuchten { 0%, 100% { opacity: .35; } 50% { opacity: .9; } }
+.fundort.geloest::before { display: none; }
+.fundort .marke { position: absolute; left: 50%; bottom: -6px; width: 44px; height: 44px; margin-left: -22px; }
+.nah .fundort { pointer-events: none; }
+.nah .fundort::before, .nah .marke { animation: none; opacity: 0; transition: opacity .4s; }
+
+/* Tafel mit Text und Rätsel */
+.tafel { position: absolute; right: 0; top: 0; bottom: 0; width: 55%; padding: 30px 38px 26px; background: var(--creme); color: var(--tinte); display: flex; flex-direction: column; gap: 18px; transform: translateX(102%); visibility: hidden; transition: transform .8s var(--ruhig), visibility 0s .8s; overflow-y: auto; }
+.tafel.da { transform: none; visibility: visible; transition: transform .8s .25s var(--ruhig), visibility 0s; }
+.tafel > * { transition: opacity .25s; flex: none; }
+.tafel.wechsel > * { opacity: 0; }
+.tafel h2 { color: var(--petrol); }
+.tafel h2.frage { font-size: 36px; font-weight: 400; line-height: 1.22; }
+.tafel .wissen { font-size: 28px; line-height: 1.5; }
+.tafel .fuss { margin-top: auto; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
+.tafel .fuss .knopf { margin-left: auto; flex: none; }
+.aussage { font-size: 30px; line-height: 1.25; color: var(--holz); text-wrap: balance; }
+.hinweis { display: grid; gap: 6px; font-size: 22px; line-height: 1.38; }
+.hinweis p { text-wrap: pretty; }
+.hinweis b { color: var(--holz); }
+.hinweis .stimmt b { color: var(--petrol); }
+
+/* Antworten als Zeilen, wie auf dem Arbeitsblatt */
+.zeile { display: flex; align-items: center; gap: 18px; width: 100%; min-height: 70px; padding: 6px 8px; font-size: 27px; line-height: 1.2; border-bottom: 2px solid var(--sand); }
+.zeilen .zeile:first-child { border-top: 2px solid var(--petrol); }
+.zeile:active { background: var(--honig); }
+.bogen { width: 34px; height: 45px; flex: none; }
+.bogen .form { fill: none; stroke: var(--petrol); stroke-width: 2.5; }
+.bogen .zeichen { fill: none; stroke: none; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.wort-urteil { margin-left: auto; font-size: 20px; white-space: nowrap; }
+.falsch .form { stroke: var(--terra); } .falsch .kreuz { stroke: var(--terra); } .falsch .wort-urteil { color: var(--holz); }
+.richtig .form { fill: var(--petrol); } .richtig .haken { stroke: var(--honig); } .richtig .wort-urteil { color: var(--petrol); font-weight: 700; }
+.richtig .text { font-weight: 700; }
+.zeigen { background: var(--honig); } .zeigen .wort-urteil { color: var(--holz); font-weight: 700; }
+
+/* Moschee, Kirche oder beide */
+.spalten { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.spalte { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 150px; padding: 14px 6px 10px; font-size: 24px; line-height: 1.2; text-align: center; box-shadow: inset 0 0 0 2px var(--sand); }
+.spalte:active { background: var(--honig); }
+.spalte .bilder { display: flex; gap: 8px; height: 62px; align-items: flex-end; }
+.spalte .bilder svg { height: 62px; width: 56px; fill: var(--petrol); }
+.spalte .wort-urteil { margin: 0; min-height: 28px; display: flex; align-items: center; gap: 6px; }
+.spalte .bogen { width: 20px; height: 27px; display: none; }
+.spalte.falsch .bogen, .spalte.richtig .bogen { display: block; }
+.spalte.falsch { box-shadow: inset 0 0 0 2px var(--terra); }
+.spalte.richtig { box-shadow: inset 0 0 0 4px var(--petrol); }
+
+/* Buchstaben markieren */
+.woerter { display: grid; gap: 10px; }
+.wort { display: flex; gap: 8px; padding-bottom: 10px; border-bottom: 2px solid var(--sand); }
+.buchstabe { width: 60px; height: 60px; font-size: 40px; font-weight: 700; line-height: 60px; text-align: center; color: var(--petrol); }
+.buchstabe[aria-pressed=true] { background: var(--gold); color: var(--tinte); box-shadow: inset 0 -6px 0 var(--holz); }
+.buchstabe.zeigen { box-shadow: inset 0 0 0 3px var(--holz); }
+.buchstabe.zeigen[aria-pressed=true] { box-shadow: inset 0 0 0 3px var(--holz), inset 0 -8px 0 var(--holz); }
+
+/* Ziehen */
+.ziehbar { touch-action: none; }
+.gezogen { opacity: .35; }
+.geist { position: fixed; z-index: 5; pointer-events: none; opacity: .95; }
+.ueber { outline: 4px solid var(--terra); outline-offset: -2px; }
+.fuss:empty { display: none !important; }
+
+/* Reihenfolge */
+.teil-platz { position: relative; color: var(--tinte); line-height: 1.2; }
+.reihe { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.reihe .teil-platz, .geist.teil-platz:not(.stufe) { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.reihe .teil-platz { min-height: 206px; padding: 8px 4px; background: var(--creme); box-shadow: inset 0 0 0 2px var(--sand); font-size: 20px; }
+.nummer { font-weight: 700; color: var(--petrol); }
+.bildchen svg { width: 88px; height: 76px; display: block; }
+.danach { font-weight: 700; color: var(--holz); }
+.reihe .gewaehlt { background: var(--honig); box-shadow: inset 0 0 0 4px var(--holz); }
+.stufen { display: flex; flex-direction: column-reverse; gap: 3px; }
+.stufen .teil-platz { display: flex; align-items: center; gap: 14px; min-height: 52px; margin-left: calc(var(--i) * 20px); padding: 2px 14px; background: var(--holz); color: var(--honig); border-top: 5px solid var(--gold); font-size: 23px; }
+.stufen .nummer, .stufen .danach { color: var(--gold); }
+.stufen .danach { margin-left: auto; white-space: nowrap; }
+.stufen .gewaehlt { background: var(--gold); color: var(--tinte); border-color: var(--holz); }
+.stufen .gewaehlt span { color: var(--tinte); }
+.geist.teil-platz { background: var(--honig); color: var(--tinte); font-size: 21px; box-shadow: inset 0 0 0 3px var(--holz); padding: 8px; }
+.geist .nummer, .geist .danach { display: none; }
+
+/* Zahlenschloss */
+.schloss { display: flex; align-items: center; justify-content: center; gap: 14px; padding: 6px 0; }
+.rad { width: 104px; text-align: center; }
+.dreh { width: 100%; height: 52px; display: grid; place-items: center; color: var(--petrol); }
+.dreh svg { width: 40px; height: 24px; }
+.dreh:active { background: var(--honig); }
+.ziffer { height: 132px; overflow: hidden; display: flex; flex-direction: column; align-items: center; justify-content: center; background: var(--holz); color: var(--honig); border: 4px solid var(--gold); touch-action: none; cursor: grab; }
+.ziffer .jetzt { font-size: 64px; font-weight: 700; line-height: 70px; }
+.ziffer .nachbar { font-size: 30px; line-height: 34px; opacity: .55; }
+.schloss.offen .ziffer { background: var(--petrol); }
+.soll { font-size: 26px; font-weight: 700; color: var(--holz); line-height: 1.2; }
+.einheit { font-size: 34px; font-weight: 700; color: var(--holz); }
+
+/* Himmel */
+.himmel { position: relative; height: 190px; }
+.himmel-bild, .himmel-bild svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.zeiten { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(7, 1fr); }
+.zeit { height: 100%; box-shadow: inset 1px 0 0 rgba(122, 69, 38, .35); }
+.zeit.soll-hier { box-shadow: inset 0 0 0 4px var(--terra); }
+.fahne { position: absolute; transform: translateX(-50%); padding: 2px 7px; font-size: 20px; font-weight: 700; line-height: 1.3; background: var(--creme); color: var(--tinte); border: 2px solid var(--holz); pointer-events: none; }
+.marken { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+.marke-knopf { min-height: 66px; padding: 6px 14px; display: flex; flex-direction: column; justify-content: center; font-size: 21px; line-height: 1.25; box-shadow: inset 0 0 0 2px var(--sand); color: var(--tinte); }
+.marke-knopf b { color: var(--petrol); }
+.marke-knopf.gewaehlt { background: var(--honig); box-shadow: inset 0 0 0 4px var(--holz); }
+.geist.marke-knopf { background: var(--honig); }
+
+/* Ankreuzen */
+.wahlen { display: grid; grid-template-columns: 1fr 1fr; column-gap: 22px; border-top: 2px solid var(--petrol); }
+.wahl { display: flex; align-items: center; gap: 14px; min-height: 72px; padding: 6px; font-size: 24px; line-height: 1.2; border-bottom: 2px solid var(--sand); }
+.wahl.zeigen { box-shadow: inset 0 0 0 3px var(--holz); }
+
+/* Kompass */
+.kompass { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.karte svg, .rose svg { display: block; width: 100%; height: auto; overflow: hidden; }
+.karte .weg, .zielstrich { visibility: hidden; }
+.zeigt .weg, .zeigt .zielstrich { visibility: visible; }
+.ortsname text { font: 700 20.5px Philosopher, serif; fill: var(--tinte); stroke: var(--honig); stroke-width: 4; paint-order: stroke; }
+.rose { touch-action: none; cursor: grab; }
+.himmelsrichtung text { font: 700 24px Philosopher, serif; fill: var(--petrol); text-anchor: middle; }
+.teppich { transform-origin: 125px 125px; transition: transform .35s; }
+.dreht .teppich { transition: none; }
+.dreh-zeile { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; }
+.dreh-zeile .dreh svg { width: 34px; height: 34px; }
+.wohin { text-align: center; font-weight: 700; color: var(--holz); }
+
+/* Kacheln */
+.kacheln { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.kachel { min-height: 124px; padding: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; text-align: center; background: var(--petrol); color: var(--honig); font-size: 28px; font-weight: 700; line-height: 1.2; box-shadow: inset 0 0 0 5px var(--petrol), inset 0 0 0 7px var(--gold); }
+.kachel:active { background: var(--petrol-hell); }
+.kachel .bilder { display: none; }
+.kachel .wort-urteil { margin: 0; min-height: 26px; font-size: 21px; font-weight: 400; display: flex; align-items: center; gap: 8px; color: var(--honig) !important; }
+.kachel .bogen { width: 20px; height: 27px; display: none; }
+.kachel.richtig { background: var(--holz); }
+.kachel.richtig .bogen { display: block; } .kachel.richtig .form { fill: none; stroke: var(--honig); }
+.kachel.falsch { background: var(--petrol-hell); }
+.kachel.zeigen { box-shadow: inset 0 0 0 7px var(--gold); }
+
+/* Paare */
+.paare { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 90px; }
+.faeden { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.faeden path { fill: none; stroke: var(--holz); stroke-width: 4; stroke-linecap: round; }
+.seite { display: grid; gap: 6px; }
+.seite p { font-weight: 700; color: var(--holz); }
+.name { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: 4px 14px; font-size: 25px; line-height: 1.2; background: var(--creme); box-shadow: inset 0 0 0 2px var(--sand); }
+.name.rechts { flex-direction: row-reverse; }
+.name.gewaehlt { background: var(--honig); box-shadow: inset 0 0 0 4px var(--holz); }
+.name.fest { background: var(--petrol); color: var(--honig); box-shadow: none; }
+.zahl { font-weight: 700; color: var(--holz); } .fest .zahl { color: var(--gold); } .zahl svg { width: 22px; height: 22px; display: block; }
+
+/* Schilder im Bild */
+#schilder { position: absolute; left: 0; top: 0; bottom: 0; width: 45%; pointer-events: none; padding: 26px; display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; }
+.schild { align-self: flex-start; padding: 12px 24px; font-size: 32px; font-weight: 700; line-height: 1.2; background: var(--creme); color: var(--holz); border: 4px solid var(--holz); animation: kommt .6s both; }
+.schild.antwort { align-self: flex-end; background: var(--petrol); color: var(--honig); border-color: var(--gold); }
+@keyframes kommt { from { opacity: 0; } }
+
+/* Finale */
+#finale-stern { position: absolute; left: 6vw; top: 50%; width: calc(var(--fh) * .66667); transform: translateY(-50%); transition: opacity .7s; }
+#finale-stern .stern { width: 100%; height: auto; }
+#finale-stern .kern, #finale-stern .ganz { opacity: 0; transition: opacity 1.1s; fill: var(--gold); }
+#finale-stern .ganz { transition-delay: .5s; }
+#finale-stern.zu .kern, #finale-stern.zu .ganz { opacity: 1; }
+#finale-stern text { transition: opacity .5s; }
+#finale-stern.zu text { opacity: 0; }
+#finale-stern.fort { opacity: 0; }
+#finale-fenster { opacity: 0; transition: opacity .9s; }
+#finale-fenster.da { opacity: 1; }
+#finale-text .hinweis { min-height: 128px; width: 100%; align-content: start; }
+#finale-text .hinweis b, #finale-text .hinweis .stimmt b { color: var(--gold); }
+#finale-text.legeseite { gap: 20px; right: 4vw; left: calc(6vw + var(--fh) * .66667 + 3.5vw); }
+#finale-text.legeseite .fuss { display: flex; gap: 16px; flex-wrap: wrap; }
+.legen { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; width: 100%; max-width: 600px; }
+.letter, .feld { min-width: 0; height: 66px; font-size: 38px; font-weight: 700; line-height: 1; display: grid; place-items: center; text-align: center; }
+.letter { background: var(--gold); color: var(--tinte); }
+.letter:active { background: var(--sand); }
+.letter[disabled] { visibility: hidden; }
+.feld { background: none; color: var(--honig); box-shadow: inset 0 -4px 0 var(--honig); }
+.feld.voll { background: var(--honig); color: var(--tinte); box-shadow: none; }
+.feld.soll { color: var(--gold); }
+.fertig .feld { background: var(--gold); }
+#finale .ueber { outline-color: var(--gold); }
+.geist.letter, .geist.feld { background: var(--gold); color: var(--tinte); }
+
+/* Bearbeiten (nur mit ?bearbeiten) */
+#bearbeiten { display: grid; grid-template: 72px 1fr / 1fr 430px; z-index: 10; background: var(--petrol); }
+#bearbeiten header { grid-column: 1 / 3; display: flex; align-items: center; gap: 10px; padding: 0 20px; }
+#bearbeiten .flaeche { position: relative; min-width: 0; min-height: 0; margin: 0 0 16px 20px; }
+#bearbeiten .blatt { position: absolute; left: 0; top: 0; }
+#bearbeiten .blatt img { width: 100%; height: 100%; }
+#bearbeiten aside { padding: 0 20px 16px; display: flex; flex-direction: column; gap: 12px; min-height: 0; font-size: 20px; line-height: 1.35; }
+#bearbeiten textarea { flex: 1; min-height: 0; width: 100%; resize: none; padding: 10px; font: 13px/1.5 Consolas, Menlo, monospace; white-space: pre; background: var(--creme); color: var(--tinte); border: 0; user-select: text; -webkit-user-select: text; }
+.kasten { position: absolute; border: 3px solid var(--terra); background: rgba(251, 240, 218, .28); cursor: move; touch-action: none; }
+.kasten span { position: absolute; left: 0; top: 0; padding: 1px 8px; font-size: 20px; font-weight: 700; background: var(--terra); color: #fff; pointer-events: none; white-space: nowrap; }
+.kasten i { position: absolute; right: -14px; bottom: -14px; width: 28px; height: 28px; background: var(--terra); border: 3px solid var(--creme); cursor: nwse-resize; touch-action: none; }
+.kasten.dran { z-index: 2; border-color: var(--tinte); } .kasten.dran span, .kasten.dran i { background: var(--tinte); }
+
+/* Pause, Stern, Zacke */
+#darueber-inhalt { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 7vw; padding: 0 6vw; }
+#darueber-inhalt .stern { width: min(74vh, 44vw); height: min(74vh, 44vw); flex: none; }
+#darueber-inhalt .worte { display: flex; flex-direction: column; align-items: flex-start; gap: 26px; max-width: 460px; }
+#darueber-inhalt .worte p { font-size: 26px; }
+.code-gross { font-size: 84px !important; font-weight: 700; letter-spacing: .16em; line-height: 1; color: var(--gold); }
+#darueber-inhalt .worte .zacke-buchstabe { font-weight: 700; font-size: 84px; line-height: 1; color: var(--gold); }
+
+/* Hochformat */
+#drehen { display: none; }
+#drehen p { position: absolute; left: 10%; right: 10%; top: 50%; transform: translateY(-50%); text-align: center; font-size: 40px; font-weight: 700; line-height: 1.2; }
+@media (orientation: portrait) { #drehen { display: block; z-index: 9; } }
+
+/* Safari mit Adresszeile lässt weniger Höhe übrig */
+@media (max-height: 770px) {
+  .tafel { padding: 22px 34px 20px; gap: 14px; }
+  .tafel h2.frage { font-size: 36px; }
+  .zeile { min-height: 62px; }
+  .buchstabe { height: 54px; line-height: 54px; }
+  .tafel .wissen { font-size: 26px; }
+  h1 { font-size: 50px; }
+  .spalte { min-height: 122px; padding-top: 8px; gap: 5px; }
+  .spalte .bilder, .spalte .bilder svg { height: 48px; }
+  .reihe .teil-platz { min-height: 190px; }
+  .stufen { gap: 0; }
+  .stufen .teil-platz { min-height: 48px; }
+  .name { min-height: 48px; }
+  .himmel { height: 164px; }
+  .wahl { min-height: 62px; }
+  .kachel { min-height: 104px; }
+  .ziffer { height: 116px; }
+  .hinweis { gap: 2px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kamera.faehrt { transition: opacity .4s; }
+  .tafel, .tafel.da { transform: none; opacity: 0; transition: opacity .4s; }
+  .tafel.da { opacity: 1; }
+  .laden { transition: opacity .6s; }
+  .offen .laden.links, .offen .laden.rechts { transform: none; opacity: 0; }
+  #start .fenster { transition: none; } #start.hinein .fenster { transform: none; }
+  #finale-stern .kern, #finale-stern .ganz { transition: opacity .4s; }
+  .fundort::before { animation: none; opacity: .65; }
+  .stern .neu { animation: kommt .6s both; }
+}
