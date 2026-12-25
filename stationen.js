@@ -11,6 +11,7 @@ const BILDER = {
   fensterOffen: "assets/fenster-offen.webp",
   einstieg:     "assets/ausblick-2.jpg",
   finale:       "assets/ausblick-20.jpg",
+  bonus:        "assets/bonus-vorschau.jpg",
   hof:          "assets/hof.webp",
   gebetsraum:   "assets/gebetsraum.webp",
   kirche:       "assets/kirche.webp"

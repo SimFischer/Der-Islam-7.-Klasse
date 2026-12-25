@@ -1,6 +1,6 @@
 # Das Geheimnis des achtzackigen Sterns – begehbare Moschee
 
-Ein Lernspiel für den Religionsunterricht in Klasse 7. Immer zwei Jugendliche gehen auf einem iPad durch Hof und Gebetsraum einer Moschee und lösen Rätsel.
+Ein Lernspiel für den Religionsunterricht in Klasse 7. Die Jugendlichen gehen allein oder zu zweit auf einem iPad durch Hof und Gebetsraum einer Moschee und lösen Rätsel.
 
 **Stand:** Alle acht Stationen und das Finale sind spielbar. Auf einem echten iPad ist das Spiel noch nicht getestet, dafür gibt es eine Liste: [TEST-IPAD.md](TEST-IPAD.md).
 
@@ -54,6 +54,7 @@ So braucht ein iPad beim ersten Start nur wenige Abrufe statt über 30. Danach l
 | Oberflächen und Fensterlicht der Moschee | `moscheestoffe.js` |
 | Oberflächen und Fensterlicht der Kirche | `kirchenstoffe.js` |
 | Besuch in der Kirche und Vergleich | `kirchgang.js` |
+| Schlussszene mit Stern und Kamerafahrten | `abspann.js` |
 | Möbel und Alltagsgegenstände | `einrichtung.js` |
 | Kacheln, Teppich, Holz | `muster.js` |
 | Himmel und Tageszeit | `himmel.js` |

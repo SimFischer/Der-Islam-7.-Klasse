@@ -39,7 +39,11 @@ const INHALTE = {
 
   bonus: {
     knopf: `Zum Bonusspiel`,
-    text: `Ihr habt das Bonusspiel freigeschaltet: „Karawane & Basar“. Sammelt Karten und zieht mit eurer Karawane bis nach Timbuktu.`
+    text: `Ihr habt das Bonusspiel freigeschaltet: „Karawane & Basar“. Zieht mit eurer Karawane durch die Wüste und kommt reich beladen in Timbuktu an.`,
+    frei: `Freigeschaltet`,
+    titel: `Karawane & Basar`,
+    kurz: `Eure Karawane zieht durch die Wüste, von Damaskus bis nach Timbuktu. Unterwegs drohen Dürre, Sandstürme und Räuber. Kommt ihr reicher beladen ans Ziel als die anderen?`,
+    bild: `Spielkarten vor einer Wüstenlandschaft am Abend`
   },
 
   lehrkraft: {
@@ -135,6 +139,15 @@ const INHALTE = {
     text: `Ihr Buchstabe ist`
   },
 
+  /* Die Schlussszene in 3D */
+  film: {
+    stern: `Alle acht Zacken sind vereint.`,
+    moschee: `Die Moschee`,
+    kirche: `Die Kirche`,
+    ueberspringen: `Überspringen`,
+    nochmal: `Schlussszene ansehen`
+  },
+
   finale: {
     knopf: `Zum Finale`,
     licht: `Alle acht Zacken leuchten, und der Stern scheint durch die Tür. Auf dem Teppich liegt noch ein Geheimnis. Zeigt, was ihr über den Islam gelernt habt.`,
@@ -162,9 +175,9 @@ const INHALTE = {
         erklaerung: `Vieles teilen sie, manches nicht. Ob es derselbe Gott ist, darüber wird bis heute gestritten. Was sagt ihr?`
       },
       {
-        // Die acht Sätze aus der ersten Stunde (M1, „Dein erster Blick“)
+        // Acht Behauptungen, bei denen man sich entscheiden muss
         art: "fragen",
-        frage: `Diese Sätze kennt ihr aus der ersten Stunde. Stimmt das?`,
+        frage: `Stimmt das?`,
         antworten: [`stimmt`, `stimmt nicht`],
         fragen: [
           { text: `Jesus kommt im Koran vor.`, richtig: 0, erklaerung: `Er heißt dort Isa und ist ein wichtiger Prophet.` },
@@ -208,7 +221,6 @@ const INHALTE = {
     zuruecklegen: `Zurücklegen`,
     verlassen: `Zurück`,
     nochmal: `Rätsel noch einmal`,
-    wechsel: `Jetzt ist die andere Person am iPad.`,
     tafelHinweis: `Tippt eine Holztafel an und dann die Tür.`,
     sortHinweis: `Tippt ein Teil an und dann seinen Platz.`,
     naeher: `Geht näher heran.`,

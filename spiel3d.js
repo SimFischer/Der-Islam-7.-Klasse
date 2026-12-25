@@ -3,6 +3,7 @@
 import { weltBauen } from "./welt.js";
 import { raetselBauen } from "./raetsel3d.js";
 import { kirchgangBauen } from "./kirchgang.js";
+import { abspannBauen } from "./abspann.js";
 export { phase } from "./himmel.js";
 
 export function spielBauen(app) {
@@ -255,7 +256,7 @@ export function spielBauen(app) {
     const fertig = alleDa() && neu;
     unten([bau("div", { class: "zacke-zeile" },
       bau("p", { class: "zacke-buchstabe" }, T.stationen[n].buchstabe),
-      bau("div", {}, bau("h2", {}, T.zacke.titel), bau("p", {}, `${T.zacke.text} ${T.stationen[n].buchstabe}. ${neu ? D.wechsel : ""}`)),
+      bau("div", {}, bau("h2", {}, T.zacke.titel), bau("p", {}, `${T.zacke.text} ${T.stationen[n].buchstabe}.`)),
       fertig ? knopf(T.finale.knopf, finale) : knopf(T.hilfe.weiter, nachDerZacke))]);
   }
   async function nachDerZacke() {
@@ -281,18 +282,27 @@ export function spielBauen(app) {
     if (k.ort.z > -.4) await welt.fahren([0, 1.55, 4.4], [0, 1.2, -4]);
     await welt.fahren(BLICKE.lichtfleck.kamera, BLICKE.lichtfleck.blick);
     stand().punkt = "vorne"; app.speichern(); vorher = { punkt: "vorne", ort: augen("vorne"), blick: [0, 1.6, -13] };
-    unten([bau("h2", {}, T.finale.knopf.replace("Zum ", "")), bau("p", { class: "wissen" }, T.finale.licht), fuss(knopf(T.finale.los, () => starten(stand().finale % 3)), knopf(D.verlassen, verlassen, "leise"))]);
+    unten([bau("h2", {}, T.finale.knopf.replace("Zum ", "")), bau("p", { class: "wissen" }, T.finale.licht), fuss(knopf(T.finale.los, () => starten(stand().finale % 3)), stand().finale === 3 ? knopf(T.film.nochmal, schlussszene, "leise") : null, knopf(D.verlassen, verlassen, "leise"))]);
+  }
+  /* Film, Vorschau auf das Bonusspiel, Blick aus dem Fenster. Dahinter steht die Moschee schon wieder bereit. */
+  async function schlussszene() {
+    unten(null); zeile(""); r3.schein.visible = false; sterneAus();
+    await abspann.zeigen();
+    await app.finaleFenster(); abspann.fertig();
+    return verlassen();
   }
   function finaleWeiter(i) {
     aufraeumen(); schritt = ""; stand().finale = i + 1; app.speichern(); app.leiste();
-    if (i === 2) { app.finaleFenster(); return verlassen(); }
-    unten([bau("h2", {}, D.wechsel), fuss(knopf(T.hilfe.weiter, () => starten(i + 1)))]);
+    if (i === 2) return schlussszene();
+    return starten(i + 1);
   }
+
+  const abspann = abspannBauen({ welt, app, ruhig });
 
   /* ---------------- Für die Seite ---------------- */
   const NAHE = { 1: "vorDerTuer", 2: "wasser", 3: "vorDerTuer", 4: "fenster", 5: "vorne", 6: "links", 7: "kanzel", 8: "buch" };
   return {
-    welt, finale, NAHE,
+    welt, finale, NAHE, abspann, schlussszene,
     get station() { return nr; },
     /* wozu man gerade nachlesen kann: Nummer des Rätsels, "kirche" oder nichts */
     get bei() { return schritt === "raetsel" ? raetselNr : schritt === "kirche" || schritt === "vergleich" ? "kirche" : null; },

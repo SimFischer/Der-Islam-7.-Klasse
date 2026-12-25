@@ -525,14 +525,12 @@
     await tafel(kirchenFrage(n, () => zacke(n)));
   }
   async function zacke(n) {
-    const neu = !stand.geloest.includes(n);
     loesen(n);
     await darueber([
       bau("div", { "data-frei": true, html: sternSvg(stand.geloest, { buchstaben: true }) }),
       bau("div", { class: "worte", "data-frei": true },
         bau("h2", {}, T.zacke.titel), bau("p", {}, T.zacke.text),
         bau("p", { class: "zacke-buchstabe" }, T.stationen[n].buchstabe),
-        neu ? bau("p", {}, D.wechsel) : null,
         bau("div", { class: "knoepfe" },
           alleDa() ? knopf(T.finale.knopf, async () => { finaleEinfach(); await darueberZu(); }) : null,
           knopf(T.raeume[stand.raum].zurueck, async () => { raumZeigen(); await darueberZu(); }, alleDa() ? "leise" : "")))
@@ -556,22 +554,35 @@
     }
     $("finale").getBoundingClientRect(); $("finale").classList.remove("weg");
     await warte(700);
-    if (!mitWort) await sternSchliessen();
+    if (!mitWort) vorschau();
   }
+  /* In der einfachen Ansicht schließt sich der Stern als Zeichnung, in 3D war vorher der Film zu sehen. */
   async function sternSchliessen() {
-    const F = T.finale, fenster = $("finale-fenster");
     stand.finale = 3; speichern();
     $("finale-text").classList.add("aus");
     $("finale-stern").classList.add("zu");
     await warte(ruhig.matches ? 900 : 1900);
     $("finale-stern").classList.add("fort");
+    await warte(700);
+    return vorschau();
+  }
+  /* Erst das Bonusspiel, dann als Schlussbild der Blick aus dem Fenster */
+  async function vorschau() {
+    const B = T.bonus, bildchen = bild("bonus"); bildchen.alt = B.bild;
+    $("finale-stern").classList.add("fort"); $("finale-text").replaceChildren();
+    const seite = bau("div", { id: "bonus-vorschau", "data-frei": true }, bildchen,
+      bau("div", { class: "vorschau-text" }, bau("p", { class: "frei" }, B.frei), bau("h2", {}, B.titel), bau("p", {}, B.kurz),
+        knopf(T.hilfe.weiter, async () => { seite.classList.remove("da"); await warte(700); seite.remove(); return fensterBlick(); })));
+    document.getElementById("bonus-vorschau")?.remove(); $("finale").append(seite); seite.getBoundingClientRect(); seite.classList.add("da");
+  }
+  async function fensterBlick() {
+    const F = T.finale, fenster = $("finale-fenster");
     fenster.classList.add("da"); fenster.setAttribute("data-frei", "");
     await warte(ruhig.matches ? 700 : 1100);
     fenster.classList.add("offen");
     await warte(ruhig.matches ? 500 : 1500);
-    await textWechsel($("finale-text"), [bau("p", { class: "gross" }, F.fenster), knopf(T.hilfe.weiter, () => textWechsel($("finale-text"), [
-      bau("h2", {}, F.papierTitel), bau("p", { class: "gross" }, F.papier), bau("p", {}, T.bonus.text),
-      bau("div", { class: "knoepfe" }, knopf(T.bonus.knopf, zumBonus), knopf(F.zurueck, finaleZu, "leise"))]))]);
+    await textWechsel($("finale-text"), [bau("p", { class: "gross" }, F.fenster), bau("p", {}, F.papier),
+      bau("div", { class: "knoepfe" }, knopf(T.bonus.knopf, zumBonus), knopf(F.zurueck, finaleZu, "leise"))]);
   }
   async function finaleZu() {
     $("finale").classList.add("weg");
