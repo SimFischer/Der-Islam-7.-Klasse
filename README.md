@@ -4,6 +4,8 @@ Ein Lernspiel für den Religionsunterricht in Klasse 7. Immer zwei Jugendliche g
 
 **Stand:** Alle acht Stationen und das Finale sind spielbar. Auf einem echten iPad ist das Spiel noch nicht getestet, dafür gibt es eine Liste: [TEST-IPAD.md](TEST-IPAD.md).
 
+Nach dem Finale öffnet sich das Bonusspiel „Karawane & Basar“, ein Kartenspiel mit Booster Packs. Es liegt im Ordner `karawane` und ist erst offen, wenn das Finale auf diesem Gerät geschafft ist.
+
 Das Spiel braucht ein iPad mit iPadOS 15 oder neuer. Läuft die 3D-Ansicht nicht, startet die einfache Ansicht mit Bildern.
 
 ## Auf dem eigenen Computer ansehen
@@ -40,6 +42,8 @@ Der Server ist nur auf diesem Computer erreichbar. Für das iPad braucht es GitH
 2. Doppelklick auf `packen.cmd`. Das baut `paket.json` neu und trägt die neue Nummer in `index.html` ein.
 3. Die geänderten Dateien und immer auch `paket.json` und `index.html` zusammen hochladen.
 
+Das Bonusspiel steckt nicht im Paket. Es lädt seine Dateien einzeln, wenn es geöffnet wird. Änderungen im Ordner `karawane` brauchen deshalb kein neues Paket.
+
 So braucht ein iPad beim ersten Start nur wenige Abrufe statt über 30. Danach liegt das Spiel auf dem iPad und startet auch dann, wenn der Server gerade ablehnt. Safari löscht den Speicher, wenn die Seite länger nicht benutzt wird.
 
 
@@ -60,6 +64,9 @@ So braucht ein iPad beim ersten Start nur wenige Abrufe statt über 30. Danach l
 | Rätsel in 3D | `raetsel3d.js` |
 | Rätsel in der einfachen Ansicht | `raetsel.js` |
 | Start, Pause, Code, Nachlesen, einfache Ansicht | `app.js` |
+| Knopf für das Vollbild, für beide Spiele | `vollbild.js` |
+| Bonusspiel: Karten, Fragen, Städte | `karawane/karten.js` |
+| Bonusspiel: Regeln, Sammlung und Packs, Ablauf | `karawane/regeln.js`, `karawane/sammlung.js`, `karawane/spiel.js` |
 | Laden und Speichern auf dem iPad | `index.html`, `sw.js`, `packen.ps1` |
 
 Der Spielstand liegt nur im Browser des iPads. Es werden keine Daten verschickt und keine fremden Server aufgerufen.

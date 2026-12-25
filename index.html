@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="format-detection" content="telephone=no">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1F5D66">
 <title>Das Geheimnis des achtzackigen Sterns</title>
 <link rel="icon" href="data:,">
@@ -105,7 +107,7 @@ body { font: 400 22px/1.45 Georgia, serif; color: #FBE6BE; }
    Auf dem eigenen Computer oder mit ?einzeln werden die einzelnen Dateien geladen, mit ?paket immer das Paket. */
 (function () {
   "use strict";
-  const NUMMER = "db58aa5c81", LAENGE = 4543093;
+  const NUMMER = "6d21634f05", LAENGE = 4548796;
   const LAGER = "der-islam-moschee", PAUSEN = [3, 6, 12, 20, 30, 30];
   const $ = id => document.getElementById(id), adresse = new URLSearchParams(location.search), warte = s => new Promise(f => setTimeout(f, s * 1000));
   const dazu = (art, mehr) => document.head.appendChild(Object.assign(document.createElement(art), mehr));
@@ -113,7 +115,7 @@ body { font: 400 22px/1.45 Georgia, serif; color: #FBE6BE; }
 
   if (adresse.has("einzeln") || (location.hostname === "localhost" && !adresse.has("paket"))) {
     for (const s of ["stil.css", "stil3d.css"]) dazu("link", { rel: "stylesheet", href: s });
-    for (const s of ["stationen.js", "inhalte.js", "karte.js", "raetsel.js", "app.js"]) dazu("script", { src: s, async: false });
+    for (const s of ["stationen.js", "inhalte.js", "karte.js", "raetsel.js", "vollbild.js", "app.js"]) dazu("script", { src: s, async: false });
     return;
   }
 

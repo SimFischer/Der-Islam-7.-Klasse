@@ -51,6 +51,15 @@
     return codeAus(geloest) === code ? geloest : null;
   }
 
+  /* Der Code für Lehrkräfte steht hier nur als Prüfzahl. */
+  const pruefzahl = c => [...c].reduce((s, z) => (s * 131 + z.charCodeAt(0)) % 1000003, 7);
+  const LEHRKRAFT = 336042;
+  let lehrkraft = false;
+
+  /* ---------------- Bonusspiel: offen, sobald das Finale geschafft ist ---------------- */
+  const bonusOffen = () => { const g = gespeichert(); return !!g && (ALLES || g.finale === 3); };
+  const zumBonus = () => { location.href = "karawane/index.html" + (ALLES ? "?alles" : ""); return warte(3000); };
+
   /* ---------------- Sterne ---------------- */
   const pkt = (r, grad) => [r * Math.cos(grad * Math.PI / 180), r * Math.sin(grad * Math.PI / 180)];
   const pfad = p => "M" + p.map(([x, y]) => x.toFixed(2) + " " + y.toFixed(2)).join("L") + "Z";
@@ -184,7 +193,8 @@
     bau("h1", {}, T.titel),
     bau("div", { class: "knoepfe" },
       knopf(T.start.neu, () => { const g = gespeichert(); return g && g.geloest.length ? nachfragen() : einstieg(); }),
-      knopf(T.start.weiter, weiterSeite, "leise"))
+      knopf(T.start.weiter, weiterSeite, "leise"),
+      bonusOffen() ? knopf(T.bonus.knopf, zumBonus, "leise") : null)
   ]);
   const nachfragen = () => startText([
     bau("p", { class: "gross" }, T.start.nachfrage),
@@ -206,17 +216,39 @@
     $("fenster").classList.remove("offen");
     $("start-text").replaceChildren();
   }
+  const los = async neu => { stand = neu; speichern(); await startText([]); await laedenAuf(); await hinein(); };
+  function lehrkraftSeite() {
+    const da = gespeichert() || leer(), an = new Set(da.geloest);
+    const felder = NUMMERN.map(n => bau("button", { class: "station-wahl", klick: () => { if (!an.delete(n)) an.add(n); zeigen(); } }, T.stationen[n].name));
+    const zeigen = () => felder.forEach((f, i) => f.setAttribute("aria-pressed", String(an.has(NUMMERN[i]))));
+    const setzen = liste => { an.clear(); liste.forEach(n => an.add(n)); zeigen(); };
+    const neu = () => {
+      const geloest = NUMMERN.filter(n => an.has(n));
+      return String(geloest) === String(da.geloest) ? da : { ...leer(), geloest, schuhe: an.has(1) ? [0, 1] : [], einfach: da.einfach };
+    };
+    zeigen();
+    return startText([
+      bau("h2", {}, T.lehrkraft.titel),
+      bau("p", {}, T.lehrkraft.text),
+      bau("div", { class: "stationen-wahl" }, ...felder),
+      bau("div", { class: "knoepfe" }, bau("button", { class: "knopf leise", klick: () => setzen(NUMMERN) }, T.lehrkraft.alle), bau("button", { class: "knopf leise", klick: () => setzen([]) }, T.lehrkraft.keine)),
+      bau("div", { class: "knoepfe" },
+        knopf(T.lehrkraft.moschee, () => los(neu())),
+        knopf(T.bonus.knopf, () => { stand = { ...da, geloest: NUMMERN.slice(), schuhe: [0, 1], finale: 3 }; speichern(); return zumBonus(); })),
+      knopf(T.start.zurueck, startSeite, "leise")
+    ], true);
+  }
   async function weiterSeite() {
     const da = gespeichert();
     let code = "";
     const felder = [0, 1, 2, 3].map(() => bau("span", { class: "code-feld" }));
     const meldung = bau("p", { class: "meldung-zeile", role: "status" });
     const zeigen = () => felder.forEach((f, i) => { f.textContent = code[i] || ""; f.classList.toggle("dran", i === code.length); });
-    const los = async neu => { stand = neu; speichern(); await startText([]); await laedenAuf(); await hinein(); };
     const tippen = async z => {
       if (gesperrt || code.length === 4) return;
       code += z; meldung.textContent = ""; zeigen();
       if (code.length < 4) return;
+      if (pruefzahl(code) === LEHRKRAFT) { lehrkraft = true; return einmal(lehrkraftSeite)(); }
       const geloest = codeLesen(code);
       if (geloest) return einmal(los)({ ...leer(), geloest });
       meldung.textContent = T.weiterspielen.falsch;
@@ -536,7 +568,8 @@
     fenster.classList.add("offen");
     await warte(ruhig.matches ? 500 : 1500);
     await textWechsel($("finale-text"), [bau("p", { class: "gross" }, F.fenster), knopf(T.hilfe.weiter, () => textWechsel($("finale-text"), [
-      bau("h2", {}, F.papierTitel), bau("p", { class: "gross" }, F.papier), knopf(F.zurueck, finaleZu, "leise")]))]);
+      bau("h2", {}, F.papierTitel), bau("p", { class: "gross" }, F.papier), bau("p", {}, T.bonus.text),
+      bau("div", { class: "knoepfe" }, knopf(T.bonus.knopf, zumBonus), knopf(F.zurueck, finaleZu, "leise"))]))]);
   }
   async function finaleZu() {
     $("finale").classList.add("weg");
@@ -611,11 +644,14 @@
       bau("div", { class: "knoepfe" },
         knopf(T.pause.weiter, darueberZu),
         spiel3d ? knopf(stand.einfach ? D.nach3d : D.einfach, async () => { umschalten(!stand.einfach); await darueberZu(); }, "leise") : null,
-        knopf(T.pause.start, async () => {
-          if (spiel3d) spiel3d.anhalten();
-          $("spiel").hidden = true; $("start").hidden = false; startSeite(); await darueberZu();
-        }, "leise")))
+        bonusOffen() ? knopf(T.bonus.knopf, zumBonus, "leise") : null,
+        lehrkraft ? knopf(T.lehrkraft.titel, () => zumStart(lehrkraftSeite), "leise") : null,
+        knopf(T.pause.start, () => zumStart(startSeite), "leise")))
   ]);
+  async function zumStart(seite) {
+    if (spiel3d) spiel3d.anhalten();
+    $("spiel").hidden = true; $("start").hidden = false; seite(); await darueberZu();
+  }
   const grosserStern = () => darueber([
     bau("div", { "data-frei": true, html: sternSvg(stand.geloest, { buchstaben: true }) }),
     bau("div", { class: "worte", "data-frei": true },
@@ -646,6 +682,8 @@
   $("laden-nochmal").addEventListener("click", laden);
   $("pause-knopf").addEventListener("click", einmal(pause));
   $("stern-knopf").addEventListener("click", einmal(grosserStern));
+  const vollStart = vollbildKnopf("ecke"), vollSpiel = vollbildKnopf();
+  if (vollStart) { $("start").append(vollStart); $("pause-knopf").before(vollSpiel); }
   muster($("laden"));
   laden();
 })();

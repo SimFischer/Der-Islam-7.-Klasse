@@ -36,6 +36,19 @@ const INHALTE = {
     falsch: `Diesen Code gibt es nicht. Vergleicht noch einmal jedes Zeichen.`
   },
 
+  bonus: {
+    knopf: `Zum Bonusspiel`,
+    text: `Ihr habt das Bonusspiel freigeschaltet: „Karawane & Basar“. Sammelt Karten und zieht mit eurer Karawane bis nach Timbuktu.`
+  },
+
+  lehrkraft: {
+    titel: `Lehrkräftemodus`,
+    text: `Welche Stationen sollen als gelöst gelten? Der Spielstand auf diesem Gerät wird damit überschrieben.`,
+    alle: `Alle lösen`,
+    keine: `Keine`,
+    moschee: `In die Moschee`
+  },
+
   raeume: {
     hof:        { name: `Im Hof`,        zurueck: `Zurück in den Hof` },
     gebetsraum: { name: `Im Gebetsraum`, zurueck: `Zurück in den Gebetsraum` }

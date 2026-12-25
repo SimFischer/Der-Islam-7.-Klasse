@@ -7,7 +7,7 @@ function Read-Text($name) { [IO.File]::ReadAllText((Join-Path $ort $name), $utf8
 function Get-Kern($name) { [Convert]::ToBase64String([IO.File]::ReadAllBytes((Join-Path $ort $name))) }
 
 $stile = 'stil.css', 'stil3d.css'
-$skripte = 'stationen.js', 'inhalte.js', 'karte.js', 'raetsel.js', 'app.js'
+$skripte = 'stationen.js', 'inhalte.js', 'karte.js', 'raetsel.js', 'vollbild.js', 'app.js'
 $anfang = 'spiel3d.js'
 
 # 1. Module: aus jeder Datei wird eine Funktion, aus import und export werden normale Zuweisungen
