@@ -53,7 +53,8 @@
 
   /* Der Code für Lehrkräfte steht hier nur als Prüfzahl. */
   const pruefzahl = c => [...c].reduce((s, z) => (s * 131 + z.charCodeAt(0)) % 1000003, 7);
-  const LEHRKRAFT = 336042;
+  const LEHRKRAFT = 301458;
+  const TASTEN = "CDFHJKMNPRTUWXY2347";      // U und 2 kommen in Spielcodes nie vor
   let lehrkraft = false;
 
   /* ---------------- Bonusspiel: offen, sobald das Finale geschafft ist ---------------- */
@@ -265,7 +266,7 @@
         bau("p", {}, T.weiterspielen.code),
         bau("div", { class: "code-felder", "aria-live": "polite" }, ...felder,
           bau("button", { class: "knopf leise", klick: () => { code = code.slice(0, -1); zeigen(); } }, T.weiterspielen.loeschen)),
-        bau("div", { class: "tasten" }, ...[...ZEICHEN].map(z => bau("button", { class: "taste", klick: () => tippen(z) }, z))),
+        bau("div", { class: "tasten" }, ...[...TASTEN].map(z => bau("button", { class: "taste", klick: () => tippen(z) }, z))),
         meldung),
       knopf(T.start.zurueck, startSeite, "leise")
     ].filter(Boolean), true);

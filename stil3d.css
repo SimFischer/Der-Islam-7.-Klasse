@@ -217,3 +217,4 @@
 .station-wahl[aria-pressed="true"] { background: var(--gold); color: var(--tinte); font-weight: 700; }
 .stationen-wahl ~ .knoepfe { gap: 12px; }
 .stationen-wahl ~ .knoepfe .knopf { min-height: 50px; padding: 6px 18px; font-size: 20px; }
+.tasten { grid-template-columns: repeat(7, 1fr); }

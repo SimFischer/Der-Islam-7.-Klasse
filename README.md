@@ -36,13 +36,11 @@ Der Server ist nur auf diesem Computer erreichbar. Für das iPad braucht es GitH
 
 ## Etwas ändern
 
-**Wichtig:** Im Netz lädt das Spiel nur `index.html`, `paket.json` und `sw.js`. Nach jeder Änderung deshalb:
+**Wichtig:** Im Netz lädt das Spiel nur `index.html`, `paket.json` und `sw.js`, das Bonusspiel genauso seine eigenen in `karawane`. Nach jeder Änderung deshalb:
 
 1. Die Änderung mit `start.cmd` auf dem eigenen Computer ansehen.
-2. Doppelklick auf `packen.cmd`. Das baut `paket.json` neu und trägt die neue Nummer in `index.html` ein.
-3. Die geänderten Dateien und immer auch `paket.json` und `index.html` zusammen hochladen.
-
-Das Bonusspiel steckt nicht im Paket. Es lädt seine Dateien einzeln, wenn es geöffnet wird. Änderungen im Ordner `karawane` brauchen deshalb kein neues Paket.
+2. Doppelklick auf `packen.cmd`. Das baut beide `paket.json` neu und trägt die neuen Nummern in beide `index.html` ein.
+3. Die geänderten Dateien und immer auch beide `paket.json` und beide `index.html` zusammen hochladen, die einen im Hauptordner, die anderen in `karawane`.
 
 So braucht ein iPad beim ersten Start nur wenige Abrufe statt über 30. Danach liegt das Spiel auf dem iPad und startet auch dann, wenn der Server gerade ablehnt. Safari löscht den Speicher, wenn die Seite länger nicht benutzt wird.
 
