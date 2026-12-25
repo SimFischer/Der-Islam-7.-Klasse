@@ -1,0 +1,272 @@
+// Ablauf und Bedienung: Reise, Deck, Album, Booster Packs und die Partie am Tisch.
+import { KARTEN, GRUPPEN, STAEDTE, SAMMLUNGEN, DECK_GROSS, FRAGEN_MIN, START_WAREN, DOPPELT, RAENGE, rangVon } from "./karten.js";
+import { neuesSpiel, beginnen, legen, verzichten, computerZug, verboten, auswahl, hatFrage, WETTER, TAGE } from "./regeln.js";
+import * as S from "./sammlung.js";
+
+const $ = id => document.getElementById(id), ALLE = Object.keys(KARTEN), bilder = {};
+const pause = ms => new Promise(f => setTimeout(f, tisch?.eilig?.() ? ms / 5 : ms));
+let tisch, st = null, stadt = null, gewaehlt = null, gesperrt = true, lauf = 0;
+
+function el(art, eig = {}, ...kinder) {
+  const e = document.createElement(art);
+  for (const [k, w] of Object.entries(eig)) { if (w === undefined || w === false) continue; if (k === "klick") e.addEventListener("click", w); else if (k === "bild") e.style.backgroundImage = `url(${bilder[w]})`; else e.setAttribute(k, w === true ? "" : w); }
+  e.append(...kinder.flat().filter(k => k !== null && k !== undefined && k !== false)); return e;
+}
+const knopf = (text, klick, art = "") => el("button", { class: "knopf " + art, klick }, text);
+const siegelBild = l => el("span", { class: "siegel", role: "img", "aria-label": `${l.filter(Boolean).length} von 3 Siegeln` }, l.map(an => el("i", { class: an ? "an" : "" })));
+
+const stufe = art => RAENGE[rangVon(art)].name;
+const schild = art => el("span", { class: "rang r-" + rangVon(art) }, stufe(art));
+
+/* ---------- Seiten ---------- */
+function seite(gross, ...inhalt) { $("partie").hidden = $("packen").hidden = true; $("seite").hidden = false; $("blatt").className = "inhalt" + (gross ? " gross" : ""); $("blatt").replaceChildren(...inhalt); }
+function fenster(...inhalt) { const f = $("dialog-inhalt"); f.replaceChildren(...inhalt); f.scrollTop = 0; $("dialog").hidden = false; }
+const zu = () => { $("dialog").hidden = true; $("dialog").onclick = null; };
+
+/* Offen ist das Bonusspiel erst nach dem Finale in der Moschee. */
+const zurMoschee = () => { location.href = "../"; };
+function frei() {
+  if (new URLSearchParams(location.search).has("alles")) return true;
+  try { const s = JSON.parse(localStorage.getItem("stern-spielstand-3d")); return s.finale === 3 && s.geloest.length === 8; } catch (e) { return false; }
+}
+function reise() {
+  lauf++; st = null; tisch.normal(); tisch.neu([6, 6]);
+  const s = S.stand, offen = STAEDTE.findIndex(x => !S.siegelZahl(x.id)), bis = offen < 0 ? STAEDTE.length : offen;
+  seite(true,
+    el("div", { class: "kopf" }, el("h1", {}, "Karawane & Basar"), knopf("Regeln", regeln, "leise"), knopf("Zur Moschee", zurMoschee, "leise"), vollbildKnopf()),
+    el("div", { class: "rollt" },
+      el("p", { class: "reise-text" }, offen < 0 ? "Ihr habt alle Städte besiegt. Holt euch jetzt die fehlenden Siegel." : `Zieht mit eurer Karawane von Stadt zu Stadt. Als Nächstes wartet ${STAEDTE[offen].name}.`),
+      el("div", { class: "staedte" }, STAEDTE.map((x, i) => el("button", { class: "stadt" + (i === offen ? " naechste" : ""), disabled: i > bis, klick: () => i <= bis && losziehen(x) }, el("b", {}, x.name), el("span", {}, i > bis ? `Gewinnt zuerst in ${STAEDTE[i - 1].name}.` : x.text), siegelBild(s.siegel[x.id] || [0, 0, 0]))))),
+    el("div", { class: "reihe fuss" },
+      el("button", { class: "knopf", klick: packSeite, disabled: !s.packs }, "Booster Packs", s.packs ? el("span", { class: "marke" }, s.packs) : ""),
+      knopf(`Deck (${s.deck.length} von ${DECK_GROSS})`, deckSeite, "leise"),
+      knopf(`Album (${S.gesammelt()} von ${ALLE.length})`, albumSeite, "leise"),
+      el("span", {}, `Wissenssterne: ${s.sterne} von ${S.STERNE_PRO_PACK}`)));
+}
+function regeln() {
+  fenster(el("h1", {}, "So wird gespielt"),
+    el("p", {}, `Zwei Karawanen reisen ${TAGE} Tage lang. Jeden Tag zieht ihr eine Karte und legt eine Karte. Wer am Ende mehr Waren hat, gewinnt.`),
+    el("p", {}, "Dürre und Sandsturm treffen erst am Ende des nächsten Zuges. Wer rechtzeitig die passende Hilfe legt, verliert nichts."),
+    el("p", {}, "Karten mit einem Fragezeichen stellen euch eine Frage. Stimmt die Antwort, wirkt die Karte. Bei einer Wissenskarte bekommt ihr dazu einen Wissensstern, eine neue Karte und dürft gleich weiterlegen. Jeder zweite Wissensstern bringt außerdem 1 Ware."),
+    el("p", {}, `In jedes Deck gehören ${DECK_GROSS} Karten, mindestens ${FRAGEN_MIN} davon mit einem Fragezeichen.`),
+    el("p", {}, "Eine Ortskarte bleibt auf dem Tisch und hilft euch, solange sie liegt."),
+    el("p", {}, "Karten sind gewöhnlich, selten, episch oder legendär. Je seltener, desto stärker. Karten über den Glauben sind Glaubensschätze und stehen für sich."),
+    el("p", {}, `Für jede Partie gibt es ein Booster Pack, auch wenn ihr verliert. Je ${S.STERNE_PRO_PACK} Wissenssterne bringen ein weiteres.`),
+    el("div", { class: "reihe" }, knopf("Verstanden", zu)));
+}
+
+/* ---------- Karten zeigen ---------- */
+const nachGruppe = (f) => Object.entries(GRUPPEN).map(([g, name]) => { const l = ALLE.filter(a => KARTEN[a].gruppe === g && f(a)); return l.length ? [el("h2", { class: "gruppe" }, name), el("div", { class: "karten" }, l.map(fachFuer))] : []; }).flat();
+let fachFuer = () => null;
+
+function karteiblatt(art, danach) {
+  const k = KARTEN[art], da = S.hat(art); S.stand.neu = S.stand.neu.filter(x => x !== art); S.sichern();
+  const kann = !da && S.ueberzaehlig() >= S.tauschPreis(art), sammlung = SAMMLUNGEN.filter(s => s.karten.includes(art)).map(s => s.name);
+  fenster(el("div", { class: "karteiblatt" }, el("div", {}, el("span", { class: "karte", bild: da ? art : "rueck" })),
+    el("div", {}, el("h1", {}, k.name), schild(art), el("p", { class: "wirkung" }, k.wirkung),
+      da ? k.album.map(t => el("p", {}, t)) : el("p", {}, "Diese Karte habt ihr noch nicht. Ihr findet sie in einem Booster Pack."),
+      sammlung.length ? el("p", {}, `Sammlung: ${sammlung.join(", ")}`) : null)),
+  el("div", { class: "reihe" }, kann ? knopf(`Für ${S.tauschPreis(art)} doppelte eintauschen`, () => { S.tauschen(art); karteiblatt(art, danach); }) : null, knopf("Schließen", () => { zu(); danach(); }, kann ? "leise" : "")));
+}
+
+function albumSeite() {
+  const oben = $("blatt").querySelector(".rollt")?.dataset.art === "album" ? $("blatt").querySelector(".rollt").scrollTop : 0, doppelt = S.ueberzaehlig();
+  fachFuer = a => { const n = S.hat(a); return el("button", { class: "fach" + (n ? "" : " fehlt"), "aria-label": KARTEN[a].name + (n ? "" : ", fehlt noch"), klick: () => karteiblatt(a, albumSeite) }, el("span", { class: "karte", bild: n ? a : "rueck" }), n > 1 ? el("span", { class: "zahl" }, `${n}×`) : null, S.stand.neu.includes(a) ? el("span", { class: "neu" }, "neu") : null, n ? null : el("small", {}, KARTEN[a].name, schild(a))); };
+  const rollt = el("div", { class: "rollt", "data-art": "album" },
+    el("p", { class: "reise-text" }, `Tippt auf eine Karte und lest nach, was dahintersteckt. Überzählige Karten zum Tauschen: ${doppelt}. Eine fehlende Karte kostet 4 davon, eine epische 6 und eine legendäre 10.`),
+    el("div", { class: "sammlungen" }, SAMMLUNGEN.map(s => { const n = s.karten.filter(S.hat).length; return el("div", { class: n === s.karten.length ? "voll" : "" }, el("b", {}, s.name), n === s.karten.length ? "vollständig" : `${n} von ${s.karten.length} Karten`); })), el("div", { class: "stufen" }, Object.entries(RAENGE).map(([r, x]) => { const l = ALLE.filter(a => rangVon(a) === r); return el("span", { class: "rang r-" + r }, `${x.name} ${l.filter(S.hat).length} von ${l.length}`); })), nachGruppe(() => true));
+  seite(true, el("div", { class: "kopf" }, el("h1", {}, "Album"), knopf("Zurück", reise)), rollt); rollt.scrollTop = oben;
+}
+
+function deckSeite() {
+  const oben = $("blatt").querySelector(".rollt")?.dataset.art === "deck" ? $("blatt").querySelector(".rollt").scrollTop : 0, d = S.stand.deck;
+  fachFuer = a => { const drin = S.imDeck(a), darf = S.imDeckErlaubt(a), geht = drin < darf && d.length < DECK_GROSS; return el("button", { class: "fach" + (drin ? " drin" : geht ? "" : " voll"), "aria-label": `${KARTEN[a].name}, ${drin} von ${darf} im Deck`, klick: () => { if (geht) d.push(a); else if (drin) while (d.includes(a)) d.splice(d.indexOf(a), 1); else return; S.sichern(); deckSeite(); } }, el("span", { class: "karte", bild: a }), drin ? el("span", { class: "zahl" }, darf > 1 ? `${drin} von ${darf}` : "im Deck") : null); };
+  const rollt = el("div", { class: "rollt", "data-art": "deck" }, nachGruppe(S.hat)); rollt.append(el("p", {}, "Karten aus „Reise und Handel“ dürfen zweimal ins Deck, wenn ihr sie doppelt habt."));
+  const liste = [...new Set(d)].sort((a, b) => ALLE.indexOf(a) - ALLE.indexOf(b));
+  seite(true, el("div", { class: "kopf" }, el("h1", {}, "Euer Deck"), knopf("Vorschlag", () => { S.deckVorschlag(); deckSeite(); }, "leise"), knopf("Fertig", reise)),
+    el("div", { class: "deckbau" }, rollt, el("div", { class: "deckliste" }, el("b", {}, `${d.length} von ${DECK_GROSS} Karten`), el("p", { class: "fragenzahl" + (S.fragenImDeck() < FRAGEN_MIN ? " fehlt" : "") }, `Mit Fragezeichen: ${S.fragenImDeck()}, nötig sind ${FRAGEN_MIN}`), el("div", { class: "rollt" }, el("ul", {}, liste.map(a => el("li", {}, el("button", { "aria-label": `${KARTEN[a].name} herausnehmen`, klick: () => { d.splice(d.indexOf(a), 1); S.sichern(); deckSeite(); } }, KARTEN[a].name + (S.imDeck(a) > 1 ? " (2)" : ""), el("span", {}, "raus")))))), el("small", {}, d.length < DECK_GROSS ? "Tippt links auf Karten, bis das Deck voll ist. Noch einmal tippen nimmt sie heraus." : S.fragenImDeck() < FRAGEN_MIN ? "Tauscht noch Karten gegen solche mit Fragezeichen." : "Das Deck ist voll. Nehmt erst eine Karte heraus, wenn ihr tauschen wollt."))));
+  rollt.scrollTop = oben;
+}
+
+/* ---------- Booster Packs ---------- */
+let packLauf = 0, auf = null;
+const packKnoepfe = (...k) => $("pack-knoepfe").replaceChildren(...k.filter(Boolean)), sage = t => { $("pack-text").textContent = t; };
+const verlassen = tu => () => { packLauf++; auf = null; $("packen").hidden = true; tisch.normal(); tu(); };
+
+async function packSeite() {
+  const nr = ++packLauf; st = null; auf = null; $("pack-text").className = ""; tisch.normal(); $("seite").hidden = $("partie").hidden = true; $("packen").hidden = false; tisch.neu([0, 0]);
+  sage("Eine Karawane bringt euch ein Bündel."); packKnoepfe(knopf("Später öffnen", verlassen(reise), "leise")); await tisch.pack.bringen(S.stand.packs); if (nr !== packLauf) return; tisch.normal();
+  sage("Tippt auf das Bündel und löst den ersten Knoten."); packKnoepfe(knopf("Knoten lösen", knotenLoesen), knopf("Später öffnen", verlassen(reise), "leise"));
+}
+async function knotenLoesen() {
+  const nr = packLauf; if (tisch.pack.phase !== "zu" || auf) return; const offen = await tisch.pack.loesen(); if (nr !== packLauf) return;
+  if (!offen) return sage(tisch.pack.knoten() === 1 ? "Noch ein Knoten!" : "Jetzt noch das goldene Siegel!");
+  const p = S.packOeffnen(); auf = { ...p, offen: new Set(), warten: [], laeuft: false }; sage(""); packKnoepfe(); await tisch.pack.oeffnen(p.karten); if (nr !== packLauf) return; tisch.normal();
+  sage("Tippt auf eine Karte und deckt sie auf."); packKnoepfe(knopf("Alle aufdecken", () => { packKnoepfe(); p.karten.forEach((_, i) => aufdecken(i)); }, "leise"));
+}
+// Schnelles Tippen geht nicht verloren: Die Karten kommen der Reihe nach dran
+async function aufdecken(i) {
+  if (!auf || auf.offen.has(i)) return; auf.offen.add(i); auf.warten.push(i); if (auf.laeuft) return; const nr = packLauf; auf.laeuft = true;
+  while (auf?.warten.length) {
+    const j = auf.warten.shift(), { art, neu } = auf.karten[j]; tisch.normal(); const edel = ["episch", "legendaer"].includes(rangVon(art)); sage(edel ? "Was ist das?" : ""); $("pack-text").className = "";
+    const zeigen = () => { sage(`${stufe(art)}${edel ? "!" : ":"} ${KARTEN[art].name}${neu ? "" : S.hat(art) <= DOPPELT(art) ? ", jetzt zweimal" : ", doppelt"}`); $("pack-text").className = "r-" + rangVon(art); };
+    await tisch.pack.aufdecken(j, zeigen); if (nr !== packLauf) return;
+  }
+  auf.laeuft = false; tisch.normal(); $("pack-text").className = ""; if (auf.offen.size < auf.karten.length) return;
+  auf.fertig.length ? sage(`Sammlung vollständig: ${auf.fertig.map(f => f.name).join(", ")}. Dafür bekommt ihr ein weiteres Pack.`) : sage(`Ihr habt jetzt ${S.gesammelt()} von ${ALLE.length} Figuren. Tippt auf eine und lest nach.`);
+  auf.alle = true; packKnoepfe(S.stand.packs ? knopf(`Nächstes Pack (${S.stand.packs})`, packSeite) : null, knopf("Ins Album", verlassen(() => { tisch.neu([6, 6]); albumSeite(); }), "leise"), knopf("Weiterreisen", verlassen(reise), S.stand.packs ? "leise" : ""));
+}
+function packTippen(e) {
+  const r = $("leinwand").getBoundingClientRect(), z = tisch.pack.unter((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+  if (z?.ballen) return knotenLoesen(); if (auf?.alle) { if (z) karteiblatt(auf.karten[z.karte].art, () => {}); return; }
+  if (z && tisch.pack.phase === "offen" && !auf.offen.has(z.karte)) return aufdecken(z.karte); tisch.schnell();
+}
+
+/* ---------- Partie: Anzeige ---------- */
+const melde = t => { $("meldung").textContent = t; };
+const wn = n => n === 1 ? "1 Ware" : `${n} Waren`, kn = n => n === 1 ? "1 Karte" : `${n} Karten`;
+const DURCH = { karawanserei: "Die Karawanserei hält die Räuber ab.", schutz: "Der Schutz wirkt. Nichts passiert.", medina: "Medina schützt die Karawane. Nichts passiert." };
+const SATZ = {
+  karte: (e, G) => e.wer ? `${G} legt: ${KARTEN[e.art].name}` : `Ihr legt: ${KARTEN[e.art].name}`,
+  verfehlt: () => "Diesmal wirkt die Karte nicht.",
+  ziehen: (e, G) => e.wer ? `${G} zieht ${kn(e.zahl)}.` : `Ihr zieht ${kn(e.zahl)}.`,
+  waren: (e, G) => e.wer ? `${G} ${e.zahl > 0 ? "bekommt" : "gibt"} ${wn(Math.abs(e.zahl))}${e.zahl > 0 ? " dazu" : " ab"}.` : `Ihr ${e.zahl > 0 ? "bekommt" : "gebt"} ${wn(Math.abs(e.zahl))}${e.zahl > 0 ? " dazu" : " ab"}.`,
+  wetter: (e, G) => e.art === "duerre" ? (e.wer ? `Dürre über ${G}! Der Boden reißt auf.` : "Dürre über eurem Lager! Brunnen oder Oase helfen.") : (e.wer ? `Sandsturm über ${G}!` : "Sandsturm über eurem Lager! Sternkundiger oder Zelt helfen."),
+  konter: (e, G) => (e.wer ? `${G} weiß sich zu helfen. ` : "Gerettet! ") + (e.gegen === "duerre" ? "Die Dürre ist vorbei." : "Der Sturm legt sich."),
+  quelle: (e, G) => e.wer ? `Bei ${G} wird es grün.` : "Um euren Brunnen wird es grün.",
+  sicht: (e, G) => e.wer ? `${G} kennt jetzt eure Karten.` : `Klare Sicht: Ihr seht die Karten von ${G}.`,
+  treffer: (e, G) => e.wer ? `${G} verliert ${wn(e.waren)}${e.karte ? " und 1 Karte" : ""}.` : `Ihr verliert ${wn(e.waren)}${e.karte ? ` und die Karte ${KARTEN[e.karte.art].name}` : ""}.`,
+  raub: (e, G) => e.wer ? `Räuber! ${G} nimmt euch 1 Ware weg.` : `Eure Räuber nehmen ${G} 1 Ware weg.`,
+  abgewehrt: e => DURCH[e.durch], schutz: (e, G) => e.wer ? `${G} ist vor dem nächsten Angriff geschützt.` : "Ihr seid vor dem nächsten Angriff geschützt.",
+  serai: (e, G) => e.wer ? `${G} zieht in eine Karawanserei.` : "Ihr zieht in eine Karawanserei.",
+  ort: (e, G) => e.wer ? `${G} macht Halt in ${KARTEN[e.art].name}.` : `Ihr macht Halt in ${KARTEN[e.art].name}.`,
+  stern: () => "Richtig! Ihr bekommt einen Wissensstern.", neuanfang: (e, G) => e.wer ? `${G} beginnt mit neuen Karten.` : "Neuanfang: Ihr habt neue Karten.",
+  gesucht: (e, G) => e.wer ? `${G} nimmt sich eine Karte.` : `Ihr nehmt: ${KARTEN[e.karte.art].name}`,
+  nichts: (e, G) => e.wer ? `${G} kann nichts legen.` : "Ihr könnt gerade nichts legen."
+};
+function anzeigen() {
+  if (!st) return;
+  const h = $("hand"), ich = st.seiten[0], du = st.seiten[1]; h.replaceChildren();
+  ich.hand.forEach((k, i, alle) => {
+    const b = el("button", { class: "karte", bild: k.art, "data-id": k.id, "aria-label": `${KARTEN[k.art].name}. ${KARTEN[k.art].wirkung}`, "aria-pressed": String(k.id === gewaehlt) }); b.style.setProperty("--w", `${(i - (alle.length - 1) / 2) * 2.2}deg`);
+    if (ich.wetter && WETTER[ich.wetter].hilft.includes(k.art)) b.classList.add("hilft"); if (!gesperrt && verboten(st, k.art)) b.classList.add("gesperrt");
+    ziehbar(b, k.id); h.append(b);
+  });
+  // Viele Karten rücken zusammen, damit sie neben die Anzeigen passen
+  const breit = Math.min(innerHeight * .205, 166) * .7222, platz = innerWidth - 390, n = ich.hand.length; h.style.setProperty("--eng", `${n > 1 ? Math.min(0, (platz - n * breit) / (n - 1)) : 0}px`);
+  h.classList.toggle("zu", gesperrt);
+  const g = $("gegner-hand"); g.classList.toggle("offen", du.offen); g.replaceChildren(...du.hand.map(k => el("span", { bild: du.offen ? k.art : "rueck" }))); g.setAttribute("aria-label", du.offen ? `${stadt.name} hat: ${du.hand.map(k => KARTEN[k.art].name).join(", ")}` : `${stadt.name} hat ${kn(du.hand.length)}`);
+  for (const w of [0, 1]) { const s = st.seiten[w]; $("zeichen-" + w).textContent = [s.ort && KARTEN[s.ort].name, s.serai && "Karawanserei", s.schutz && "geschützt", !w && s.sterne && (s.sterne === 1 ? "1 Wissensstern" : `${s.sterne} Wissenssterne`)].filter(Boolean).join(", "); }
+  $("tag").textContent = `Tag ${st.tag} von ${TAGE}`; erklaeren();
+}
+const punkte = (w, n) => { $("waren-" + w).textContent = n; };
+function erklaeren() {
+  const k = st.seiten[0].hand.find(k => k.id === gewaehlt), frei = !gesperrt; $("erklaerung").hidden = !k || !frei; $("aufhoeren").hidden = !frei || !st.nochmal;
+  if (k) { const v = verboten(st, k.art); $("karten-name").textContent = KARTEN[k.art].name; $("karten-text").textContent = KARTEN[k.art].wirkung; $("karten-sperre").textContent = v || ""; $("legen").disabled = !!v; }
+}
+function waehlen(id) { if (gesperrt) return; gewaehlt = gewaehlt === id ? null : id; for (const b of $("hand").children) b.setAttribute("aria-pressed", +b.dataset.id === gewaehlt); erklaeren(); }
+
+// Antippen wählt aus, nach oben ziehen legt direkt
+function ziehbar(b, id) {
+  let start = null, gezogen = false;
+  b.addEventListener("pointerdown", e => { if (gesperrt) return; start = [e.clientX, e.clientY]; gezogen = false; b.setPointerCapture(e.pointerId); });
+  b.addEventListener("pointermove", e => { if (!start) return; const x = e.clientX - start[0], y = e.clientY - start[1]; if (Math.hypot(x, y) > 12) gezogen = true; if (gezogen) { b.classList.add("zieht"); b.style.translate = `${x}px ${y}px`; b.classList.toggle("bereit", y < -110); } });
+  const ende = (e, gilt) => { if (!start) return; const y = e.clientY - start[1]; start = null; b.classList.remove("zieht", "bereit"); b.style.translate = ""; if (gilt && gezogen && y < -110) zug(id); };
+  b.addEventListener("pointerup", e => ende(e, true)); b.addEventListener("pointercancel", e => ende(e, false));
+  b.addEventListener("click", () => { if (gezogen) { gezogen = false; return; } waehlen(id); });
+}
+
+/* ---------- Partie: Fragen und Auswahl ---------- */
+const mischen = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const frageStellen = art => new Promise(fertig => {
+  const [frage, richtig, ...falsch] = S.naechsteFrage(art), a = el("div", { class: "antworten" }), nach = el("div", { "aria-live": "polite" });
+  const antworten = (b, ja) => {
+    for (const x of a.children) { x.disabled = true; x.classList.add(x.textContent === richtig ? "richtig" : x === b ? "falsch" : "blass"); }
+    nach.append(el("p", {}, ja ? "Richtig!" : "Das stimmt nicht. Die richtige Antwort ist grün. Mehr dazu steht im Album."), el("div", { class: "reihe" }, knopf("Weiter", () => { zu(); fertig(ja); }))); nach.querySelector("button").focus({ preventScroll: true }); $("dialog-inhalt").scrollTop = 9999;
+  };
+  a.append(...mischen([richtig, ...falsch]).map(t => { const b = el("button", {}, t); b.onclick = () => antworten(b, t === richtig); return b; }));
+  fenster(el("div", { class: "frage" }, el("span", { class: "karte", bild: art }), el("div", {}, el("h2", {}, frage), a, nach)));
+});
+const kartenWahl = (karten, titel) => new Promise(fertig => fenster(el("h1", {}, titel), el("div", { class: "wahl" }, karten.map(k => el("button", { class: "karte", bild: k.art, "aria-label": `${KARTEN[k.art].name}. ${KARTEN[k.art].wirkung}`, klick: () => { zu(); fertig(k.id); } }))), el("p", {}, "Tippt auf eine Karte.")));
+
+/* ---------- Partie: Ablauf ---------- */
+async function abspielen(folge, nr) {
+  for (const e of folge) {
+    if (nr !== lauf) return; if (SATZ[e.typ]) melde(SATZ[e.typ](e, stadt.name));
+    if (e.typ === "zug" || e.typ === "nochmal" || e.typ === "ende") { anzeigen(); continue; }
+    if (e.typ === "karte") { anzeigen(); await tisch.karte(e.wer, e.art); }
+    else if (e.typ === "waren") { punkte(e.wer, e.stand); await tisch.waren(e.wer, e.stand); }
+    else if (e.typ === "wetter") await tisch.wetter(e.wer, e.art);
+    else if (e.typ === "konter") await tisch.konter(e.wer, e.art);
+    else if (e.typ === "quelle") await tisch.quelle(e.wer);
+    else if (e.typ === "treffer") { punkte(e.wer, e.stand); await tisch.treffer(e.wer, e.art, e.stand); anzeigen(); await pause(500); }
+    else if (e.typ === "raub") { punkte(0, e.stand[0]); punkte(1, e.stand[1]); await tisch.raub(e.wer, e.stand); }
+    else if (e.typ === "abgewehrt") { await tisch.schutz(e.wer); if (e.durch === "karawanserei") await tisch.abreissen(e.wer); }
+    else if (e.typ === "schutz") await tisch.schutz(e.wer);
+    else if (e.typ === "ort") await tisch.bauen(e.wer, e.art);
+    else if (e.typ === "serai") await tisch.bauen(e.wer, "karawanserei");
+    else if (e.typ === "sicht") { await tisch.nacht(null); }
+    else { anzeigen(); await pause(e.typ === "ziehen" ? 800 : 1300); }
+    if (nr === lauf) anzeigen();
+  }
+}
+async function zug(id) {
+  if (gesperrt || !st || st.ende || st.dran !== 0) return;
+  const k = st.seiten[0].hand.find(k => k.id === id); if (!k) return; const v = verboten(st, k.art); if (v) { gewaehlt = id; anzeigen(); return; }
+  const nr = lauf; gesperrt = true; gewaehlt = null; anzeigen(); let richtig = true, wahl;
+  if (hatFrage(k.art)) richtig = await frageStellen(k.art); if (nr !== lauf) return;
+  if (richtig) { const w = auswahl(st, k.art); if (w?.length) wahl = await kartenWahl(w, k.art === "battuta" ? "Wohin reist ihr?" : k.art === "hadsch" ? "Welchen Ort nehmt ihr auf die Hand?" : "Welche Karte nehmt ihr auf die Hand?"); } if (nr !== lauf) return;
+  $("tippen").hidden = false; await abspielen(legen(st, id, { richtig, wahl }), nr); await weiter(nr);
+}
+async function weiter(nr) {
+  // läuft, bis das Team wieder selbst legen darf oder die Partie vorbei ist
+  while (nr === lauf && !st.ende) {
+    if (!st.nochmal) { const f = beginnen(st); await abspielen(f, nr); if (nr !== lauf) return; if (f.some(e => e.typ === "nichts")) continue; }
+    if (st.dran === 0) break;
+    $("tippen").hidden = false; await pause(300); if (nr !== lauf) return; const z = computerZug(st, stadt.koennen); await abspielen(legen(st, z.id, z), nr);
+  }
+  if (nr !== lauf) return; tisch.normal(); $("tippen").hidden = true; if (st.ende) return schluss();
+  gesperrt = false; anzeigen(); const w = st.seiten[0].wetter;
+  melde(st.nochmal === "ware" ? "Legt noch eine Handelsware." : st.nochmal ? "Ihr dürft noch eine Karte legen." : w ? (w === "duerre" ? "Dürre! Habt ihr Brunnen oder Oase?" : "Sandsturm! Habt ihr Sternkundigen oder Zelt?") : st.tag === TAGE ? "Der letzte Tag. Legt eine Karte." : "Ihr seid dran. Legt eine Karte.");
+}
+async function losziehen(x) {
+  if (!S.deckGueltig()) return fenster(el("h1", {}, S.deckVoll() ? "Eurem Deck fehlen Fragen." : "Euer Deck ist noch nicht voll."), el("p", {}, `Ihr braucht ${DECK_GROSS} Karten, darunter mindestens ${FRAGEN_MIN} mit einem Fragezeichen.`), el("div", { class: "reihe" }, knopf("Zum Deck", () => { zu(); deckSeite(); })));
+  if (!S.stand.erklaert) { S.stand.erklaert = true; S.sichern(); regeln(); $("dialog-inhalt").querySelector(".knopf").addEventListener("click", () => losziehen(x)); return; }
+  const nr = ++lauf; stadt = x; gewaehlt = null; gesperrt = true; st = neuesSpiel(S.stand.deck, x.deck, { waren: [START_WAREN, x.waren] });
+  $("seite").hidden = true; $("partie").hidden = false; $("gegner-name").textContent = x.name; punkte(0, START_WAREN); punkte(1, x.waren); tisch.normal(); tisch.neu([START_WAREN, x.waren]); anzeigen();
+  melde(st.dran ? `${x.name} fängt an.` : "Ihr fangt an."); await pause(900); if (nr === lauf) await weiter(nr);
+}
+function schluss() {
+  const [a, b] = st.seiten, l = S.belohnen(stadt.id, st), i = STAEDTE.indexOf(stadt), neue = l.gewonnen && STAEDTE[i + 1];
+  melde(""); anzeigen();
+  const ziele = ["gewonnen", "mit mindestens 3 Waren Vorsprung", "mindestens zwei Fragen beantwortet und keine falsch"];
+  seite(false, el("h1", {}, st.sieger === 0 ? "Eure Karawane gewinnt!" : st.sieger === 1 ? `${stadt.name} gewinnt.` : "Unentschieden!"), el("p", {}, `Ihr habt ${wn(a.waren)}, ${stadt.name} hat ${wn(b.waren)}.`),
+    el("ul", { class: "lohn" }, ziele.map((t, j) => el("li", { class: l.siegel[j] ? "an" : "" }, siegelBild([l.siegel[j]]), t))),
+    el("p", {}, l.extra ? `Ihr bekommt ${1 + l.extra} Booster Packs, davon ${l.extra} für eure Wissenssterne.` : `Ihr bekommt 1 Booster Pack. Wissenssterne: ${S.stand.sterne} von ${S.STERNE_PRO_PACK}.`), neue ? el("p", {}, `Der Weg nach ${neue.name} ist offen.`) : null,
+    el("div", { class: "reihe" , style: "justify-content:center;margin-top:18px" }, knopf("Pack öffnen", packSeite), knopf("Zur Reise", reise, "leise")));
+}
+
+/* ---------- Start ---------- */
+async function start() {
+  if (!frei()) return $("blatt").replaceChildren(el("h1", {}, "Karawane & Basar"), el("p", {}, "Dieses Bonusspiel ist noch zu. Löst zuerst in der Moschee das Geheimnis des achtzackigen Sterns."), el("div", { class: "reihe" }, knopf("Zur Moschee", zurMoschee)));
+  const voll = vollbildKnopf(); if (voll) $("partie").append(voll);
+  await Promise.all([document.fonts.load("400 20px Philosopher"), document.fonts.load("700 20px Philosopher")]).catch(() => {});
+  try {
+    const { tischBauen } = await import("./spieltisch.js"), messen = new URLSearchParams(location.search).has("leistung"); $("leistung").hidden = !messen;
+    tisch = await tischBauen($("leinwand"), {
+      melde(t, wie) { $("lade-text").textContent = t; $("lade-balken").style.width = `${wie * 100}%`; },
+      beiVerlust() { $("fehler").hidden = false; },
+      zeigeLeistung(fps, dichte, dreiecke, spar) { if (messen) $("leistung").textContent = `${Math.round(fps)} Bilder pro Sekunde, Schärfe ${dichte}, ${Math.round(dreiecke / 1000)} Tsd. Dreiecke, Sparstufe ${spar}`; }
+    });
+    for (const a of [...ALLE, "rueck"]) bilder[a] = tisch.kartenBild(a);
+  } catch (e) { console.error(e); $("fehler").hidden = false; return; }
+  S.laden(); $("legen").onclick = () => { if (gewaehlt) zug(gewaehlt); };
+  $("aufhoeren").onclick = async () => { if (gesperrt || !st?.nochmal) return; const nr = lauf; gesperrt = true; gewaehlt = null; await abspielen(verzichten(st), nr); await weiter(nr); };
+  $("aufgeben").onclick = () => { fenster(el("h1", {}, "Partie verlassen?"), el("p", {}, "Für eine abgebrochene Partie gibt es kein Booster Pack."), el("div", { class: "reihe" }, knopf("Weiterspielen", zu), knopf("Verlassen", () => { zu(); reise(); }, "leise"))); };
+  $("leinwand").addEventListener("pointerdown", e => { if (!$("packen").hidden) return packTippen(e); if (!st) return; if (gesperrt) tisch.schnell(); else if (gewaehlt) waehlen(gewaehlt); });
+  addEventListener("resize", () => { if (st && !$("partie").hidden) anzeigen(); });
+  window.karawane = { aufdecken, knotenLoesen, stand: () => st, S, tisch, bereit: () => !gesperrt, legen: zug, reise, losziehen, STAEDTE, KARTEN };
+  reise();
+}
+$("neu-laden").onclick = () => location.reload();
+start();

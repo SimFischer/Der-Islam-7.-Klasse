@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1F5D66">
+<title>Karawane &amp; Basar</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="karawane.css">
+</head>
+<body>
+<canvas id="leinwand"></canvas><div class="rand"></div>
+
+<div id="partie" hidden>
+  <div class="stand oben"><b id="gegner-name"></b><span><span id="waren-1"></span> Waren</span><small id="zeichen-1"></small></div>
+  <div class="stand unten"><b>Eure Karawane</b><span><span id="waren-0"></span> Waren</span><small id="zeichen-0"></small></div>
+  <div id="gegner-hand" role="img"></div>
+  <p id="meldung" role="status"></p>
+  <p id="tag"></p>
+  <p id="tippen" hidden>Tippt auf den Tisch, dann geht es schneller.</p>
+  <div id="erklaerung" hidden><h2 id="karten-name"></h2><p id="karten-text"></p><p id="karten-sperre"></p><button id="legen" class="knopf">Karte legen</button></div>
+  <button id="aufhoeren" class="knopf leise" hidden>Keine Karte mehr legen</button>
+  <div id="hand"></div>
+  <button id="aufgeben" class="leise klein">Partie verlassen</button>
+</div>
+<div id="packen" hidden><p id="pack-text" role="status"></p><div id="pack-knoepfe" class="reihe"></div></div>
+<p id="leistung" hidden></p>
+
+<section id="seite" class="blatt"><div id="blatt" class="inhalt"><h1>Karawane &amp; Basar</h1><p id="lade-text">Wird geladen</p><div class="balken"><i id="lade-balken"></i></div></div></section>
+<section id="dialog" class="blatt" hidden><div id="dialog-inhalt" class="inhalt" role="dialog" aria-modal="true"></div></section>
+<section id="fehler" class="blatt" hidden>
+  <div class="inhalt"><h1>Der Tisch lässt sich nicht zeigen.</h1><p>Ladet die Seite neu.</p><button id="neu-laden" class="knopf">Neu laden</button></div>
+</section>
+<section id="drehen"><p>Bitte dreht das iPad</p></section>
+<script src="../vollbild.js"></script>
+<script type="module" src="spiel.js"></script>
+</body>
+</html>
