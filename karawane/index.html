@@ -9,7 +9,13 @@
 <meta name="theme-color" content="#1F5D66">
 <title>Karawane &amp; Basar</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="karawane.css">
+<style>
+/* Nur für den ersten Augenblick, bis karawane.css da ist */
+html, body { position: fixed; inset: 0; margin: 0; overflow: hidden; background: #1F5D66; font: 400 21px/1.35 Georgia, serif; color: #FBE6BE; }
+[hidden], #drehen { display: none; }
+.balken { height: 14px; border: 2px solid #FBE6BE; }
+.balken i { display: block; height: 100%; width: 0; background: #F4B557; }
+</style>
 </head>
 <body>
 <canvas id="leinwand"></canvas><div class="rand"></div>
@@ -29,13 +35,111 @@
 <div id="packen" hidden><p id="pack-text" role="status"></p><div id="pack-knoepfe" class="reihe"></div></div>
 <p id="leistung" hidden></p>
 
-<section id="seite" class="blatt"><div id="blatt" class="inhalt"><h1>Karawane &amp; Basar</h1><p id="lade-text">Wird geladen</p><div class="balken"><i id="lade-balken"></i></div></div></section>
+<section id="seite" class="blatt"><div id="blatt" class="inhalt"><h1>Karawane &amp; Basar</h1><p id="lade-text">Wird geladen</p><div class="balken"><i id="lade-balken"></i></div><button id="lade-nochmal" class="knopf" hidden>Noch einmal versuchen</button></div></section>
 <section id="dialog" class="blatt" hidden><div id="dialog-inhalt" class="inhalt" role="dialog" aria-modal="true"></div></section>
 <section id="fehler" class="blatt" hidden>
   <div class="inhalt"><h1>Der Tisch lässt sich nicht zeigen.</h1><p>Ladet die Seite neu.</p><button id="neu-laden" class="knopf">Neu laden</button></div>
 </section>
 <section id="drehen"><p>Bitte dreht das iPad</p></section>
-<script src="../vollbild.js"></script>
-<script type="module" src="spiel.js"></script>
+<script>
+/* Holt das ganze Bonusspiel mit einem einzigen Abruf (paket.json, gebaut von packen.cmd).
+   Lehnt der Server ab, wird gewartet und von selbst neu versucht.
+   Auf dem eigenen Computer oder mit ?einzeln werden die einzelnen Dateien geladen, mit ?paket immer das Paket. */
+(function () {
+  "use strict";
+  const NUMMER = "fe7de9140e", LAENGE = 7470791;
+  const LAGER = "der-islam-karawane", PAUSEN = [3, 6, 12, 20, 30, 30];
+  const $ = id => document.getElementById(id), adresse = new URLSearchParams(location.search), warte = s => new Promise(f => setTimeout(f, s * 1000));
+  const dazu = (art, mehr) => document.head.appendChild(Object.assign(document.createElement(art), mehr));
+  $("lade-text").textContent = "Das Bonusspiel wird geladen.";
+
+  if (adresse.has("einzeln") || (location.hostname === "localhost" && !adresse.has("paket"))) {
+    dazu("link", { rel: "stylesheet", href: "karawane.css" });
+    dazu("script", { src: "../vollbild.js", async: false, onload: () => dazu("script", { type: "module", src: "spiel.js" }) });
+    return;
+  }
+
+  const datei = "paket.json?v=" + NUMMER;
+  const lager = () => window.caches ? caches.open(LAGER).catch(() => null) : Promise.resolve(null);
+  const balken = p => { $("lade-balken").style.width = p + "%"; };
+
+  async function abrufen() {
+    const stopp = new AbortController();
+    let uhr; const wach = () => { clearTimeout(uhr); uhr = setTimeout(() => stopp.abort(), 20000); };
+    wach();
+    try {
+      const a = await fetch(datei, { signal: stopp.signal });
+      if (!a.ok) { const e = new Error("Antwort " + a.status); e.pause = Math.min(60, Number(a.headers.get("Retry-After")) || 0); throw e; }
+      if (!a.body) return await a.text();
+      const leser = a.body.getReader(), lesen = new TextDecoder();
+      let text = "", da = 0;
+      for (;;) {
+        const { done, value } = await leser.read();
+        if (done) break;
+        wach(); da += value.length; text += lesen.decode(value, { stream: true });
+        balken(Math.min(80, da / LAENGE * 80));
+      }
+      return text + lesen.decode();
+    } finally { clearTimeout(uhr); }
+  }
+
+  async function holen() {
+    const l = await lager(), hier = l && await l.match(new URL(datei, location.href).href).catch(() => null);
+    if (hier) { try { const text = await hier.text(); return { text, p: JSON.parse(text) }; } catch (e) { console.warn("Gespeichertes Paket:", e.message); } }
+    for (let i = 0; ; i++) {
+      try { const text = await abrufen(); return { text, p: JSON.parse(text) }; }
+      catch (e) {
+        console.warn("Paket:", e.message);
+        if (i === 3) {                              // lieber die vorige Fassung vom iPad als gar keine
+          const alt = l && await l.match(new URL("paket.json", location.href).href, { ignoreSearch: true });
+          if (alt) { const text = await alt.text(); return { text, p: JSON.parse(text) }; }
+        }
+        if (i >= PAUSEN.length) throw e;
+        $("lade-text").textContent = "Gerade laden viele gleichzeitig. Bitte wartet, es geht von selbst weiter.";
+        await warte(Math.max(PAUSEN[i], e.pause || 0) + Math.random() * 3);   // nicht alle iPads im selben Augenblick
+      }
+    }
+  }
+
+  /* Für das nächste Mal auf dem iPad behalten */
+  async function behalten(text) {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("../sw.js").catch(e => console.warn("sw.js:", e.message));
+    try {
+      const l = await lager(), ziel = new URL(datei, location.href).href, start = new URL("index.html", location.href).href;
+      if (!l || await l.match(ziel)) return;
+      const seite = await fetch(start, { cache: "force-cache" });
+      if (!seite.ok || !(await seite.clone().text()).includes(NUMMER)) return;
+      await l.put(ziel, new Response(text, { headers: { "Content-Type": "application/json" } }));
+      await l.put(start, seite);
+      for (const k of await l.keys()) if (k.url !== ziel && k.url !== start) await l.delete(k);
+    } catch (e) { console.warn("Nicht gespeichert:", e.message); }
+  }
+
+  async function los() {
+    $("lade-nochmal").hidden = true; $("lade-balken").parentNode.hidden = false; balken(0);
+    let da;
+    try { da = await holen(); }
+    catch (e) {
+      $("lade-text").textContent = "Das Laden hat nicht geklappt. Wartet einen Moment und versucht es dann noch einmal.";
+      $("lade-balken").parentNode.hidden = true;
+      Object.assign($("lade-nochmal"), { hidden: false, textContent: "Noch einmal versuchen", onclick: los });
+      return;
+    }
+    $("lade-nochmal").onclick = null;
+    const { p, text } = da;
+    window.PAKET = { bild(name) {
+      const [type, kern] = p.medien[name], roh = atob(kern), b = new Uint8Array(roh.length);
+      for (let i = 0; i < roh.length; i++) b[i] = roh.charCodeAt(i);
+      return new Blob([b], { type });
+    } };
+    dazu("style", { textContent: p.stil });
+    dazu("script", { textContent: p.module });
+    for (const s of Object.values(p.skripte)) dazu("script", { textContent: s });
+    PAKET.modul("karawane/spiel.js");
+    if (p.nummer === NUMMER) behalten(text);
+  }
+  los();
+})();
+</script>
 </body>
 </html>

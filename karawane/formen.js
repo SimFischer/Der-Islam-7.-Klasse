@@ -2,7 +2,8 @@
 // Daraus wird ein glattes Netz mit Farben und eingerechneten Schatten in den Falten.
 import * as T from "../vendor/three/three.module.min.js";
 
-export const { sin, cos, abs, min, max, sqrt, hypot, atan2, PI } = Math;
+const { sin, cos, abs, min, max, sqrt, hypot, atan2, PI } = Math;
+export { sin, cos, abs, min, max, sqrt, hypot, atan2, PI };
 export const klemm = (x, a = 0, b = 1) => x < a ? a : x > b ? b : x;
 export const stufe = (a, b, x) => { x = klemm((x - a) / (b - a)); return x * x * (3 - 2 * x); };
 export const mix = (a, b, t) => a + (b - a) * t;

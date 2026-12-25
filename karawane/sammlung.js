@@ -2,7 +2,8 @@
 import { KARTEN, DOPPELT, DECK_GROSS, FRAGEN_MIN, START_DECK, SAMMLUNGEN, RAENGE, rangVon } from "./karten.js";
 
 const FACH = "karawane-basar-1", ALLE = Object.keys(KARTEN), START = ALLE.filter(a => KARTEN[a].start);
-export const PACK_GROSS = 5, SPAETESTENS = 10, STERNE_PRO_PACK = 3;
+const PACK_GROSS = 5, SPAETESTENS = 10, STERNE_PRO_PACK = 3;
+export { PACK_GROSS, SPAETESTENS, STERNE_PRO_PACK };
 const frisch = () => ({ karten: Object.fromEntries(START.map(a => [a, 1])), deck: [...START_DECK], packs: 0, sterne: 0, ohneLegende: 0, siegel: {}, sammlungen: [], neu: [], fragen: {}, erklaert: false });
 
 export let stand = frisch();

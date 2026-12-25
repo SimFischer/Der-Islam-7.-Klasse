@@ -252,7 +252,7 @@ async function start() {
   const voll = vollbildKnopf(); if (voll) $("partie").append(voll);
   await Promise.all([document.fonts.load("400 20px Philosopher"), document.fonts.load("700 20px Philosopher")]).catch(() => {});
   try {
-    const { tischBauen } = await import("./spieltisch.js"), messen = new URLSearchParams(location.search).has("leistung"); $("leistung").hidden = !messen;
+    const { tischBauen } = window.PAKET ? PAKET.modul("karawane/spieltisch.js") : await import("./spieltisch.js"), messen = new URLSearchParams(location.search).has("leistung"); $("leistung").hidden = !messen;
     tisch = await tischBauen($("leinwand"), {
       melde(t, wie) { $("lade-text").textContent = t; $("lade-balken").style.width = `${wie * 100}%`; },
       beiVerlust() { $("fehler").hidden = false; },

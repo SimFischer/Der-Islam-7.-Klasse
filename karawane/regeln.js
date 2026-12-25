@@ -2,7 +2,8 @@
 // Jede Funktion ändert den Stand und gibt zurück, was der Reihe nach passiert ist.
 import { KARTEN } from "./karten.js";
 
-export const HAND = 5, HAND_MAX = 8, TAGE = 10;
+const HAND = 5, HAND_MAX = 8, TAGE = 10;
+export { HAND, HAND_MAX, TAGE };
 export const WETTER = { duerre: { waren: 2, hilft: ["brunnen", "oase"] }, sandsturm: { waren: 1, karte: true, hilft: ["sternkundiger", "zelt"] } };
 
 const mischen = (a, z) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(z() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };

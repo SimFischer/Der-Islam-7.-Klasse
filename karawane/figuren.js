@@ -209,6 +209,7 @@ function auspacken(p) {
 }
 export async function laden(melde) {
   melde("Figuren werden aufgestellt", .2);
+  if (window.PAKET) return auspacken(await PAKET.bild("karawane/figuren.bin").arrayBuffer());
   const a = await fetch("figuren.bin"); if (!a.ok) throw new Error("figuren.bin fehlt"); auspacken(await a.arrayBuffer());
 }
 export async function schnitzen(melde) {
