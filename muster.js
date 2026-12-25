@@ -1,6 +1,7 @@
 /* Alle Muster werden beim Start auf eine Zeichenfläche gemalt und dann als
    Textur benutzt. Es gibt nur Ornamente, keine Schrift. */
 import * as T from "./vendor/three/three.module.min.js";
+import { bild, holz, platten, ziegel, putz } from "./kirchenstoffe.js";
 
 const INNEN = .7654;
 let same = 7;
@@ -13,7 +14,7 @@ function flaeche(b, h, malen, { wiederholen = true } = {}) {
   const t = new T.CanvasTexture(c);
   t.colorSpace = T.SRGBColorSpace;
   if (wiederholen) t.wrapS = t.wrapT = T.RepeatWrapping;
-  t.anisotropy = 4;
+  t.anisotropy = 8;
   return t;
 }
 
@@ -80,7 +81,7 @@ export function tafelBild(text, b, h, { grund = "#f8e3bd", tinte = "#2e211b", ra
 export function brettMit(bild, b, h, t = .035) {
   const geo = new T.BoxGeometry(b, h, t), uv = geo.attributes.uv;
   for (let i = 0; i < uv.count; i++) if (i < 16 || i > 19) uv.setXY(i, .004, .5);
-  const mat = new T.MeshBasicMaterial({ map: bild }); mat.userData.eigen = true;
+  const mat = new T.MeshBasicMaterial({ map: bild, toneMapped: false }); mat.userData.eigen = true;
   return new T.Mesh(geo, mat);
 }
 export const tafel = (text, b, h, mehr = {}) => brettMit(tafelBild(text, b, h, mehr), b, h, mehr.dicke);
@@ -116,46 +117,48 @@ export function zeichenBild(art) {
 export function musterBauen() {
   const m = {};
 
-  m.putz = flaeche(512, 512, (c, b, h) => {
+  /* Putz, Boden, Holz und Ziegel teilt sich die Moschee mit der Kirche. */
+  m.putz = bild(putz()); m.stein = bild(platten()); m.holz = bild(holz()); m.backstein = bild(ziegel());
+
+  m.kachel = flaeche(1024, 1024, (c, b) => {
+    const z = b / 2; c.fillStyle = "#e6c88f"; c.fillRect(0, 0, b, b); c.lineJoin = c.lineCap = "round";
+    /* Kreuze zwischen den Sternen: Ranken auf hellem Grund */
+    for (let i = 0; i <= 2; i++) for (let j = 0; j <= 2; j++) for (let k = 0; k < 4; k++) {
+      c.save(); c.translate(i * z, j * z); c.rotate(k * Math.PI / 2); c.fillStyle = "#b4573a"; c.beginPath(); c.ellipse(0, -62, 15, 40, 0, 0, 7); c.fill(); c.fillStyle = "#2c727a"; for (const w of [-1, 1]) { c.beginPath(); c.ellipse(w * 26, -66, 8, 26, w * .5, 0, 7); c.fill(); } c.restore();
+    }
+    for (let i = 0; i <= 2; i++) for (let j = 0; j <= 2; j++) { sternPfad(c, i * z, j * z, 26, 22.5); c.fillStyle = "#f4b557"; c.fill(); }
+    for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
+      const x = (i + .5) * z, y = (j + .5) * z, g = c.createRadialGradient(x - 60, y - 70, 20, x, y, z * .52); g.addColorStop(0, "#3a8a92"); g.addColorStop(1, (i + j) % 2 ? "#1d5a64" : "#20646d");
+      sternPfad(c, x, y, z / 2 - 5); c.fillStyle = g; c.fill(); c.strokeStyle = "#fbf0da"; c.lineWidth = 13; c.stroke();
+      sternPfad(c, x, y, z * .4); c.strokeStyle = "#8fc3c0"; c.lineWidth = 4; c.stroke();
+      for (let k = 0; k < 8; k++) { c.save(); c.translate(x, y); c.rotate(k * Math.PI / 4); c.fillStyle = "#fbf0da"; c.beginPath(); c.moveTo(0, -z * .22); c.quadraticCurveTo(26, -z * .3, 0, -z * .385); c.quadraticCurveTo(-26, -z * .3, 0, -z * .22); c.fill(); c.fillStyle = "#c98a24"; c.beginPath(); c.arc(0, -z * .3, 8, 0, 7); c.fill(); c.restore(); }
+      sternPfad(c, x, y, z * .23, 22.5); c.fillStyle = "#143f49"; c.fill(); c.strokeStyle = "#f4b557"; c.lineWidth = 8; c.stroke();
+      sternPfad(c, x, y, z * .13); c.fillStyle = "#f4b557"; c.fill(); c.beginPath(); c.arc(x, y, 18, 0, 7); c.fillStyle = "#b4573a"; c.fill();
+    }
+    koerner(c, b, b, 2600, "rgba(10,30,36,.07)", "rgba(255,255,255,.09)", 3);
+  });
+  /* Helles Relief aus Sternen und Kreuzen */
+  m.stuck = flaeche(512, 512, (c, b) => { sternKreuz(c, b, 2, { kreuz: "#d9ccb4", stern: "#efe5d2", kern: "#ded1ba", linie: "#ffffff", strich: 16 }); for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) { sternPfad(c, (i + .5) * 256, (j + .5) * 256, 30); c.fillStyle = "#fff"; c.fill(); } });
+  m.marmor = flaeche(512, 512, (c, b, h) => {
     c.fillStyle = "#fff"; c.fillRect(0, 0, b, h);
-    for (let i = 0; i < 60; i++) {
-      const x = zufall() * b, y = zufall() * h, r = 30 + zufall() * 80;
-      for (const dx of [-b, 0, b]) for (const dy of [-h, 0, h]) {
-        const g = c.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
-        g.addColorStop(0, i % 2 ? "rgba(214,172,120,.09)" : "rgba(255,255,255,.2)"); g.addColorStop(1, "rgba(255,255,255,0)");
-        c.fillStyle = g; c.fillRect(x + dx - r, y + dy - r, 2 * r, 2 * r);
-      }
-    }
-    koerner(c, b, h, 1500, "rgba(150,105,60,.12)", "rgba(255,255,255,.35)", 2);
+    for (let i = 0; i < 26; i++) { const x0 = zufall() * b, y0 = zufall() * h, l = 120 + zufall() * 260, a = zufall() * 1.2 - .1; for (const dx of [-b, 0, b]) for (const dy of [-h, 0, h]) { c.strokeStyle = i % 3 ? "rgba(170,140,105,.16)" : "rgba(120,95,70,.17)"; c.lineWidth = 1 + (i % 4); c.beginPath(); for (let k = 0; k <= 12; k++) { const q = k / 12 * l; c.lineTo(x0 + dx + q * Math.cos(a) + 9 * Math.sin(k * 1.3 + i), y0 + dy + q * Math.sin(a) + 9 * Math.cos(k * 1.1 + i)); } c.stroke(); } }
+    koerner(c, b, h, 900, "rgba(140,105,70,.10)", "rgba(255,255,255,.4)", 2);
   });
-
-  m.stein = flaeche(1024, 1024, (c, b, h) => {
-    c.fillStyle = "#a98b67"; c.fillRect(0, 0, b, h);
-    const farben = ["#e6c597", "#dfb98a", "#e9cda6", "#d8b083", "#e2c3a0", "#d5ab86"], reihe = h / 8;
-    for (let r = 0; r < 8; r++) {
-      let x = (r % 2) * -70, rand = x;
-      const breiten = r % 2 ? [190, 240, 170, 230, 194] : [230, 180, 250, 164, 200];
-      breiten.forEach((w, i) => {
-        // Das erste Stück läuft über den Rand und wird rechts fortgesetzt.
-        for (const d of [0, b]) {
-          c.fillStyle = farben[(r * 3 + i) % 6];
-          c.fillRect(x + d + 3, r * reihe + 3, w - 6, reihe - 6);
-          c.strokeStyle = "rgba(255,240,214,.55)"; c.lineWidth = 3;
-          c.beginPath(); c.moveTo(x + d + 6, r * reihe + reihe - 8); c.lineTo(x + d + 6, r * reihe + 6); c.lineTo(x + d + w - 8, r * reihe + 6); c.stroke();
-        }
-        x += w;
-      });
-    }
-    koerner(c, b, h, 5000, "rgba(120,80,45,.13)", "rgba(255,245,225,.2)", 3);
-  });
-
-  m.holz = flaeche(512, 256, (c, b, h) => maserung(c, b, h, "#ffffff"));
-  // Die Maserung auf Weiß, damit jedes Teil seine eigene Holzfarbe bekommt.
-
-  m.kachel = flaeche(512, 512, (c, b) => {
-    sternKreuz(c, b, 2, { kreuz: "#e9cf9d", stern: "#2c727a", kern: "#1f5d66", linie: "#fbf0da", strich: 7 });
-    koerner(c, b, b, 900, "rgba(20,50,56,.10)", "rgba(255,255,255,.12)", 3);
-  });
+  /* Bemalung der Kuppel, von unten gesehen */
+  m.kuppel = flaeche(1024, 1024, (c, b) => {
+    const x = b / 2, g = c.createRadialGradient(x, x, 40, x, x, x); g.addColorStop(0, "#2f7f88"); g.addColorStop(.55, "#1f5d66"); g.addColorStop(1, "#174750"); c.fillStyle = g; c.fillRect(0, 0, b, b); c.lineJoin = "round";
+    const kranz = (n, r1, r2, br, f, rand) => { for (let i = 0; i < n; i++) { c.save(); c.translate(x, x); c.rotate((i + .5) * Math.PI * 2 / n); c.beginPath(); c.moveTo(0, -r1); c.quadraticCurveTo(br, -(r1 + r2) / 2, 0, -r2); c.quadraticCurveTo(-br, -(r1 + r2) / 2, 0, -r1); c.fillStyle = f; c.fill(); c.lineWidth = 4; c.strokeStyle = rand; c.stroke(); c.restore(); } };
+    kranz(24, 330, 505, 62, "#fbf0da", "#f4b557"); kranz(24, 370, 480, 30, "#2c727a", "#1f5d66"); kranz(16, 215, 345, 60, "#c98a24", "#fbe6be"); kranz(16, 245, 325, 26, "#94342a", "#f4b557"); kranz(8, 90, 230, 78, "#fbf0da", "#f4b557"); kranz(8, 120, 205, 36, "#2c727a", "#1f5d66");
+    for (const [n, r, q] of [[24, 352, 11], [16, 232, 12], [48, 498, 8]]) for (let i = 0; i < n; i++) { const w = i * Math.PI * 2 / n; sternPfad(c, x + r * Math.cos(w), x + r * Math.sin(w), q); c.fillStyle = "#f4b557"; c.fill(); }
+    sternPfad(c, x, x, 104); c.fillStyle = "#f4b557"; c.fill(); sternPfad(c, x, x, 80, 22.5); c.fillStyle = "#1f5d66"; c.fill(); sternPfad(c, x, x, 46); c.fillStyle = "#fbf0da"; c.fill();
+  }, { wiederholen: false });
+  /* Buntes Glas hinter dem Gitter der Fenster. Dasselbe Bild fällt als Licht auf den Teppich. */
+  m.fenster = flaeche(512, 768, (c, b, h) => {
+    c.fillStyle = "#000"; c.fillRect(0, 0, b, h); const k = h / 2, s = k * .34;
+    c.beginPath(); c.moveTo(6, h - 6); c.lineTo(6, k); c.quadraticCurveTo(6, s, b / 2, 6); c.quadraticCurveTo(b - 6, s, b - 6, k); c.lineTo(b - 6, h - 6); c.closePath(); c.clip();
+    c.fillStyle = "#ffb95e"; c.fillRect(0, 0, b, h); const f = ["#ffe9b8", "#ffd88c", "#6fc3c9", "#ffe9b8", "#ff9a5c", "#fff0cf", "#8fd0b8"];
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 6; j++) { const x = (i + .5) * 128, y = (j + .5) * 128; sternPfad(c, x, y, 66); c.fillStyle = "#1c120a"; c.fill(); sternPfad(c, x, y, 52); c.fillStyle = f[(i * 3 + j * 2 + i * j) % 7]; c.fill(); }
+  }, { wiederholen: false });
 
   m.sockel = flaeche(256, 256, (c, b) => {
     c.fillStyle = "#e8d5ae"; c.fillRect(0, 0, b, b);
@@ -167,7 +170,7 @@ export function musterBauen() {
 
   m.teppich = flaeche(1024, 1024, (c, b, h) => {
     // Eine Wiederholung: 1,4 m breit und 2,4 m tief, also zwei Gebetsreihen.
-    c.fillStyle = "#94342a"; c.fillRect(0, 0, b, h);
+    c.fillStyle = "#87342e"; c.fillRect(0, 0, b, h);
     for (let y = 0; y < h; y += 4) { c.fillStyle = y % 8 ? "rgba(60,10,8,.10)" : "rgba(255,190,150,.05)"; c.fillRect(0, y, b, 2); }
     for (let r = 0; r < 2; r++) {
       const y = r * h / 2;
@@ -176,6 +179,11 @@ export function musterBauen() {
       for (let i = 0; i < 16; i++) { sternPfad(c, (i + .5) * 64, y + 30, 15); c.fillStyle = "#f4b557"; c.fill(); }
       for (let i = 0; i < 2; i++) {
         const x = i * 512 + 256;
+        /* Zwickel und Ranken im Bogen */
+        c.fillStyle = "#66231f"; c.fillRect(x - 226, y + 72, 452, 410); c.fillStyle = "#8d362f"; c.beginPath(); c.moveTo(x - 190, y + 482); c.lineTo(x - 190, y + 250); c.quadraticCurveTo(x - 185, y + 160, x, y + 100); c.quadraticCurveTo(x + 185, y + 160, x + 190, y + 250); c.lineTo(x + 190, y + 482); c.fill();
+        for (const w of [-1, 1]) { sternPfad(c, x + w * 188, y + 112, 26); c.fillStyle = "#e9c48a"; c.fill(); sternPfad(c, x + w * 188, y + 112, 15, 22.5); c.fillStyle = "#1f5d66"; c.fill();
+          c.strokeStyle = "rgba(233,196,138,.55)"; c.lineWidth = 4; c.beginPath(); c.moveTo(x, y + 462); c.bezierCurveTo(x + w * 170, y + 450, x + w * 160, y + 330, x + w * 60, y + 330); c.bezierCurveTo(x + w * 20, y + 330, x + w * 30, y + 390, x + w * 78, y + 380); c.stroke();
+          for (const [u, v, a] of [[96, 436, .5], [140, 396, 1.2], [128, 346, 2.2], [70, 328, 2.8], [44, 364, .3]]) { c.save(); c.translate(x + w * u, y + v); c.rotate(w * a); c.fillStyle = "rgba(244,181,87,.7)"; c.beginPath(); c.ellipse(0, -11, 6, 13, 0, 0, 7); c.fill(); c.restore(); } }
         c.strokeStyle = "rgba(233,196,138,.75)"; c.lineWidth = 7;
         c.beginPath(); c.moveTo(x - 190, y + 480); c.lineTo(x - 190, y + 250);
         c.quadraticCurveTo(x - 185, y + 160, x, y + 100); c.quadraticCurveTo(x + 185, y + 160, x + 190, y + 250); c.lineTo(x + 190, y + 480); c.stroke();
@@ -183,31 +191,6 @@ export function musterBauen() {
       }
     }
   });
-
-  m.gitter = flaeche(512, 1024, (c, b, h) => {
-    c.clearRect(0, 0, b, h);
-    c.lineJoin = "miter";
-    const z = b / 4;
-    for (const [farbe, breite] of [["#5b3018", 21], ["#96592f", 14]]) {
-      c.strokeStyle = farbe; c.lineWidth = breite;
-      for (let i = 0; i < 4; i++) for (let j = 0; j < 8; j++) { sternPfad(c, (i + .5) * z, (j + .5) * z, z / 2); c.stroke(); }
-      for (let i = 0; i <= 4; i++) for (let j = 0; j <= 8; j++) { c.strokeRect(i * z - 13, j * z - 13, 26, 26); }
-    }
-  }, { wiederholen: false });
-
-  m.licht = flaeche(512, 512, (c, b) => {
-    c.clearRect(0, 0, b, b);
-    c.save();
-    c.beginPath(); c.moveTo(20, 20); c.lineTo(300, 20); c.quadraticCurveTo(440, 60, 496, b / 2); c.quadraticCurveTo(440, b - 60, 300, b - 20); c.lineTo(20, b - 20); c.closePath(); c.clip();
-    const z = b / 4;
-    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
-      sternPfad(c, (i + .5) * z, (j + .5) * z, z * .42); c.fillStyle = "rgba(255,214,140,.95)"; c.fill();
-    }
-    for (let i = 0; i <= 4; i++) for (let j = 0; j <= 4; j++) {
-      c.save(); c.translate(i * z, j * z); c.rotate(Math.PI / 4); c.fillStyle = "rgba(255,204,126,.6)"; c.fillRect(-20, -20, 40, 40); c.restore();
-    }
-    c.restore();
-  }, { wiederholen: false });
 
   m.tuer = flaeche(512, 1024, (c, b, h) => {
     maserung(c, b, h, "#8a4d29");
@@ -256,28 +239,11 @@ export function musterBauen() {
     sternPfad(c, b / 2, b / 2, 194); c.lineWidth = 3; c.strokeStyle = "#f4b557"; c.stroke();
   }, { wiederholen: false });
 
-  m.backstein = flaeche(512, 512, (c, b, h) => {
-    c.fillStyle = "#d9b79a"; c.fillRect(0, 0, b, h);
-    const f = ["#b4573a", "#a94f35", "#bd6243", "#a04a32", "#b85c40"], r = h / 16, w = b / 4;
-    for (let y = 0; y < 16; y++) for (let x = -1; x < 4; x++) { c.fillStyle = f[((x + 4) % 4 * 7 + y * 3) % 5]; c.fillRect(x * w + (y % 2 ? w / 2 : 0) + 2, y * r + 2, w - 4, r - 4); if (y % 2 && x === -1) c.fillRect(3.5 * w + 2, y * r + 2, w - 4, r - 4); }
-    koerner(c, b, h, 1200, "rgba(70,20,10,.12)", "rgba(255,210,180,.14)", 3);
-  });
-
   m.ziegel = flaeche(256, 256, (c, b) => {
     c.fillStyle = "#8f3f2c"; c.fillRect(0, 0, b, b);
     const f = ["#b35339", "#a84c34", "#bb5d42"];
     for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { c.fillStyle = f[(x * 2 + y) % 3]; c.fillRect(x * 64 + 3, y * 64, 58, 54); c.fillStyle = "rgba(255,200,170,.22)"; c.fillRect(x * 64 + 10, y * 64, 12, 54); }
   });
-
-  m.kirchenfenster = flaeche(256, 512, (c, b, h) => {
-    const f = ["#f6d98a", "#e9b45e", "#f8e9bd", "#8fb8b8", "#5e97a0", "#d98a5c", "#f3cf79"];
-    c.lineWidth = 5; c.strokeStyle = "#4a4640";
-    for (let y = 0; y < 10; y++) for (let x = 0; x < 4; x++) {
-      const v = (a, d) => [a * 64 + (a % 4 ? 16 * Math.sin(a * 5 + d * 3) : 0), d * h / 10 + (a % 2 ? 12 : -8) * (d % 10 ? 1 : 0)];
-      const p = [v(x, y), v(x + 1, y), v(x + 1, y + 1), v(x, y + 1)];
-      c.beginPath(); p.forEach(q => c.lineTo(...q)); c.closePath(); c.fillStyle = f[(x * 3 + y * 5 + x * y) % 7]; c.fill(); c.stroke();
-    }
-  }, { wiederholen: false });
 
   m.karte = flaeche(512, 512, (c, b) => {
     c.scale(b / 250, b / 250);

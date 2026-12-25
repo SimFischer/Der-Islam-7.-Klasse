@@ -67,7 +67,7 @@ export function spielBauen(app) {
     hof.zacken.forEach((z, i) => z.material.color.set(geloest(i + 1) ? "#ffc65c" : "#4c5a5c"));
     for (let i = 0; i < 8; i++) innen.lampen.setColorAt(i, new welt.T.Color(i < menge ? "#ffe39a" : "#7d7566"));
     innen.lampen.instanceColor.needsUpdate = true;
-    innen.grundlicht.intensity = 2.3 + menge * .08;
+    innen.licht(menge);
   }
 
   /* ---------------- Bewegliche Dinge an der Tür ---------------- */

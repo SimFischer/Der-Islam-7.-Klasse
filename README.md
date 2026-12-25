@@ -36,7 +36,9 @@ Der Server ist nur auf diesem Computer erreichbar. Für das iPad braucht es GitH
 |---|---|
 | Texte, Fragen, Antworten, Tipps | `inhalte.js` |
 | Positionen, Blickpunkte, Wege, Bilder | `stationen.js`, alle Maße in Metern |
-| Gebäude und Gegenstände | `moschee.js`, `kirche3d.js`, `bauteile.js`, `feinformen.js` |
+| Gebäude und Gegenstände | `moschee.js` (Hof), `gebetsraum.js`, `kirche3d.js`, `bauteile.js`, `feinformen.js` |
+| Kleine Modelle auf den Drehscheiben | `modelle.js` |
+| Oberflächen und Fensterlicht der Moschee | `moscheestoffe.js` |
 | Oberflächen und Fensterlicht der Kirche | `kirchenstoffe.js` |
 | Besuch in der Kirche und Vergleich | `kirchgang.js` |
 | Möbel und Alltagsgegenstände | `einrichtung.js` |

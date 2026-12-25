@@ -2,7 +2,8 @@
 import * as T from "./vendor/three/three.module.min.js";
 import { musterBauen } from "./muster.js";
 import { materialien } from "./bauteile.js";
-import { hofBauen, gebetsraumBauen } from "./moschee.js";
+import { hofBauen } from "./moschee.js";
+import { gebetsraumBauen } from "./gebetsraum.js";
 import { kircheBauen } from "./kirche3d.js";
 import { himmelBauen, sonnenGrad } from "./himmel.js";
 
@@ -18,7 +19,7 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
   renderer.setPixelRatio(dichte);
 
   const muster = musterBauen(), mat = materialien(muster);
-  const hof = hofBauen(mat), innen = gebetsraumBauen(mat), kirche = kircheBauen(renderer), himmel = himmelBauen(hof.szene);
+  const hof = hofBauen(mat, renderer), innen = gebetsraumBauen(mat, renderer), kirche = kircheBauen(renderer), himmel = himmelBauen(hof.szene);
   const kamera = new T.PerspectiveCamera(SICHT, 1, .08, 200);
   kamera.rotation.order = "YXZ";
 
@@ -194,7 +195,7 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
   }
 
   /* ---------------- Sterne am Boden und Leuchten der Stationen ---------------- */
-  const wegMat = new T.MeshBasicMaterial({ map: muster.wegstern, transparent: true, depthWrite: false });
+  const wegMat = new T.MeshBasicMaterial({ map: muster.wegstern, transparent: true, depthWrite: false, toneMapped: false });
   const wege = {};
   for (const [name, w] of Object.entries(WEGPUNKTE)) {
     const n = new T.Mesh(new T.PlaneGeometry(.78, .78), wegMat);
@@ -210,13 +211,12 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
 
   /* ---------------- Zeichnen ---------------- */
   const kegel = new T.Frustum(), pm = new T.Matrix4(), tuerKasten = new T.Box3(new T.Vector3(-1, 0, -.4), new T.Vector3(1, 3.2, .1));
-  /* Die Kirche hat eigenes Licht. Ihr Schatten bewegt sich nie und wird nur einmal berechnet. */
-  let kirchenSchatten = false;
-  function kircheZeichnen() {
-    const sm = renderer.shadowMap, offen = sm.needsUpdate;
-    sm.needsUpdate = !kirchenSchatten; kirchenSchatten = true;
-    renderer.toneMapping = T.NeutralToneMapping; renderer.render(kirche.szene, kamera); renderer.toneMapping = T.NoToneMapping;
-    sm.needsUpdate = offen;
+  /* Jeder Raum hat eigenes Licht. Seine Schatten werden nur neu berechnet, wenn sich dort etwas ändert. */
+  const alt = { hof: true, innen: true, kirche: true };
+  renderer.toneMapping = T.NeutralToneMapping;
+  function malen(name) {
+    renderer.shadowMap.needsUpdate = alt[name]; alt[name] = false;
+    renderer.render({ hof, innen, kirche }[name].szene, kamera);
   }
   /* Moschee und Kirche nebeneinander: jede Hälfte hat ihren eigenen Blick */
   let haelften = [];
@@ -228,9 +228,9 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
       renderer.setViewport(i * b, 0, b, hoehe); renderer.setScissor(i * b, 0, b, hoehe);
       kamera.position.copy(ort.set(...h.kamera)); kamera.rotation.set(h.nick, h.gier, 0);
       kamera.setViewOffset(b, hoehe, 0, k.unten / 2, b, hoehe); kamera.updateMatrixWorld();
-      if (h.raum === "kirche") return kircheZeichnen();
-      if (h.raum === "hof") { himmel.mitnehmen(ort); renderer.render(hof.szene, kamera); if (!tuerOffen) return; }
-      renderer.render(innen.szene, kamera);
+      if (h.raum === "kirche") return malen("kirche");
+      if (h.raum === "hof") { himmel.mitnehmen(ort); malen("hof"); if (!tuerOffen) return; }
+      malen("innen");
     });
     renderer.setScissorTest(false); renderer.setViewport(0, 0, breite, hoehe);
   }
@@ -240,12 +240,12 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     kamera.setViewOffset(breite, hoehe, 0, k.unten / 2, breite, hoehe);
     kamera.updateMatrixWorld();
     renderer.info.reset(); renderer.clear();
-    if (wo === "kirche") kircheZeichnen();
+    if (wo === "kirche") malen("kirche");
     else {
       const z = k.ort.z, schwelle = z < 1 && z > -1.4;
-      const durchTuer = tuerOffen > 0 && (schwelle || kegel.setFromProjectionMatrix(pm.multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse)).intersectsBox(tuerKasten));
-      if (z > -.36 || durchTuer) { himmel.mitnehmen(k.ort); renderer.render(hof.szene, kamera); }
-      if (z <= -.36 || durchTuer) renderer.render(innen.szene, kamera);
+      const durchTuer = (tuerOffen > 0 || z <= -.36) && (schwelle || kegel.setFromProjectionMatrix(pm.multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse)).intersectsBox(tuerKasten));
+      if (z > -.36 || durchTuer) { himmel.mitnehmen(k.ort); malen("hof"); }
+      if (z <= -.36 || durchTuer) malen("innen");
     }
     schilderStellen(); if (beiBild) beiBild();
   }
@@ -254,11 +254,11 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
   /* ---------------- Uhrwerk und Leistung ---------------- */
   let letzte = 0, puls = 0, gezeichnet = 0, bilder = [], langsam = 0, gesenkt = 0, angeboten = false;
   const verlauf = [];
-  /* Die Kirche ist aufwendig: Solange sich das Bild bewegt, wird sie etwas gröber gezeichnet, im Stehen wieder scharf. */
-  let grob = false, ruheSeit = 0;
+  /* Auf langsameren Geräten wird etwas gröber gezeichnet, solange sich das Bild bewegt. Im Stehen ist es wieder scharf. */
+  let grob = false, ruheSeit = 0, schwer = false;
   function schaerfe(bewegt, t) {
     if (bewegt) ruheSeit = t;
-    const soll = dichte > 1 && wo !== "moschee" && t - ruheSeit < 160;
+    const soll = dichte > 1 && schwer && t - ruheSeit < 160;
     if (soll === grob) return;
     grob = soll; renderer.setPixelRatio(grob ? 1 : dichte); renderer.setSize(breite, hoehe, false); schmutzig = true;
   }
@@ -289,6 +289,7 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     if (summe < 1000) return;
     const fps = bilder.length * 1000 / summe; bilder = [];
     verlauf.push([t, fps]); while (verlauf.length && verlauf[0][0] < t - 60000) verlauf.shift();
+    if (fps < 48) schwer = true;
     if (dichte > 1 && fps < 27) { if (++langsam >= 2) { dichte = 1; grob = false; renderer.setPixelRatio(1); groesse(); langsam = 0; gesenkt = t; } }
     else if (dichte <= 1 && fps < 20) { if (t - gesenkt > 2000 && ++langsam >= 5 && !angeboten) { angeboten = true; beiLangsam(); } }
     else langsam = 0;
@@ -296,7 +297,7 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
   }
 
   flaeche.addEventListener("webglcontextlost", e => { e.preventDefault(); beiVerlust(); });
-  flaeche.addEventListener("webglcontextrestored", () => { kirchenSchatten = false; kirche.neuSpiegeln(); renderer.shadowMap.needsUpdate = true; neu(); beiZurueck(); });
+  flaeche.addEventListener("webglcontextrestored", () => { alt.hof = alt.innen = alt.kirche = true; for (const r of [hof, innen, kirche]) r.neuSpiegeln(); neu(); beiZurueck(); });
   document.addEventListener("visibilitychange", () => { letzte = 0; bilder = []; if (wischen && wischen.traegt) zuruecklegen(); wischen = null; neu(); });
 
   const welt = {
@@ -307,11 +308,11 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     get wo() { return wo; }, set wo(w) { wo = w; neu(); },
     karteHoch(px, sofort) { untenZiel = px; if (sofort) k.unten = px; neu(); },
     get zeit() { return zeit; },
-    zeitStellen(h) { zeit = h; himmel.stellen(h, hof); renderer.shadowMap.needsUpdate = true; neu(); },
+    zeitStellen(h) { zeit = h; himmel.stellen(h, hof); alt.hof = true; neu(); },
     sonnenBlick(h) { const w = (sonnenGrad(h) - 134) * Math.PI / 180; return -w; },
     tuer(t) {
       tuerOffen = t; hof.fluegel[0].rotation.y = t * 1.75; hof.fluegel[1].rotation.y = -t * 1.75;
-      renderer.shadowMap.needsUpdate = true; neu();
+      alt.hof = true; neu();
     },
     mat, muster, gleiten, amBoden, set beiBild(f) { beiBild = f; }, get masse() { return [breite, hoehe]; }, kamera,
     get tuerOffen() { return tuerOffen; },
@@ -321,8 +322,7 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
   };
   groesse(); welt.zeitStellen(NACHMITTAG);
   /* Einmal alles zeichnen, damit später nichts ruckelt */
-  for (const s of [hof.szene, innen.szene]) renderer.compile(s, kamera);
-  renderer.toneMapping = T.NeutralToneMapping; renderer.compile(kirche.szene, kamera); renderer.toneMapping = T.NoToneMapping;
+  for (const s of [hof.szene, innen.szene, kirche.szene]) renderer.compile(s, kamera);
   for (const t of Object.values(muster)) renderer.initTexture(t);
   welt.NACHMITTAG = NACHMITTAG;
   return welt;

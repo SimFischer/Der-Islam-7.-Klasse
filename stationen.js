@@ -87,15 +87,16 @@ const BLICKE = {
   tisch:       { kamera: [0, 2.75, 10.9],     blick: [0, 0.7, 8],      ort: [0, 0, 8], winkel: 0 },
   teppich:     { kamera: [0.15, 2.4, -3.7],   blick: [0.15, 0, -6.1] },
   landkarte:   { kamera: [2.75, 2.2, -3.1],   blick: [2.75, 2.35, -0.4] },
-  sprachen:    { kamera: [4, 1.5, -4.75],     blick: [4, 1.3, -1.6],   ort: [4, 0, -1.6], winkel: Math.PI },
+  sprachen:    { kamera: [4, 1.85, -4.75],    blick: [4, 0.86, -1.6],  ort: [4, 0, -1.6], winkel: Math.PI },
   pilgerweg:   { kamera: [4, 1.85, -4.75],    blick: [4, 0.86, -1.6],  ort: [4, 0, -1.6], winkel: Math.PI },
-  gruppen:     { kamera: [-3.6, 1.5, -5.4],   blick: [-3.6, 1.3, -8.6], ort: [-3.6, 0, -8.6], winkel: 0 },
+  entstehung:  { kamera: [-3.6, 1.85, -5.45], blick: [-3.6, 0.86, -8.6], ort: [-3.6, 0, -8.6], winkel: 0 },
+  gruppen:     { kamera: [-3.6, 1.6, -4.9],   blick: [-3.6, 1.4, -8.6], ort: [-3.6, 0, -8.6], winkel: 0 },
   perlen:      { kamera: [-3.6, 1.6, -7],     blick: [-7, 1.72, -7] },
   kanzel:      { kamera: [-0.75, 1.45, -11.3], blick: [2, 1.05, -11.3] },
-  rollen:      { kamera: [4.4, 1.5, -6.4],    blick: [4.4, 1.3, -9.6], ort: [4.4, 0, -9.6], winkel: 0 },
+  rollen:      { kamera: [4.4, 1.55, -6],     blick: [4.4, 1.3, -9.6], ort: [4.4, 0, -9.6], winkel: 0 },
   namen:       { kamera: [-4, 1.7, -8.2],     blick: [-4, 0.42, -13] },
   buecher:     { kamera: [-3.6, 1.5, -5.4],   blick: [-3.6, 1.3, -8.6], ort: [-3.6, 0, -8.6], winkel: 0 },
-  gott:        { kamera: [-2.6, 1.5, -2.9],   blick: [-2.6, 1.3, -6.3], ort: [-2.6, 0, -6.3], winkel: 0 },
+  gott:        { kamera: [0, 3.5, -0.55],     blick: [0, 0, -3.35] },
   lichtfleck:  { kamera: [0, 2.1, -0.75],     blick: [0, 0.35, -4.4] }
 };
 /* Hier liegen die vier fehlenden Kacheln vom Waschplatz: Ort und Drehung */

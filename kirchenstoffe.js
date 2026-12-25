@@ -10,23 +10,26 @@ export const SONNE = new T.Vector3(1, .74, .27).normalize();       // dorthin sc
 export const FENSTER = [-4.5, -8.5, -12.5];
 
 /* ---------- Malen ---------- */
-function leinwand(b, h, malen) { const c = document.createElement("canvas"); c.width = b; c.height = h; malen(c.getContext("2d"), b, h); return c; }
-function bild(c, { farbe = true, wiederholen = true } = {}) {
+export function leinwand(b, h, malen) { const c = document.createElement("canvas"); c.width = b; c.height = h; malen(c.getContext("2d"), b, h); return c; }
+export function bild(c, { farbe = true, wiederholen = true } = {}) {
   const t = new T.CanvasTexture(c); if (farbe) t.colorSpace = T.SRGBColorSpace;
   if (wiederholen) t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; return t;
 }
 /* Weiches Rauschen, das sich nahtlos wiederholt */
-function rauschen(n) { const w = Float32Array.from({ length: n * n }, z); return (x, y) => { x = ((x % n) + n) % n; y = ((y % n) + n) % n; const i = x | 0, j = y | 0, u = x - i, v = y - j, a = (i + 1) % n, b = (j + 1) % n, s = u * u * (3 - 2 * u), t = v * v * (3 - 2 * v); return (w[j * n + i] * (1 - s) + w[j * n + a] * s) * (1 - t) + (w[b * n + i] * (1 - s) + w[b * n + a] * s) * t; }; }
+export function rauschen(n) { const w = Float32Array.from({ length: n * n }, z); return (x, y) => { x = ((x % n) + n) % n; y = ((y % n) + n) % n; const i = x | 0, j = y | 0, u = x - i, v = y - j, a = (i + 1) % n, b = (j + 1) % n, s = u * u * (3 - 2 * u), t = v * v * (3 - 2 * v); return (w[j * n + i] * (1 - s) + w[j * n + a] * s) * (1 - t) + (w[b * n + i] * (1 - s) + w[b * n + a] * s) * t; }; }
 /* Legt feines Korn über ein Bild: f(x, y) liefert einen Faktor um 1 */
-function koernen(c, b, h, f) { const d = c.getImageData(0, 0, b, h), a = d.data; for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < b; x++, i += 4) { const k = f(x / b, y / h); a[i] *= k; a[i + 1] *= k; a[i + 2] *= k; } c.putImageData(d, 0, 0); }
+export function koernen(c, b, h, f) { const d = c.getImageData(0, 0, b, h), a = d.data; for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < b; x++, i += 4) { const k = f(x / b, y / h); a[i] *= k; a[i + 1] *= k; a[i + 2] *= k; } c.putImageData(d, 0, 0); }
 
 const grau = v => `rgb(${v},${v},${v})`;
-function holz(hoehe) {
+/* Moschee und Kirche teilen sich diese Bilder, jedes wird nur einmal gemalt. */
+const merken = f => { const m = {}; return h => m[h ? 1 : 0] ||= f(h); };
+export const holz = merken(holzMalen), platten = merken(plattenMalen), ziegel = merken(ziegelMalen), putz = merken(putzMalen);
+function holzMalen(hoehe) {
   same = 77; const r1 = rauschen(8), r2 = rauschen(64), r3 = rauschen(128);
   return leinwand(512, 512, (c, b, h) => { c.fillStyle = "#fff"; c.fillRect(0, 0, b, h);
     koernen(c, b, h, (x, y) => { const w = r1(x * 8, y * 8) * .9, ring = Math.sin((y * 26 + w * 5) * PI2) * .5 + .5, faser = r2(x * 64, y * 64) * .15 + r3(0, y * 128) * .5 + r2(0, y * 64) * .35; return hoehe ? .55 + ring * .12 + faser * .33 : .66 + ring * .13 + faser * .24; }); });
 }
-function platten(hoehe) {
+function plattenMalen(hoehe) {
   same = 913; const r = rauschen(16), f = rauschen(128);
   return leinwand(1024, 1024, (c, b, h) => {
     c.fillStyle = hoehe ? grau(70) : "#7d6a53"; c.fillRect(0, 0, b, h); const reihe = h / 5;
@@ -34,14 +37,14 @@ function platten(hoehe) {
       c.fillStyle = hoehe ? grau(196 + t * 26) : `hsl(${32 + t * 8},${26 + t * 14}%,${66 + (t * 7919 % 1) * 13}%)`; c.beginPath(); c.roundRect ? c.roundRect(x + d + 4, j * reihe + 4, w - 8, reihe - 8, 7) : c.rect(x + d + 4, j * reihe + 4, w - 8, reihe - 8); c.fill(); } x += w; } }
     koernen(c, b, h, (x, y) => .84 + r(x * 16, y * 16) * .13 + f(x * 128, y * 128) * .13); });
 }
-function ziegel(hoehe) {
+function ziegelMalen(hoehe) {
   same = 501; const f = rauschen(128), r = rauschen(24);
   return leinwand(512, 512, (c, b, h) => {
     c.fillStyle = hoehe ? grau(90) : "#cdb79c"; c.fillRect(0, 0, b, h); const rh = h / 16, w = b / 4;
     for (let j = 0; j < 16; j++) for (let i = 0; i < 4; i++) { const t = z(), x = i * w + (j % 2 ? w / 2 : 0); for (const d of [0, -b]) { c.fillStyle = hoehe ? grau(195 + t * 45) : `hsl(${12 + t * 8},${44 + (t * 97 % 1) * 14}%,${39 + (t * 31 % 1) * 13}%)`; c.beginPath(); c.roundRect ? c.roundRect(x + d + 2.5, j * rh + 2.5, w - 5, rh - 5, 4) : c.rect(x + d + 2.5, j * rh + 2.5, w - 5, rh - 5); c.fill(); } }
     koernen(c, b, h, (x, y) => .78 + r(x * 24, y * 24) * .2 + f(x * 128, y * 128) * .18); });
 }
-function putz(hoehe) { same = 33; const r = rauschen(8), f = rauschen(64), g = rauschen(128); return leinwand(512, 512, (c, b, h) => { c.fillStyle = "#fff"; c.fillRect(0, 0, b, h); koernen(c, b, h, (x, y) => hoehe ? .4 + r(x * 8, y * 8) * .25 + f(x * 64, y * 64) * .2 + g(x * 128, y * 128) * .15 : .95 + r(x * 8, y * 8) * .025 + g(x * 128, y * 128) * .025); }); }
+function putzMalen(hoehe) { same = 33; const r = rauschen(8), f = rauschen(64), g = rauschen(128); return leinwand(512, 512, (c, b, h) => { c.fillStyle = "#fff"; c.fillRect(0, 0, b, h); koernen(c, b, h, (x, y) => hoehe ? .4 + r(x * 8, y * 8) * .25 + f(x * 64, y * 64) * .2 + g(x * 128, y * 128) * .15 : .95 + r(x * 8, y * 8) * .025 + g(x * 128, y * 128) * .025); }); }
 const gewebe = () => leinwand(64, 64, (c, b) => { for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { c.fillStyle = grau((x + y) % 2 ? 215 : 130); c.fillRect(x * 4, y * 4, 4, 4); } });
 const geflecht = hoehe => leinwand(256, 256, (c, b) => { c.fillStyle = hoehe ? grau(40) : "#5d3c1c"; c.fillRect(0, 0, b, b); for (let y = 0; y < 8; y++) for (let x = 0; x < 9; x++) { const X = x * 32 - (y % 2 ? 16 : 0), g = c.createLinearGradient(X, 0, X + 32, 0); g.addColorStop(0, hoehe ? grau(60) : "#8a5f2e"); g.addColorStop(.5, hoehe ? grau(240) : "#dcb272"); g.addColorStop(1, hoehe ? grau(60) : "#8a5f2e"); c.fillStyle = g; c.fillRect(X + 1, y * 32 + 3, 30, 26); } });
 

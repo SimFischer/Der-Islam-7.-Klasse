@@ -128,6 +128,7 @@ const INHALTE = {
       {
         art: "sortieren",
         frage: `Was sagen Christen und Muslime über Gott?`,
+        anleitung3d: `Das Licht aus der Kirche und das Licht des Sterns treffen sich. Legt jede Tafel in das richtige Licht.`,
         spalten: [`nur Christen`, `beide`, `nur Muslime`],
         karten: [
           { text: `Er wird in Jesus Mensch.`, spalte: 0, tipp: `Denkt an Weihnachten. Was feiern Christen da?` },
@@ -486,7 +487,7 @@ const INHALTE = {
           art: "paare",
           frage: `Einmal im Leben nach Mekka: Was tun die Pilger wo?`,
           frage3d: `Hier steht der Weg der Pilger als Modell. Was tun sie wo?`,
-          anleitung3d: `Tippt eine Holztafel an und dann den Ort.`,
+          anleitung3d: `Dreht die Modelle mit dem Finger. Zieht dann jede Holztafel zu ihrem Ort.`,
           links: `Der Weg der Pilger`,
           rechts: `Das tun sie dort`,
           paare: [
@@ -516,6 +517,7 @@ const INHALTE = {
           // "spalte" sagt, wohin die Karte gehört (gezählt ab 0)
           art: "sortieren",
           frage: `Vier Wörter für Gott. Welches gehört zu welcher Sprache?`,
+          anleitung3d: `Dreht die Modelle mit dem Finger. Zieht dann jedes Wort zu seiner Sprache.`,
           spalten: [`Arabisch: Christen und Muslime`, `Maltesisch: Katholiken auf Malta`, `Hebräisch: Altes Testament`, `Aramäisch: Sprache Jesu`],
           karten: [
             { text: `Elohim`, spalte: 2, tipp: `So wird Gott schon auf den ersten Seiten der Bibel genannt.` },
@@ -583,6 +585,8 @@ const INHALTE = {
         {
           art: "sortieren",
           frage: `Welche Namen passen zusammen?`,
+          frage3d: `Welche Namen passen zusammen? Bringt die drei Lampen zum Leuchten.`,
+          anleitung3d: `Hängt jeden Namen unter die passende Lampe.`,
           spalten: [`Gott ist mächtig`, `Gott ist gut`, `Gott weiß alles`],
           karten: [
             { text: `Der Allsehende`, spalte: 2, tipp: `Wer alles sieht, bekommt alles mit.` },
@@ -675,6 +679,8 @@ const INHALTE = {
         {
           art: "sortieren",
           frage: `In Medina ist Mohammed Prophet und Politiker. Was gehört wohin?`,
+          anleitung3d: `Legt jede Tafel auf die richtige Seite der Waage. Was wiegt am Ende mehr?`,
+          erklaerung3d: `Beide Seiten wiegen gleich viel. In Medina leitet Mohammed das Gebet und regiert zugleich die Stadt. Nicht alles lässt sich so sauber trennen.`,
           spalten: [`als Prophet`, `als Politiker`],
           karten: [
             { text: `schließt einen Vertrag`, spalte: 1, tipp: `Wer schließt heute Verträge zwischen Städten oder Ländern?` },
@@ -717,6 +723,35 @@ const INHALTE = {
       buchstabe: `N`,
       wissen: `„Koran“ bedeutet Lesung oder Vortrag. Muslime glauben, dass er Gottes Wort ist. Mohammed trug ihn mündlich vor, nach seinem Tod wurde er als Buch gesammelt. Man legt ihn nicht auf den Boden.`,
       raetsel: [
+        {
+          // Stunde 3 und 5: links die Orte und Dinge in der richtigen Reihenfolge, rechts, was dort geschah
+          art: "paare",
+          frage: `So erzählen es Muslime: Wie wurde aus gehörten Worten ein Buch?`,
+          anleitung3d: `Dreht die Modelle mit dem Finger. Zieht dann jede Holztafel zu ihrem Modell.`,
+          links: `Von der Höhle zum Buch`,
+          rechts: `Das geschah`,
+          paare: [
+            [`Höhle am Berg Hira`, `Gabriel befiehlt: „Lies!“`],
+            [`Zu Hause`, `Chadidscha glaubt ihm zuerst`],
+            [`Mitten in Mekka`, `vortragen und auswendig lernen`],
+            [`Knochen und Leder`, `Schreiber halten die Worte fest`],
+            [`Ein Buch`, `nach Mohammeds Tod gesammelt`]
+          ],
+          rechtsAnfang: [2, 4, 1, 0, 3],
+          tippsEinzeln: [
+            `Dorthin zog sich Mohammed zum Nachdenken zurück, weg von der Stadt.`,
+            `Sie ist Mohammeds Frau. Wo hört sie ihm zu, als er zitternd heimkommt?`,
+            `Dafür braucht man Menschen, die zuhören. Wo sind viele?`,
+            `Papier war selten. Worauf konnte man damals schreiben?`,
+            `Das ist der letzte Schritt. Was liegt am Ende auf dem Buchständer?`
+          ],
+          tipps: [
+            `Es beginnt in der Höhle und endet mit dem Buch.`,
+            `Erst wird gehört, dann gelernt, dann geschrieben und zum Schluss gesammelt.`
+          ],
+          loesung: `Gleiche Zahlen gehören zusammen.`,
+          erklaerung: `„Koran“ heißt Lesung oder Vortrag, denn zuerst wurde er gehört. Wer ihn ganz auswendig kann, heißt Hafiz oder Hafiza.`
+        },
         {
           art: "paare",
           frage: `Welche Namen gehören zusammen? Verbindet sie.`,
