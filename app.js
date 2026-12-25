@@ -282,17 +282,22 @@
     const n = in3d() ? spiel3d.station : nah, bei = in3d() ? spiel3d.bei : einfachBei, w = T.nachlesen[n];
     return !w || bei === null ? null : bei === "kirche" ? w.kirche : w.raetsel[bei];
   }
+  const gelesen = new Map();
   function nachlesen() {
     const w = wissenZu(), feld = $("nachlesen"), knopf = document.activeElement;
     if (!w || !feld.hidden) return;
     const zu = () => { feld.hidden = true; if (knopf && knopf.isConnected) knopf.focus({ preventScroll: true }); };
     const zurueck = bau("button", { class: "knopf", klick: zu }, T.nachlesen.zurueck);
+    const text = bau("div", { class: "nachlesen-text", tabindex: "0" }, ...w.text.map(t => bau("p", {}, ...t.split("**").map((s, i) => i % 2 ? bau("b", {}, s) : s))),
+      w.woerter ? bau("div", { class: "nachlesen-woerter" }, bau("h3", {}, T.nachlesen.woerter), ...w.woerter.map(([wort, sinn]) => bau("p", {}, bau("b", {}, wort + ": "), sinn))) : null);
+    const rand = () => $("nachlesen-blatt").classList.toggle("mehr", text.scrollTop + text.clientHeight < text.scrollHeight - 12);
+    text.addEventListener("scroll", () => { gelesen.set(w, text.scrollTop); rand(); }, { passive: true });
     $("nachlesen-blatt").replaceChildren(bau("h2", { id: "nachlesen-titel" }, w.titel),
-      bau("div", { class: "nachlesen-text" }, ...w.text.map(t => Array.isArray(t) ? bau("p", {}, bau("b", {}, t[0] + ": "), t[1]) : bau("p", {}, t))),
+      text,
       zurueck);
     feld.onclick = e => { if (e.target === feld) zu(); };
     feld.onkeydown = e => { if (e.key === "Escape") zu(); };
-    feld.hidden = false; $("nachlesen-blatt").querySelector(".nachlesen-text").scrollTop = 0;
+    feld.hidden = false; text.scrollTop = gelesen.get(w) || 0; rand();   // beim zweiten Mal geht es an derselben Stelle weiter
     document.querySelectorAll(".nachlesen-knopf").forEach(k => k.classList.remove("winkt"));
     zurueck.focus({ preventScroll: true });
   }

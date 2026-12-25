@@ -221,205 +221,220 @@ const INHALTE = {
     in3dBleiben: `In 3D bleiben`
   },
   /* ----------------------------------------------------------------
-     NACHLESEN: das Wissen zu jedem Rätsel, erreichbar über den Knopf „Nachlesen“
-     raetsel  ein Eintrag für jedes Rätsel der Station, in derselben Reihenfolge
+     NACHLESEN: Sachtexte zu jedem Rätsel, erreichbar über den Knopf „Nachlesen“
+     Die Texte nennen die Lösung nicht einfach, sie muss herausgelesen werden.
+     raetsel  ein Text für jedes Rätsel der Station, in derselben Reihenfolge
      kirche   für die Suche und die Frage in der Kirche
-     Jeder Absatz ist entweder ein Text oder ein Paar aus Stichwort und Text.
+     text     ein Eintrag je Absatz, **so** wird ein Schlüsselwort fett
+     woerter  Erklärungen unter dem Text
      ---------------------------------------------------------------- */
   nachlesen: {
     knopf: `Nachlesen`,
     zurueck: `Zurück zum Rätsel`,
+    woerter: `Worterklärungen`,
     1: {
       raetsel: [
-        { titel: `Der Friedensgruß`, text: [
-          [`Salam`, `Das heißt Friede.`],
-          [`Salam aleikum`, `So grüßt man. Es heißt: Friede sei mit euch.`],
-          [`Die Antwort`, `Man gibt den Frieden zurück: Und mit euch sei Friede. „Wa aleikum“ heißt „und mit euch“.`],
-          [`Mubarak`, `Das heißt gesegnet. Man sagt es an besonderen Tagen, zum Beispiel an einem Fest.`]
-        ] },
-        { titel: `Warum der Teppich sauber bleibt`, text: [
-          `Muslime berühren beim Beten mit der Stirn den Boden. Darum darf kein Schmutz von der Straße auf den Teppich kommen.`,
-          [`Gebetsteppich`, `Auf ihm betet man.`],
-          [`Gebetskette`, `Mit ihr zählt man kurze Gebete.`]
-        ] }
+        { titel: `Ein Gruß, der Frieden wünscht`, text: [
+          `Wer in eine Moschee kommt, hört an der Tür oft denselben Gruß. Er ist arabisch, aber Muslime benutzen ihn auf der ganzen Welt, auch wenn sie zu Hause Türkisch, Deutsch oder Indonesisch sprechen. In ihm steckt das Wort **Salam**, auf Deutsch „Frieden“. Wer so grüßt, sagt also mehr als „Hallo“. Er wünscht dem anderen etwas Gutes.`,
+          `Der Koran fordert dazu auf, einen Gruß mindestens ebenso freundlich zu erwidern (Sure 4,86). Darum wiederholt man den Gruß nicht einfach, sondern gibt den Wunsch zurück. Im Arabischen dreht sich dabei die Reihenfolge um: Der Grüßende nennt zuerst den Frieden und dann die Menschen, denen er gilt. In der Antwort stehen zuerst die Menschen, eingeleitet mit dem kleinen Wort „wa“, das „und“ bedeutet. Der Frieden kommt am Schluss.`,
+          `Viele arabische Wörter sind um drei Mitlaute herum gebaut. Bei „Salam“ sind es s, l und m. Dieselben drei stecken auch in „Islam“ und „Muslim“. In dieser Wortfamilie geht es darum, heil und in Frieden zu sein. Viele muslimische Gelehrte erklären „Islam“ deshalb so: Der Mensch vertraut sich Gott an und findet dadurch Frieden.`,
+          `An Festtagen hört man noch andere Grüße. Dann wünscht man sich, dass der Tag oder der Monat **mubarak** ist, also gesegnet.`
+        ], woerter: [[`erwidern`, `beantworten`], [`Gelehrte`, `Menschen, die sich lange mit einem Fach beschäftigt haben`]] },
+        { titel: `Der Ort der Niederwerfung`, text: [
+          `Das deutsche Wort „Moschee“ geht auf das arabische **Masdschid** zurück. Übersetzt heißt das „Ort der Niederwerfung“. Der Name beschreibt, was dort geschieht: Beim Gebet stehen Muslime zuerst, dann verbeugen sie sich, und schließlich knien sie nieder, bis Stirn und Hände den Boden berühren. Mit dieser Haltung zeigen sie, dass sie sich Gott anvertrauen.`,
+          `Weil das Gesicht den Boden berührt, muss dieser Boden rein sein. **Reinheit** ist im Islam eine Voraussetzung für das Gebet. Sie betrifft den Körper, die Kleidung und den Platz, an dem man betet. Alles, woran Staub und Schmutz von draußen haften, hat deshalb auf dem Teppich nichts zu suchen. Am Eingang jeder Moschee gibt es dafür einen Bereich, in dem man ablegt, was nicht mit hineindarf.`,
+          `Andere Dinge gehören gerade in den Gebetsraum, weil sie beim Beten helfen. Wer unterwegs oder zu Hause betet, rollt einen kleinen Teppich aus und hat so überall einen sauberen Platz. Viele benutzen auch eine Kette mit 33 oder 99 Perlen. Sie lassen eine Perle nach der anderen durch die Finger gleiten und sprechen dabei kurze Gebete. So verzählen sie sich nicht.`
+        ], woerter: [[`Voraussetzung`, `etwas, das vorher erfüllt sein muss`], [`haften`, `festkleben`]] }
       ],
-      kirche: { titel: `Moschee und Kirche betreten`, text: [
-        `Moschee und Kirche sind besondere Orte. Hier beten Menschen zu Gott. Mit kleinen Zeichen zeigen sie, dass ihnen der Ort wichtig ist.`,
-        [`In der Moschee`, `Man zieht die Schuhe aus.`],
-        [`In der Kirche`, `Die Schuhe bleiben an. Viele Männer nehmen Hut oder Mütze ab.`]
-      ] }
+      kirche: { titel: `Heiliger Boden`, text: [
+        `In der Bibel wird erzählt, wie Mose in der Wüste einen Dornbusch sieht, der brennt und doch nicht verbrennt. Aus dem Busch spricht Gott zu ihm: „Zieh deine Schuhe aus von deinen Füßen; denn der Ort, darauf du stehst, ist ein heilig Land“ (2. Mose 3,5). Auch der Koran kennt diese Begegnung. Wer vor Gott steht, verhält sich anders als im Alltag, und das soll man sehen können.`,
+        `In der Moschee ist das bis heute so geblieben: Niemand betritt den Teppich in Straßenschuhen. In den Kirchen hat sich ein anderes Zeichen entwickelt. Schon der Apostel **Paulus** schrieb an die Gemeinde in Korinth, dass Männer beim Beten den Kopf nicht bedecken sollen (1. Korinther 11). Viele Männer halten sich daran, sobald sie durch die Kirchentür gehen, auch wenn gerade kein Gottesdienst ist. In älteren Kirchen findet man dafür manchmal noch eigene Haken an der Wand oder an den Bänken.`,
+        `Beide Bräuche sehen verschieden aus, und doch wollen sie dasselbe ausdrücken: Dieser Raum ist kein Raum wie jeder andere.`
+      ], woerter: [[`Apostel`, `Bote, der die Botschaft von Jesus weiterträgt`]] }
     },
     2: {
       raetsel: [
-        { titel: `Waschen vor dem Gebet`, text: [
-          `Die Reihenfolge steht im Koran in Sure 5,6. Zuerst wäscht man das Gesicht. Dann kommen die Hände und die Arme bis zum Ellbogen. Danach streicht man mit den nassen Händen über den Kopf. Zum Schluss sind die Füße dran.`,
-          `Das Waschen macht nicht nur sauber. Man lässt den Alltag hinter sich und bereitet sich auf Gott vor.`
-        ] }
+        { titel: `Wudu, die Waschung vor dem Gebet`, text: [
+          `Bevor Muslime beten, waschen sie sich. Diese Waschung heißt auf Arabisch **Wudu**. Sie hat feste Regeln, die auf den Koran zurückgehen. In Sure 5,6 werden vier Teile des Körpers genannt. Emir, 13, hat sie von seinem Großvater gelernt und erklärt sie seinem Freund Jonas im Hof der Moschee.`,
+          `„Man denkt immer, dass man mit den Füßen anfängt, weil die am schmutzigsten sind“, sagt Emir. „Aber die sind ganz zum Schluss dran. Vorher streiche ich mit nassen Händen über den Kopf. Richtig gewaschen wird der nicht, sonst säße ich ja mit tropfenden Haaren beim Gebet.“ Jonas will wissen, was denn davor kommt. „Die Hände und die Arme, und zwar bis zum Ellbogen. Aber erst, wenn das Gesicht sauber ist. Damit beginnt die Aufzählung im Koran.“ Viele Muslime spülen vorher noch Hände, Mund und Nase. So kennen sie es aus den Überlieferungen über Mohammed.`,
+          `„Und wenn du gerade erst geduscht hast?“, fragt Jonas. Emir lacht. „Es geht nicht nur um Schmutz. Wenn ich mich wasche, höre ich auf, an die Mathearbeit zu denken. Danach bin ich bereit.“`,
+          `Genau das ist der Sinn: Die Waschung reinigt den Körper, aber sie unterbricht auch den Alltag. Wo es kein Wasser gibt, etwa in der Wüste, darf man sauberen Sand oder Staub benutzen. Auch das zeigt, dass es um mehr geht als um Hygiene.`
+        ], woerter: [[`Überlieferung`, `Bericht, der über viele Generationen weitergegeben wurde`], [`Hygiene`, `Sauberkeit, die gesund hält`]] }
       ],
-      kirche: { titel: `Wasser in der Kirche`, text: [
-        [`Taufe`, `Mit der Taufe gehört ein Mensch zur christlichen Gemeinschaft. Sie gilt für das ganze Leben und wird nicht wiederholt.`],
-        [`Taufbecken`, `So heißt das Becken mit dem Wasser für die Taufe.`],
-        [`In der Moschee`, `Muslime waschen sich immer wieder, nämlich vor dem Gebet.`]
-      ] }
+      kirche: { titel: `Das Wasser der Taufe`, text: [
+        `In fast jeder Kirche steht ein Becken aus Stein oder Metall, oft in der Nähe des Altars, manchmal auch am Eingang. Hier wird **getauft**. Der Pastor oder die Pastorin gießt dem Täufling dreimal Wasser über den Kopf und spricht dazu: „Ich taufe dich im Namen des Vaters und des Sohnes und des Heiligen Geistes.“ Damit gehört dieser Mensch zur Gemeinschaft der Christinnen und Christen.`,
+        `Die meisten werden als kleine Kinder getauft. Eltern und Paten versprechen dann, das Kind im Glauben zu begleiten. Wer größer ist, kann bei der **Konfirmation** selbst Ja dazu sagen. Eine neue Taufe braucht es dafür nicht. Nach christlichem Verständnis ist die Taufe eine Zusage Gottes, und die nimmt er nicht zurück. Deshalb erkennen viele Kirchen die Taufe gegenseitig an. Wer evangelisch getauft ist und später katholisch wird, muss nicht noch einmal ans Becken.`,
+        `Auch im Islam spielt Wasser eine große Rolle, aber es hat dort eine andere Aufgabe. Die Waschung vor dem Gebet macht niemanden zum Muslim. Sie bereitet auf das Gebet vor und gehört für viele zum täglichen Leben.`
+      ], woerter: [[`Täufling`, `der Mensch, der getauft wird`], [`Zusage`, `festes Versprechen`]] }
     },
     3: {
       raetsel: [
-        { titel: `Zakat, die Abgabe`, text: [
-          `Zakat ist eine der fünf Säulen. Wer genug besitzt, gibt einmal im Jahr einen festen Teil ab, meist 2,5 Prozent vom Ersparten.`,
-          [`So rechnet ihr`, `Teilt das Ersparte durch 100. Das ist ein Prozent. Nehmt das Ergebnis dann mal 2,5.`],
-          [`Beispiel`, `Von 1000 Euro sind 10 Euro ein Prozent. 2,5 Prozent sind dann 25 Euro.`]
-        ] },
-        { titel: `Die fünf Säulen`, text: [
-          `Fünf Pflichten tragen das Leben der Muslime wie Säulen ein Dach.`,
-          [`Schahada`, `Man bekennt: Es gibt keinen Gott außer Gott, und Mohammed ist sein Gesandter.`],
-          [`Salat`, `Man betet fünfmal am Tag.`],
-          [`Zakat`, `Man gibt einen Teil vom Ersparten ab.`],
-          [`Saum`, `Man fastet im Monat Ramadan.`],
-          [`Hadsch`, `Man pilgert einmal im Leben nach Mekka, wenn man es kann.`]
-        ] }
+        { titel: `Zakat, die Pflicht zu teilen`, text: [
+          `Im Koran stehen Gebet und Abgabe oft in einem Atemzug. Wer an Gott glaubt, soll nicht nur beten, sondern auch an Menschen denken, denen es schlechter geht. Diese Abgabe heißt **Zakat**. Das Wort hängt mit „reinigen“ und „wachsen“ zusammen. Dahinter steckt ein Gedanke: Besitz gehört am Ende Gott, und der Mensch verwaltet ihn nur. Wer davon abgibt, reinigt, was ihm bleibt.`,
+          `Zakat ist kein Almosen, das man nach Lust und Laune gibt. Sie ist Pflicht, allerdings nur für Menschen, die genug haben. Was jemand zum Leben braucht, zählt nicht mit. Berechnet wird sie vor allem von dem Geld, das man ein ganzes Jahr lang zurücklegen konnte. Nach der Tradition gibt man davon den **vierzigsten Teil** ab. In Prozent ausgedrückt sind das zweieinhalb von hundert. Für andere Güter, zum Beispiel für die Ernte, gelten eigene Regeln.`,
+          `Der Koran zählt auch auf, wem das Geld zusteht (Sure 9,60). Genannt werden unter anderem Arme, Verschuldete und Reisende in Not. In manchen Ländern sammelt der Staat die Zakat ein. In Deutschland entscheiden Muslime selbst, wem sie das Geld geben, oft über eine Moscheegemeinde oder ein Hilfswerk.`,
+          `Neben dieser Pflicht gibt es freiwillige Spenden. Sie heißen **Sadaqa**. Dafür ist keine Höhe festgelegt, und nach einem bekannten Ausspruch Mohammeds kann schon ein Lächeln eine Sadaqa sein.`
+        ], woerter: [[`Almosen`, `kleine Gabe für Arme`], [`verwalten`, `sich um etwas kümmern, das einem anderen gehört`], [`Verschuldete`, `Menschen, die anderen Geld schulden`]] },
+        { titel: `Fünf Säulen tragen ein Haus`, text: [
+          `Ein bekannter Ausspruch Mohammeds vergleicht den Islam mit einem Gebäude, das auf fünf Stützen steht. Man nennt sie die **fünf Säulen**. Gemeint sind keine Gegenstände und keine Regeln für das Aussehen, sondern fünf Dinge, die Gläubige tun.`,
+          `Am Anfang steht ein Satz. Muslime bezeugen, dass es keinen Gott gibt außer Gott und dass Mohammed sein Gesandter ist. Dieses Bekenntnis, die **Schahada**, wird Neugeborenen ins Ohr gesprochen, und viele möchten es auch als letzte Worte sagen. Wer es aus Überzeugung vor Zeugen spricht, wird Muslim. Das zweite ist **Salat**. Damit ist kein Essen gemeint, sondern das Gebet, zu dem sich Muslime fünfmal am Tag nach Mekka wenden.`,
+          `Zwei Säulen haben mit Verzicht zu tun. Bei der **Zakat** trennt man sich von einem Teil seines Geldes, damit andere davon leben können. Beim **Saum** verzichtet man im Monat Ramadan tagsüber auf Essen und Trinken. Die letzte Säule ist eine Reise: Zum **Hadsch** soll jeder einmal im Leben nach Mekka aufbrechen, vorausgesetzt, Gesundheit und Geld reichen dafür.`,
+          `Vieles, was Menschen von außen zuerst am Islam auffällt, kommt in dieser Aufzählung gar nicht vor. Manches davon ist Muslimen wichtig, anderes umstritten. Zu den Säulen zählt aber nur, was hier genannt ist.`
+        ], woerter: [[`bezeugen`, `öffentlich sagen, dass man von etwas überzeugt ist`], [`Gesandter`, `jemand, der mit einem Auftrag geschickt wird`]] }
       ],
-      kirche: { titel: `Geben in Moschee und Kirche`, text: [
-        [`Zakat`, `Das ist eine Pflicht. Der Anteil ist festgelegt, meist 2,5 Prozent vom Ersparten im Jahr.`],
-        [`Kollekte`, `So heißt das Geld, das im Gottesdienst gesammelt wird, oft in einem Korb am Ausgang. Sie ist freiwillig, und niemand schreibt einen Betrag vor.`]
-      ] }
+      kirche: { titel: `Die Kollekte`, text: [
+        `Schon die ersten christlichen Gemeinden haben füreinander gesammelt. Als die Menschen in Jerusalem in Not gerieten, bat **Paulus** die Gemeinden in Griechenland um Hilfe. Wie viel sie geben sollten, schrieb er nicht vor. Stattdessen heißt es in seinem Brief: „Ein jeglicher nach seiner Willkür, nicht mit Unwillen oder aus Zwang; denn einen fröhlichen Geber hat Gott lieb“ (2. Korinther 9,7).`,
+        `Daraus ist die **Kollekte** geworden. Das Wort kommt aus dem Lateinischen und bedeutet „Sammlung“. In vielen Gottesdiensten geht dafür ein Beutel oder ein Korb durch die Reihen. Oft steht auch einer am Ausgang, damit man beim Hinausgehen etwas hineinlegen kann. Vorher wird gesagt, wofür das Geld bestimmt ist, zum Beispiel für ein Kinderheim, für Geflüchtete oder für die eigene Gemeinde.`,
+        `Vergleicht man das mit der Zakat, fällt ein Unterschied auf. Dort ist der Anteil festgelegt, und wer genug besitzt, ist dazu verpflichtet. In den Korb am Kirchenausgang legt der eine einen Schein, die andere eine Münze, und manche gehen vorbei. Nachgefragt wird nicht.`
+      ], woerter: [[`ein jeglicher`, `altes Wort für „jeder“`], [`nach seiner Willkür`, `hier: wie er es selbst entscheidet`], [`Unwillen`, `Ärger, Widerwille`]] }
     },
     4: {
       raetsel: [
-        { titel: `Ein Fastentag im Ramadan`, text: [
-          `Wer fastet, isst und trinkt tagsüber nichts.`,
-          [`Beginn`, `Das Fasten beginnt mit der Morgendämmerung. Dann wird der Himmel langsam hell, aber die Sonne ist noch nicht zu sehen.`],
-          [`Ende`, `Das Fasten endet mit dem Sonnenuntergang. Danach essen viele gemeinsam.`]
-        ] },
-        { titel: `Wer fastet und wer nicht`, text: [
-          `Gesunde Erwachsene sollen im Ramadan fasten. Das Fasten soll aber niemandem schaden. Darum gibt es Ausnahmen.`,
-          [`Ausnahmen`, `Kleine Kinder, Kranke, Schwangere und Menschen auf Reisen müssen nicht fasten.`]
-        ] }
+        { titel: `Ein Tag im Ramadan`, text: [
+          `Es ist mitten in der Nacht, als in der Küche von Familie Demir das Licht angeht. Es gibt Brot, Käse, Eier und viel Wasser. Diese Mahlzeit heißt **Suhur**, und sie muss bis zum nächsten Abend reichen. Emirs Vater schaut immer wieder aus dem Fenster und auf die Uhr. Draußen ist der Himmel noch schwarz. Bald wird am Horizont ein schmaler heller Streifen zu sehen sein, lange bevor die Sonne selbst auftaucht. Der Koran beschreibt diesen Moment mit einem Bild: Man soll essen und trinken, bis man einen weißen Faden von einem schwarzen unterscheiden kann (Sure 2,187). Danach rührt die Familie nichts mehr an, auch kein Wasser.`,
+          `Die Regel gilt den ganzen Tag, in der Schule genauso wie auf der Arbeit. Am schwersten sei der Nachmittag, sagt Emir. Aber er fühle sich dann auch mit Menschen verbunden, die nicht freiwillig hungern. Viele Muslime versuchen in diesem Monat außerdem, nicht zu streiten, mehr zu beten und mehr zu spenden.`,
+          `Am Abend sitzen alle um den gedeckten Tisch, aber noch greift niemand zu. Erst wenn die Sonne ganz hinter dem Horizont verschwunden ist, nehmen sie eine Dattel und einen Schluck Wasser. Dieses Essen heißt **Iftar**. Oft kommen Verwandte, Freunde oder Nachbarn dazu, und es wird bis in die Dunkelheit gegessen und erzählt.`,
+          `Weil der islamische Kalender dem Mond folgt, wandert der Ramadan durch das Jahr. Fällt er bei uns in den Juni, sind die Fastentage sehr lang. Im Dezember sind sie viel kürzer.`
+        ], woerter: [[`Horizont`, `Linie, an der sich Himmel und Erde zu berühren scheinen`]] },
+        { titel: `Fasten soll niemandem schaden`, text: [
+          `Das Fasten im Ramadan ist eine der fünf Säulen. Trotzdem fasten nicht alle Muslime. Schon der Koran nennt Ausnahmen, und er begründet sie: Gott will es den Menschen leicht machen und nicht schwer (Sure 2,185).`,
+          `Ausdrücklich genannt werden dort zwei Gruppen. Wer **krank** ist, soll sich nicht zusätzlich belasten. Und wer **auf Reisen** ist, hat schon genug Mühe, denn eine Reise dauerte früher oft Wochen und führte durch große Hitze. Beide können die Tage später nachholen, wenn es ihnen besser geht oder sie wieder zu Hause sind.`,
+          `Islamische Gelehrte haben diesen Gedanken weitergeführt. Wenn Fasten die Gesundheit gefährdet, muss man es nicht tun. Das gilt zum Beispiel für Frauen, die ein Kind erwarten oder stillen, und für sehr alte Menschen. Wer dauerhaft nicht fasten kann, soll stattdessen Bedürftigen zu essen geben, wenn das Geld dafür reicht. Auch **Kinder** sind noch nicht verpflichtet. Manche probieren es aus und fasten einen halben Tag oder nur am Wochenende, weil sie dazugehören möchten.`,
+          `Für alle anderen gilt die Pflicht, egal ob sie studieren, arbeiten oder zu Hause sind. Am Ende des Monats feiern dann alle gemeinsam das **Fest des Fastenbrechens**. Bei uns heißt es oft Zuckerfest, weil die Kinder Süßigkeiten bekommen.`
+        ], woerter: [[`Bedürftige`, `Menschen, denen das Nötigste fehlt`], [`verpflichtet`, `etwas tun müssen`]] }
       ],
-      kirche: { titel: `Fasten bei Christen und Muslimen`, text: [
-        [`Fastenzeit vor Ostern`, `Viele Christen verzichten in diesen Wochen auf etwas Bestimmtes, zum Beispiel auf Süßes. Alles andere essen sie weiter. Die Farbe dieser Zeit ist Violett.`],
-        [`Ramadan`, `Wer fastet, isst und trinkt von der Morgendämmerung bis zum Sonnenuntergang nichts.`]
-      ] }
+      kirche: { titel: `Die Fastenzeit der Christen`, text: [
+        `Auch das Christentum kennt eine Zeit des Fastens. Sie beginnt am Aschermittwoch und dauert bis Ostern. In diesen Wochen denken Christinnen und Christen an das Leiden und Sterben Jesu. In der evangelischen Kirche heißt sie deshalb **Passionszeit**. Rechnet man die Sonntage heraus, sind es vierzig Tage. So lange war Jesus nach der Bibel in der Wüste und fastete.`,
+        `Im Mittelalter gab es dafür strenge Vorschriften, vor allem durfte man kein Fleisch essen. Martin Luther fand, dass man sich mit Fasten bei Gott nichts verdienen kann. Jeder solle selbst entscheiden, ob es ihm hilft. Heute suchen sich viele etwas aus, das ihnen im Alltag sehr wichtig geworden ist, zum Beispiel Schokolade, das Handy oder das Fernsehen. Darauf verzichten sie bis Ostern, **alles andere** bleibt, wie es ist. Gefrühstückt und zu Mittag gegessen wird also weiterhin.`,
+        `In der Kirche erkennt man diese Zeit an einer Farbe. Die Tücher an Altar und Kanzel heißen **Paramente**, und ihre Farbe wechselt mit dem Kirchenjahr. Weiß steht für die großen Christusfeste, Grün für die Zeiten ohne besonderes Fest. In den Wochen vor Ostern und im Advent hängt dort Violett, die Farbe des Nachdenkens und der Vorbereitung.`
+      ], woerter: [[`Passion`, `Leidensgeschichte Jesu`]] }
     },
     5: {
       raetsel: [
-        { titel: `Die Gebetsrichtung`, text: [
-          `Muslime beten in Richtung der Kaaba. Sie steht in der Stadt Mekka in Saudi-Arabien.`,
-          [`Himmelsrichtungen auf der Karte`, `Oben ist Norden, rechts Osten, unten Süden und links Westen. Was rechts unten liegt, liegt im Südosten.`],
-          [`So findet ihr die Richtung`, `Sucht auf der Karte Schleswig-Holstein und dann Mekka. Überlegt, wohin ihr von uns aus gehen müsstet.`]
-        ] },
-        { titel: `Die Pilgerfahrt nach Mekka`, text: [
-          [`Vor Mekka`, `Die Pilger ziehen weiße Gewänder an. So sehen alle gleich aus.`],
-          [`Kaaba`, `Sie gehen siebenmal um das würfelförmige Gebäude herum.`],
-          [`Safa und Marwa`, `Zwischen diesen zwei Hügeln laufen sie siebenmal hin und her. Sie denken an Hagar, die Wasser für ihren Sohn suchte.`],
-          [`Ebene Arafat`, `Dort bleiben sie bis zum Abend und beten.`],
-          [`Mina`, `Sie werfen kleine Steine auf Säulen. Die Steine gelten dem Teufel.`]
-        ] },
-        { titel: `Das Wort für Gott`, text: [
-          [`Arabisch`, `In dieser Sprache ist der Koran geschrieben. Muslime und arabische Christen sagen Allah.`],
-          [`Maltesisch`, `Die Sprache stammt vom Arabischen ab. Katholiken auf Malta sagen Alla, ohne h am Ende.`],
-          [`Hebräisch`, `In dieser Sprache ist fast das ganze Alte Testament geschrieben. Dort steht Elohim.`],
-          [`Aramäisch`, `Das war die Sprache Jesu. Gott heißt dort Elaha.`]
+        { titel: `Alle schauen zur Kaaba`, text: [
+          `Wenn Muslime beten, stellen sie sich in eine bestimmte Richtung. Sie heißt **Qibla** und führt zur Kaaba, dem würfelförmigen Heiligtum in **Mekka** in Saudi-Arabien. Das war nicht immer so. In der ersten Zeit wandten sich die Muslime nach Jerusalem. Erst in Medina, etwa anderthalb Jahre nach der Auswanderung, wurde Mekka die neue Gebetsrichtung.`,
+          `Muslime beten die Kaaba nicht an. Sie ist für sie ein gemeinsamer Mittelpunkt. Von oben betrachtet bilden die Betenden auf der ganzen Welt große Kreise um diesen einen Punkt. Darum gibt es auch nicht die eine Himmelsrichtung für alle. In Marokko dreht man sich fast genau nach Osten, in Indonesien nach Nordwesten und in Südafrika nach Norden.`,
+          `Für uns in Norddeutschland hilft ein Blick auf die Landkarte. Wer von Schleswig-Holstein in gerader Linie nach Mekka fliegt, überquert unter anderem Österreich, den Balkan, das östliche Mittelmeer und Ägypten. Am Ende liegt das Ziel viel weiter unten auf der Karte als wir und zugleich ein ganzes Stück weiter rechts. Auf Karten ist Norden in der Regel oben.`,
+          `In einer Moschee muss niemand rechnen. Eine Nische in der Wand, der **Mihrab**, zeigt die Richtung an. Zu Hause oder auf Reisen helfen ein Kompass oder eine App.`
+        ], woerter: [[`Heiligtum`, `Ort, der Gläubigen heilig ist`], [`Nische`, `Vertiefung in einer Wand`]] },
+        { titel: `Der Hadsch, die große Pilgerfahrt`, text: [
+          `Jedes Jahr im letzten Monat des islamischen Kalenders kommen weit über eine Million Menschen nach Mekka. Noch vor der Stadt beginnt für sie eine besondere Zeit. Sie legen ihre Alltagskleidung ab. Die Männer hüllen sich in zwei einfache **weiße Tücher** ohne Nähte, auch viele Frauen tragen schlichtes Weiß. Ob jemand Millionen besitzt oder Taxi fährt, ist nun nicht mehr zu sehen.`,
+          `Im Hof der großen Moschee steht das Gebäude, zu dem sich Muslime sonst aus der Ferne wenden. Jetzt sind die Pilger ganz nah. Sieben Runden gehen sie gegen den Uhrzeigersinn darum herum. Danach folgen sie den Spuren einer Frau: Nach islamischer Überlieferung suchte **Hagar** hier verzweifelt nach Wasser für ihren kleinen Sohn Ismail und rannte dabei zwischen den Hügeln **Safa und Marwa** hin und her. Siebenmal legen die Pilger diese Strecke zurück. Heute verläuft sie in einer langen, kühlen Halle.`,
+          `Der wichtigste Tag findet außerhalb der Stadt statt. Auf der weiten Ebene **Arafat** bleiben die Pilger vom Mittag an, bis die Sonne untergeht. Sie beten und bitten Gott um Vergebung. Viele denken dabei an den Tag, an dem jeder Mensch vor Gott stehen wird.`,
+          `Auf dem Rückweg machen sie in **Mina** halt, einem Tal, in dem Tausende weiße Zelte stehen. Dort soll der Teufel versucht haben, Ibrahim von seinem Gehorsam gegen Gott abzubringen. Drei Säulen erinnern daran, und gegen sie werfen die Pilger kleine Steine. Zur selben Zeit feiern Muslime auf der ganzen Welt das Opferfest.`
+        ], woerter: [[`Pilger`, `Menschen, die aus religiösen Gründen zu einem heiligen Ort reisen`], [`Gehorsam`, `wenn man tut, was einem aufgetragen ist`]] },
+        { titel: `Ein Wort, viele Sprachen`, text: [
+          `Mariam wohnt in Beirut, der Hauptstadt des Libanon. Mitten in ihrer Stadt stehen eine große Moschee und eine Kirche direkt nebeneinander. Mariam geht sonntags in die Kirche, denn sie ist Christin. Ihre Sprache ist Arabisch. Wenn sie betet, sagt sie „**Allah**“. In ihrer Bibel steht dieses Wort auch.`,
+          `„Allah“ ist nämlich einfach das arabische Wort für „Gott“. Wahrscheinlich ist es aus „al-ilah“ entstanden, das heißt „der Gott“. Christen in Arabien haben es schon benutzt, bevor es den Islam gab.`,
+          `Auf der Insel Malta klingt es fast genauso. Die Menschen dort sind meist katholisch und ihre Sprache, das Maltesische, stammt vom Arabischen ab. Sie beten zu „**Alla**“.`,
+          `Auch in der Bibel gibt es ähnliche Wörter. Das Alte Testament wurde fast ganz auf Hebräisch geschrieben, Gott heißt dort oft „**Elohim**“. Jesus sprach Aramäisch. In dieser Sprache sagt man „**Elaha**“. Arabisch, Hebräisch und Aramäisch sind miteinander verwandt, deshalb klingen die Wörter so ähnlich.`,
+          `Muslime sagen überall auf der Welt „Allah“, auch wenn sie zu Hause Türkisch, Deutsch oder Indonesisch sprechen. Ihr heiliges Buch, der Koran, ist auf Arabisch geschrieben, und auch die täglichen Pflichtgebete sprechen sie auf Arabisch. Manche sagen auf Deutsch aber auch „Gott“.`
         ] }
       ],
-      kirche: { titel: `Zwei Räume, zwei Richtungen`, text: [
-        [`Gebetsraum der Moschee`, `Der Boden ist frei zum Beten. Eine Nische zeigt nach Mekka. Auch eine Kanzel, Lampen und den Koran gibt es hier.`],
-        [`Kirche`, `Die Gemeinde sitzt auf Bänken. Vorn steht der Altar mit dem Kreuz. Dazu kommen Taufbecken und Orgel.`],
-        [`Osten`, `Im Osten geht die Sonne auf. Das Licht am Morgen erinnert Christen an die Auferstehung Jesu. Viele alte Kirchen zeigen darum nach Osten.`]
-      ] }
+      kirche: { titel: `Räume, die in eine Richtung zeigen`, text: [
+        `Wer aus einer Moschee in eine Kirche kommt, bemerkt schnell, wie voll der Raum ist. Im Gebetsraum der Moschee liegt fast nur ein Teppich, denn beim Beten braucht jeder Platz, um sich niederzuwerfen. Eine evangelische oder katholische Gemeinde dagegen sitzt beim Zuhören und Singen in **Bankreihen**. Begleitet wird sie meist von einer **Orgel**. In der Moschee singt kein Chor, und es spielt kein Instrument. Der Koran wird mit der Stimme vorgetragen.`,
+        `Alle Bänke sind auf den **Altar** ausgerichtet, den Tisch, an dem das Abendmahl gefeiert wird. Auf ihm oder über ihm sieht man ein Kreuz. In der Nähe steht das Becken für die Taufe. Für all das gibt es in der Moschee kein Gegenstück. Eine erhöhte Stelle für die Predigt, ein heiliges Buch und schöne Fenster findet man dagegen in beiden Räumen.`,
+        `Viele alte Kirchen haben noch eine Gemeinsamkeit mit der Moschee: Sie wurden nach einer Himmelsrichtung gebaut. Der Altar liegt am östlichen Ende. Feiert die Gemeinde früh am Tag Gottesdienst, scheint ihr das erste Licht entgegen. Nach den Evangelien fanden die Frauen das Grab Jesu am frühen Morgen leer, „da die Sonne aufging“ (Markus 16,2). Das wiederkehrende Licht wurde so zum Zeichen für die **Auferstehung**.`
+      ], woerter: [[`Gegenstück`, `etwas, das auf der anderen Seite dieselbe Aufgabe hat`]] }
     },
     6: {
       raetsel: [
-        { titel: `Was die Namen bedeuten`, text: [
-          [`Der König`, `Gott herrscht über alles.`],
-          [`Der Allhörende`, `Gott hört alles, auch das Leiseste.`],
-          [`Der Schöpfer`, `Gott hat die ganze Welt gemacht.`],
-          [`Der Ewige`, `Gott war schon immer da und wird immer da sein.`],
-          [`Der Vergebende`, `Gott verzeiht Menschen, die etwas bereuen.`],
-          [`Der Gerechte`, `Gott sorgt dafür, dass jeder bekommt, was ihm zusteht.`]
-        ] },
-        { titel: `Drei Gruppen von Namen`, text: [
-          [`Gott ist mächtig`, `Diese Namen erzählen von Kraft und Herrschaft.`],
-          [`Gott ist gut`, `Diese Namen erzählen, dass Gott hilft, verzeiht und den Menschen nah ist.`],
-          [`Gott weiß alles`, `Diese Namen erzählen, dass Gott nichts entgeht. Er sieht, hört und kennt alles.`],
-          [`Barmherzig`, `Barmherzig ist, wer Mitleid hat, hilft und verzeiht.`],
-          [`Gütig`, `Gütig ist, wer freundlich ist und es gut mit anderen meint.`]
-        ] },
-        { titel: `Die 99 Namen und der Name der Christen`, text: [
-          [`Im Islam`, `Die 99 Namen erzählen, wie Gott ist und was er tut. Er erschafft, er vergibt, er ist barmherzig. Gott ist einzig. Er hat keine Kinder und keine Familie.`],
-          [`Im Christentum`, `Christen nennen Jesus Gottes Sohn. Ihr wichtigstes Gebet ist das Vaterunser.`]
-        ] }
+        { titel: `Gott beim Namen rufen`, text: [
+          `„Gott hat die schönsten Namen. Ruft ihn damit an!“ So lässt sich ein Satz aus dem Koran wiedergeben (Sure 7,180). Nach der Überlieferung sind es **99 Namen**. Sie sind keine Vornamen, sondern beschreiben, wie Menschen Gott erfahren. Viele Muslime wählen beim Beten den Namen, der zu dem passt, was sie gerade erleben.`,
+          `Wer etwas getan hat, das ihm leidtut, muss die Schuld nicht für immer mit sich herumtragen. Nach islamischem Glauben verzeiht Gott gern, wenn jemand ehrlich bereut und den Schaden wiedergutmacht. Wem dagegen Unrecht geschehen ist, der hofft auf einen Gott, der nicht wegsieht. Vor ihm zählt nicht, wer reich ist oder die besseren Beziehungen hat. Am Ende bekommt jeder, was ihm zusteht.`,
+          `Andere Namen haben mit dem Staunen zu tun. Berge, Meere und Sterne sind für Muslime Zeichen, die auf ihren Ursprung hinweisen. Nichts davon ist von selbst da. Und weil alles in der Welt einmal angefangen hat und einmal aufhört, nennen sie Gott auch den, für den das nicht gilt: Er hat keinen Anfang und kein Ende.`,
+          `Manche Namen klingen nach Macht, etwa wie der Titel eines Herrschers. Andere klingen nach Nähe. Auch wer flüstert oder nur in Gedanken betet, kann darauf vertrauen, dass kein Wort verloren geht. Viele benutzen dabei eine **Gebetskette** und gehen mit den Fingern von Perle zu Perle.`
+        ], woerter: [[`bereuen`, `etwas Falsches ehrlich bedauern`], [`Ursprung`, `das, woraus etwas entstanden ist`]] },
+        { titel: `Ordnung in 99 Namen`, text: [
+          `Islamische Gelehrte haben früh versucht, die vielen Namen zu ordnen. Eine alte Einteilung unterscheidet die Namen der **Majestät** und die Namen der **Schönheit**. Zur Majestät zählt alles, was Gottes Größe zeigt. Vor dieser Kraft wird der Mensch klein, denn niemand herrscht über Gott und niemand kann ihn aufhalten. Solche Namen sollen Ehrfurcht wecken.`,
+          `Die Namen der Schönheit erzählen von einer anderen Seite. Hier geht es darum, wie Gott sich den Menschen zuwendet. Er hat Mitleid, er hilft, er verzeiht, und er steht zu ihnen wie jemand, auf den man sich verlassen kann. Fast jede Sure des Korans beginnt mit zwei Namen aus dieser Gruppe: „Im Namen Gottes, des Erbarmers, des Barmherzigen“.`,
+          `Einige Namen passen in keine der beiden Gruppen richtig hinein. Sie handeln davon, dass Gott nichts verborgen bleibt. Er nimmt wahr, was laut und was leise geschieht, was sichtbar ist und was jemand nur denkt. Man kann daraus eine **dritte Gruppe** bilden. Für die einen ist sie tröstlich, für andere eher eine Mahnung.`,
+          `Eine solche Ordnung ist eine Hilfe zum Nachdenken und kein Gesetz. Der Theologe Abu Hamid al-Ghazali schrieb schon vor über 900 Jahren ein ganzes Buch über die Namen. Er warnte davor zu glauben, man habe Gott verstanden, wenn man seine Namen aufzählen kann.`
+        ], woerter: [[`Majestät`, `Größe und Würde, wie bei einem Herrscher`], [`Ehrfurcht`, `tiefer Respekt`], [`Mahnung`, `ernste Erinnerung`]] },
+        { titel: `Der Eine`, text: [
+          `Eine der kürzesten Suren im Koran ist die Sure 112. Viele Muslime können sie auswendig, denn sie fasst zusammen, was ihnen am wichtigsten ist: Gott ist ein **Einziger**. Er hat niemanden gezeugt und wurde von niemandem gezeugt, und nichts ist ihm gleich. Die Lehre von der Einheit Gottes heißt **Tauhid**.`,
+          `Die 99 Namen passen zu dieser Lehre. Sie sagen, was Gott tut und wie er ist, zum Beispiel dass er erschafft, vergibt oder Mitleid hat. Namen, die an eine Familie denken lassen, kommen darin nicht vor. Wer so von Gott spricht, stellt ihm nach muslimischem Verständnis andere an die Seite. Das ginge gegen das Bekenntnis, dass es keinen Gott außer Gott gibt.`,
+          `Im Christentum ist das anders. Jesus sprach Gott mit dem aramäischen Wort „Abba“ an, wie ein Kind, das zu Hause jemanden ruft. Als seine Jünger wissen wollten, wie sie beten sollen, lehrte er sie das Gebet, das bis heute in jedem Gottesdienst gesprochen wird. Schon seine ersten beiden Worte zeigen, wie Christinnen und Christen sich Gott vorstellen: nicht nur als mächtig, sondern als jemanden, zu dem sie gehören wie Kinder.`,
+          `An dieser Stelle unterscheiden sich die beiden Religionen deutlich, obwohl sie sonst viele Namen und Bilder für Gott teilen.`
+        ], woerter: [[`zeugen`, `Vater eines Kindes werden`], [`Jünger`, `Menschen, die mit Jesus unterwegs waren und von ihm lernten`]] }
       ],
-      kirche: { titel: `Bilder für Gott`, text: [
-        [`Hirte`, `Er führt seine Schafe zu Gras und Wasser und passt auf sie auf. Dabei trägt er einen Stab.`],
-        [`Burg`, `Sie schützt vor Gefahr.`],
-        [`Licht`, `Es zeigt im Dunkeln den Weg.`],
-        [`Namen und Bilder`, `Der Islam kennt 99 schöne Namen, die Bibel viele Bilder. Jeder Name und jedes Bild zeigt nur eine Seite von Gott. Vater nennen ihn nur Christen.`]
-      ] }
+      kirche: { titel: `Bilder für den Unsichtbaren`, text: [
+        `Die Bibel verbietet, sich von Gott ein Bild zu machen und es anzubeten (2. Mose 20,4). Trotzdem ist sie voller Bilder, allerdings aus Worten. Besonders viele stehen in den **Psalmen**, den Liedern und Gebeten des Alten Testaments. Wer Angst hatte, verglich Gott mit einer Festung, in die kein Feind hineinkommt. Wer nicht weiterwusste, sprach von einer Lampe auf einem dunklen Weg.`,
+        `Der bekannteste ist **Psalm 23**: „Er weidet mich auf einer grünen Aue und führet mich zum frischen Wasser.“ Im trockenen Bergland Israels war das lebenswichtig. Wer eine Schafherde hatte, musste wissen, wo es Quellen gab, und ging den Tieren voraus. Mit einem langen Stock hielt er wilde Tiere fern und holte Schafe zurück, die sich verlaufen hatten. Im Psalm heißt es dazu: „Dein Stecken und dein Stab trösten mich.“`,
+        `Keines dieser Bilder ist wörtlich gemeint, denn Gott ist weder aus Stein noch hat er Schafe. Jedes hebt nur etwas hervor. Darum braucht die Bibel so viele, und sie widersprechen einander nicht. Muslimische Gelehrte sagen über die 99 Namen etwas Ähnliches: Sie helfen, von Gott zu sprechen, aber er ist immer größer als das, was Menschen über ihn sagen.`
+      ], woerter: [[`Aue`, `saftige Wiese am Wasser`], [`Stecken`, `altes Wort für einen kräftigen Stock`]] }
     },
     7: {
       raetsel: [
-        { titel: `Mohammeds Leben`, text: [
-          `Mohammed wird um 570 in Mekka geboren. Um 595 heiratet er Chadidscha. Im Jahr 610 empfängt er nach dem Glauben der Muslime die erste Offenbarung. In Mekka bekommt er viele Gegner. Darum wandert er 622 nach Medina aus. Acht Jahre später, 630, kehrt er nach Mekka zurück. 632 stirbt er in Medina.`,
-          [`Hidschra`, `So heißt die Auswanderung nach Medina. Mit ihr beginnt die islamische Zeitrechnung.`]
-        ] },
-        { titel: `Prophet und Politiker`, text: [
-          [`Ein Prophet`, `Er gibt weiter, was er als Gottes Wort versteht. Er ruft Menschen zum Glauben und zum Gebet. Mohammed lehrt: Es gibt nur einen Gott. Figuren von anderen Göttern lehnt er ab.`],
-          [`Ein Politiker`, `Er regelt das Zusammenleben in der Stadt. Er schließt Verträge, schlichtet Streit und entscheidet über Krieg und Frieden.`]
-        ] }
+        { titel: `Ein Kalender beginnt mit einer Flucht`, text: [
+          `Der islamische Kalender zählt nicht von Mohammeds Geburt an. Er beginnt mit einem Aufbruch: 622 verlässt Mohammed mit seinen Anhängern seine Heimatstadt und zieht nach Yathrib, das später **Medina** heißt. Diese Auswanderung nennt man **Hidschra**. Wie kam es dazu?`,
+          `Als Mohammed Mekka verlässt, ist er etwas über fünfzig Jahre alt. Zur Welt gekommen ist er dort um das Jahr 570. Seine Eltern verliert er früh. Ein Onkel nimmt ihn auf, und mit ihm reist er in Karawanen durch die Wüste. Die Leute nennen ihn „al-Amin“, den Zuverlässigen. Das fällt auch **Chadidscha** auf, einer reichen Kaufmannswitwe, für die er arbeitet. Sie macht ihm einen Antrag, und er sagt Ja. Da ist er etwa 25.`,
+          `Fünfzehn Jahre lang führt er das Leben eines angesehenen Kaufmanns. Oft zieht er sich zum Nachdenken in eine Höhle am Berg **Hira** zurück. Dort empfängt er nach dem Glauben der Muslime zum ersten Mal Worte von Gott. Von da an spricht er öffentlich gegen die vielen Götter der Stadt und für die Armen. Die mächtigen Kaufleute bekämpfen ihn. Nach zwölf Jahren kann er nicht mehr bleiben.`,
+          `Acht Jahre dauert es, bis er seine Heimat wiedersieht. Diesmal kommt er mit einem großen Heer, und die Stadt ergibt sich fast ohne Kampf. Wohnen bleibt er trotzdem in der Stadt, die ihn aufgenommen hat. Zwei Jahre später stirbt er dort an einer Krankheit.`
+        ], woerter: [[`Witwe`, `Frau, deren Mann gestorben ist`], [`Karawane`, `Gruppe von Händlern, die mit Kamelen reist`]] },
+        { titel: `Der Prophet regiert eine Stadt`, text: [
+          `Im Jahr 622 zieht Mohammed mit seinen Anhängern nach Yathrib. Yathrib ist eine grüne Oase. Später nennt man sie **Medina**, das heißt „die Stadt“, gemeint ist die Stadt des Propheten.`,
+          `In Yathrib sind arabische Stämme seit Jahren zerstritten. Mohammed soll zwischen ihnen vermitteln. Er schließt einen Vertrag, an den sich alle halten sollen, auch die jüdischen Stämme. Neben seinem Haus entsteht eine einfache Moschee. Hier leitet er das Gebet, gibt weiter, was er als Gottes Wort versteht, und entscheidet Streitfälle.`,
+          `Doch es bleibt nicht friedlich. Mohammeds Leute überfallen Karawanen aus Mekka, und Mekka schickt Heere. Mehrere Jahre lang wird gekämpft. Auch mit den jüdischen Stämmen kommt es zum Bruch. Zwei Stämme werden vertrieben. Die Männer eines dritten Stammes werden nach islamischen Berichten hingerichtet.`,
+          `630 zieht Mohammed mit einem großen Heer nach Mekka. Die Stadt ergibt sich fast ohne Kampf, und die meisten Gegner lässt er am Leben. Er entfernt die Götterfiguren aus der Kaaba. Von nun an ist sie nur noch dem einen Gott geweiht.`,
+          `Zwei Aufgaben liegen hier in einer Hand. Ein **Prophet** versteht sich als Bote. Er spricht im Auftrag Gottes und will, dass Menschen richtig glauben und beten. Ein **Politiker** muss dafür sorgen, dass verschiedene Gruppen zusammenleben können, und er entscheidet, wie sich eine Stadt gegen andere behauptet. Bei Mohammed gehört beides oft zusammen, und nicht immer lässt es sich sauber trennen.`
+        ], woerter: [[`Oase`, `Stelle in der Wüste, an der es Wasser und Pflanzen gibt`], [`vermitteln`, `Streitenden helfen, sich zu einigen`], [`geweiht`, `für Gott bestimmt`]] }
       ],
-      kirche: { titel: `Predigt in Moschee und Kirche`, text: [
-        [`Minbar`, `So heißt die Kanzel in der Moschee. Hier predigt der Imam beim gemeinsamen Gebet am Freitag.`],
-        [`Kanzel`, `Das ist der erhöhte Platz für die Predigt in der Kirche. Die meisten Gottesdienste sind am Sonntag.`],
-        [`Altar`, `Hier wird gebetet und Abendmahl gefeiert.`]
-      ] }
+      kirche: { titel: `Wo und wann gepredigt wird`, text: [
+        `Eine Predigt soll jeder verstehen können, auch in der letzten Reihe. Bevor es Mikrofone gab, half nur eines: Wer sprach, musste höher stehen als alle anderen. In vielen Kirchen führt deshalb eine kleine Treppe zu einem Platz mit Brüstung, der **Kanzel**. Seit der Reformation ist sie in evangelischen Kirchen besonders wichtig. Martin Luther wollte, dass die Menschen Gottes Wort hören und verstehen. Am Altar dagegen wird gebetet und Abendmahl gefeiert.`,
+        `In der Moschee gibt es eine Treppe, die einer Kanzel sehr ähnlich sieht. Sie heißt **Minbar**. Schon Mohammed soll zum Sprechen auf einige Stufen gestiegen sein. Der **Imam** bleibt meist nicht ganz oben stehen, denn die höchste Stufe lässt man aus Respekt vor dem Propheten frei.`,
+        `Unterschiedlich ist der Tag. Für Christen ist der erste Tag der Woche entscheidend, weil Jesus nach den Evangelien an diesem Tag auferstanden ist. In Deutschland ist er gesetzlich geschützt, und die Geschäfte bleiben geschlossen. Das gemeinsame Mittagsgebet der Muslime mit der Predigt findet zwei Tage vorher statt. Der Koran ruft dazu auf, dann den Handel ruhen zu lassen (Sure 62,9). Weil es bei uns ein normaler Arbeitstag ist, müssen viele dafür ihre Pause nutzen.`
+      ], woerter: [[`Brüstung`, `halbhohe Mauer oder Wand zum Festhalten`], [`Imam`, `Leiter des Gebets in der Moschee`]] }
     },
     8: {
       raetsel: [
-        { titel: `Wie der Koran entstand`, text: [
-          `Muslime erzählen: Mohammed zieht sich zum Nachdenken in eine Höhle am Berg Hira zurück. Dort erscheint ihm der Engel Gabriel und befiehlt: „Lies!“ Zitternd kommt Mohammed nach Hause. Seine Frau Chadidscha glaubt ihm als Erste.`,
-          `Dann trägt er die Worte in Mekka vor, und viele lernen sie auswendig. Papier ist selten. Darum halten Schreiber die Worte auf Knochen und Leder fest. Nach Mohammeds Tod werden sie zu einem Buch gesammelt.`
-        ] },
-        { titel: `Personen in Koran und Bibel`, text: [
-          `Viele Personen kommen in beiden Büchern vor. Ihre Namen klingen oft ähnlich.`,
-          [`Ibrahim`, `der Stammvater, auf den sich Juden, Christen und Muslime berufen`],
-          [`Musa`, `Er führte sein Volk aus Ägypten.`],
-          [`Maryam und Isa`, `Sie ist die Mutter, er ist ihr Sohn. Im Islam ist er ein Prophet.`],
-          [`Nuh`, `Er baute ein großes Schiff.`],
-          [`Dschibril`, `der Engel, der Mohammed die Offenbarung brachte`]
-        ] },
-        { titel: `Bibel und Koran`, text: [
-          [`Die Bibel`, `Sie besteht aus 66 Büchern, geschrieben von vielen Menschen. Dazu gehören die Briefe von Paulus. Sie erzählt, wie Jesus am Kreuz stirbt.`],
-          [`Der Koran`, `Er hat 114 Suren auf Arabisch. Die langen stehen vorn, die kurzen hinten. Er erzählt, wie Maria ihr Kind unter einer Palme bekommt.`],
-          [`In beiden Büchern`, `Von Adam, Noah und Josef erzählen Bibel und Koran.`]
-        ] }
+        { titel: `Das Buch, das man zuerst hörte`, text: [
+          `Mekka ist um das Jahr 600 eine Handelsstadt. Mohammed zieht sich oft aus dem Lärm zurück, in eine Höhle am Berg **Hira**. Dort geschieht 610 etwas, das alles verändert. So erzählen es Muslime: Der Engel Gabriel erscheint ihm und befiehlt: „Lies!“ Mohammed erschrickt, läuft nach Hause und zittert am ganzen Körper. **Chadidscha**, seine Frau, hört ihm zu. Sie ist die Erste, die ihm glaubt.`,
+          `Muslime glauben, dass Mohammed von da an über gut zwanzig Jahre hinweg immer wieder Worte von Gott empfing, erst in Mekka, dann in Medina. Er trug sie vor, auch auf den Plätzen seiner Heimatstadt. Seine Anhänger lernten sie auswendig. Das war damals nichts Besonderes, denn nur wenige konnten lesen, und auch Gedichte und Geschichten gab man mündlich weiter.`,
+          `Damit nichts verloren ging, hielten Schreiber die Worte zusätzlich fest. Papier kannte man in Arabien noch nicht. Sie nahmen, was da war: flache Knochen, Leder und Palmzweige. Solange Mohammed lebte, kamen immer neue Worte hinzu. Ein fertiges **Buch** konnte es deshalb erst nach 632 geben, dem Jahr, in dem er starb.`,
+          `Der Name erinnert bis heute an den Anfang. „Koran“ kommt vom arabischen „Qur’an“. Das heißt „Lesung“ oder „Vortrag“. Wer den ganzen Koran auswendig kann, wird Hafiz genannt, eine Frau Hafiza. Das heißt „Bewahrer“ und „Bewahrerin“.`
+        ], woerter: [[`mündlich`, `gesprochen, nicht aufgeschrieben`]] },
+        { titel: `Alte Bekannte im Koran`, text: [
+          `Wer die Bibel kennt und den Koran aufschlägt, trifft auf viele alte Bekannte. Ihre Namen klingen im Arabischen etwas anders, und auch die Geschichten unterscheiden sich in Einzelheiten.`,
+          `Da ist zum Beispiel **Nuh**. Er warnt die Menschen vor einer großen Flut, aber sie lachen ihn aus. Auf Gottes Befehl baut er ein Schiff, und nur wer mit an Bord geht, wird gerettet. Viele Generationen später lebt **Ibrahim**. Er zerschlägt die Götterfiguren in seiner Heimat, weil er nur noch an einen Gott glaubt. Juden, Christen und Muslime nennen ihn den Stammvater ihres Glaubens. **Musa** wächst am Hof des Pharaos in Ägypten auf. Später fordert er, dass der Herrscher sein Volk ziehen lässt. Als sie fliehen, teilt sich vor ihnen das Meer. Von keinem Propheten erzählt der Koran so oft wie von ihm.`,
+          `Nur eine einzige Frau wird im Koran mit Namen genannt: **Maryam**. Sogar eine ganze Sure trägt ihren Namen. Ein Engel kündigt ihr an, dass sie ein Kind bekommen wird, obwohl kein Mann sie berührt hat. Dieses Kind ist **Isa**. Er heilt Kranke und ruft die Menschen auf, Gott zu dienen. Für Muslime ist er einer der wichtigsten Propheten.`,
+          `Zwischen Gott und den Propheten steht ein Bote, der selbst kein Mensch ist. **Dschibril** bringt Mohammed die Worte des Korans. Auch in der Bibel überbringt er eine Botschaft, die ein Leben völlig verändert.`
+        ], woerter: [[`Stammvater`, `Mann, auf den sich viele Generationen zurückführen`], [`Generation`, `Menschen, die ungefähr zur selben Zeit leben`]] },
+        { titel: `Zwei heilige Schriften`, text: [
+          `Die **Bibel** ist eine kleine Bibliothek. In der Lutherbibel sind es 66 Bücher: Geschichten, Lieder, Briefe und Gesetze. Viele Menschen haben sie über viele Jahrhunderte geschrieben, auf Hebräisch, Aramäisch und Griechisch. Im Mittelpunkt des Neuen Testaments steht Jesus. Die vier Evangelien erzählen von seiner Geburt im Stall von Bethlehem, von seinem Leben, seinem Tod am Kreuz und seiner Auferstehung. Danach folgen Briefe, die der Apostel Paulus und andere an die ersten Gemeinden schickten.`,
+          `Der **Koran** entstand in gut zwanzig Jahren und auf Arabisch. Er besteht aus 114 Abschnitten, den **Suren**. Geordnet sind sie nicht nach der Zeit, sondern ungefähr nach der Länge, angefangen mit den langen. Der Koran erzählt weniger der Reihe nach, sondern erinnert, mahnt und lobt Gott. Muslime glauben: Hier spricht nicht Mohammed, sondern Gott selbst.`,
+          `Trotzdem begegnen einem im Koran viele Geschichten, die auch in der Bibel stehen. Er berichtet, wie Gott den ersten Menschen erschafft, wie Noah vor der Flut gerettet wird und wie Josef von seinen eifersüchtigen Brüdern in einen Brunnen geworfen wird.`,
+          `Manchmal weichen die Erzählungen voneinander ab. Bei Maria spielt im Koran kein Stall eine Rolle. Sie zieht sich allein an einen fernen Ort zurück und hält sich vor Schmerzen am Stamm einer Dattelpalme fest. Dort kommt ihr Sohn zur Welt. Auch über sein Ende sagt der Koran etwas anderes als die Evangelien: Er sei nicht gekreuzigt worden, sondern Gott habe ihn zu sich erhoben (Sure 4,157 und 158).`
+        ], woerter: [[`Evangelium`, `„gute Nachricht“, so heißen die vier Bücher über das Leben Jesu`], [`mahnen`, `ernst an etwas erinnern`]] }
       ],
-      kirche: { titel: `Heilige Bücher und Jesus`, text: [
-        [`Die Bibel`, `In der Kirche liegt sie meist vorn auf dem Altar, wo alle sie sehen.`],
-        [`Der Koran`, `Er liegt auf einem Buchständer, nicht auf dem Boden.`],
-        [`Jesus`, `Er kommt in beiden Büchern vor. Für Christen ist er Gottes Sohn. Im Koran heißt er Isa. Muslime verehren ihn als Propheten, wie Ibrahim und Musa.`]
-      ] }
+      kirche: { titel: `Isa und Jesus`, text: [
+        `In einer evangelischen Kirche liegt auf dem **Altar** meistens ein großes, aufgeschlagenes Buch. Es ist die Bibel, und ihr Platz ist kein Zufall. Alle Blicke gehen dorthin, und im Gottesdienst wird daraus vorgelesen. Auch der Koran wird mit Achtung behandelt. Viele Muslime waschen sich, bevor sie ihn anfassen, und er liegt erhöht auf einem Ständer.`,
+        `In beiden Büchern begegnet man Jesus. Der Koran nennt ihn **Isa** und spricht mit großer Hochachtung von ihm. Er wird von der Jungfrau Maryam geboren, heilt Kranke und erweckt mit Gottes Erlaubnis sogar Tote. Er steht in einer langen Reihe von Menschen, die Gott geschickt hat, damit sie an ihn erinnern. Zu dieser Reihe gehören auch Ibrahim und Musa, und mit Mohammed ist sie für Muslime abgeschlossen. Angebetet wird keiner von ihnen, denn das steht allein Gott zu.`,
+        `Christinnen und Christen gehen einen Schritt weiter. Sie glauben, dass Gott in Jesus selbst Mensch geworden ist und dass er nach seinem Tod am Kreuz auferstanden ist. Darum beten sie auch zu Jesus und nennen ihn **Gottes Sohn**. Manchmal wird der Unterschied so zusammengefasst: Für Christen zeigt sich Gott vor allem in einem Menschen, für Muslime vor allem in einem Buch.`
+      ], woerter: [[`Hochachtung`, `großer Respekt`]] }
     },
     9: {
       raetsel: [
-        { titel: `Was Christen und Muslime glauben`, text: [
-          [`Beide`, `Es gibt nur einen Gott. Er hat die Welt erschaffen, ist barmherzig und gerecht. Beide berufen sich auf Abraham.`],
-          [`Christen`, `Gott wird in Jesus Mensch. Sie sprechen von Vater, Sohn und Heiligem Geist.`],
-          [`Muslime`, `Gott hat keinen Sohn. Der Koran ist sein Wort.`]
-        ] },
-        { titel: `Der Islam auf einen Blick`, text: [
-          [`Personen`, `Jesus heißt im Koran Isa, Abraham heißt Ibrahim. Beide sind auch für Muslime wichtig.`],
-          [`Koran`, `Muslime glauben, dass er Gottes Wort ist. Mohammed hat es weitergegeben.`],
-          [`Ramadan`, `Gefastet wird am Tag, von der Morgendämmerung bis zum Sonnenuntergang.`],
-          [`Muslime weltweit`, `Die meisten leben in Asien, zum Beispiel in Indonesien und Pakistan. Araber sind nur ein kleiner Teil.`],
-          [`Kopftuch`, `Manche Musliminnen tragen eines, andere nicht.`],
-          [`Islam und Islamismus`, `Der Islam ist eine Religion. Islamismus ist eine politische Richtung, die sich auf ihn beruft.`],
-          [`Moschee`, `Viele Moscheen haben einen Turm, das Minarett. Nötig ist er nicht.`]
-        ] },
-        { titel: `Das Wort in den Zacken`, text: [
-          `Jede Station hat euch einen Buchstaben gebracht: B, N, C, A, A, R, H und N.`,
-          `Jeder Buchstabe wird genau einmal gebraucht. A und N gibt es zweimal.`,
-          `Denkt an die Moschee und die Kirche. Beide stehen in derselben Stadt.`
-        ] }
+        { titel: `Glauben Christen und Muslime an denselben Gott?`, text: [
+          `Drei Menschen haben auf diese Frage geantwortet.`,
+          `**Samira, 16, Muslimin:** „Ja. Es gibt doch nur einen Gott. Er hat die Welt erschaffen und schon zu Abraham, Mose und Jesus gesprochen. Christen beten zu ihm mit anderen Worten als ich. Aber zu wem sollten sie sonst beten?“`,
+          `**Herr Winterfeld, 58, Christ:** „Nein, das glaube ich nicht. Für mich zeigt sich Gott in Jesus. Er ist Vater, Sohn und Heiliger Geist. Im Koran steht dagegen, dass Gott keinen Sohn hat. Wenn das Wichtigste nicht stimmt, kann es nicht derselbe Gott sein.“`,
+          `**Frau Dr. Lang, 41, Religionswissenschaftlerin:** „Das kommt darauf an, wonach man fragt. Beide meinen den einen Gott, der alles geschaffen hat. Aber sie stellen ihn sich verschieden vor. Zwei Menschen können dieselbe Person kennen und trotzdem ganz Unterschiedliches von ihr erzählen.“`,
+          `Wer genau hinhört, findet in den Antworten Gemeinsames und Trennendes. In beiden Religionen beruft man sich auf **Abraham**, der im Koran Ibrahim heißt. Fast jede Sure beginnt damit, dass Gott barmherzig ist, und auch die Bibel nennt ihn immer wieder „barmherzig und gnädig“. Dass er am Ende gerecht urteilt, sagen beide Bücher ebenfalls.`,
+          `Die Wege trennen sich bei der Frage, wie Gott sich den Menschen zeigt. Christen feiern an Weihnachten, dass er selbst einer von ihnen geworden ist. Muslime sagen: Gott wird nicht Mensch, er spricht. Seine Worte sind für sie in dem Buch zu finden, das Mohammed weitergegeben hat.`
+        ], woerter: [[`Religionswissenschaft`, `Fach, das Religionen erforscht und vergleicht`], [`gnädig`, `voller Güte, auch wenn man sie nicht verdient hat`]] },
+        { titel: `Was viele über den Islam denken`, text: [
+          `Fast **zwei Milliarden Menschen** gehören zum Islam. Entstanden ist er in Arabien, doch schon lange leben dort nicht mehr die meisten Gläubigen. Die Länder mit den größten muslimischen Bevölkerungen liegen in Asien, darunter Indonesien und Pakistan. Nur etwa jeder fünfte Muslim auf der Welt spricht Arabisch als Muttersprache.`,
+          `So verschieden die Länder sind, so verschieden leben die Menschen. Beim **Kopftuch** zum Beispiel legen Musliminnen die Worte des Korans unterschiedlich aus. Für die eine gehört es selbstverständlich zum Glauben, für die andere nicht, und manche entscheiden sich im Lauf ihres Lebens um. Auch die Gebäude sehen nicht überall gleich aus. Die ersten Moscheen waren schlicht und kamen ohne Türme aus. **Minarette** baute man erst später, und auf viele Gemeinden in Deutschland weist nur ein Schild an der Tür hin.`,
+          `Gemeinsam ist den Muslimen der Glaube, dass im Koran Gott selbst spricht. Mohammed gilt als Überbringer, nicht als Verfasser. In dem Buch kommen auch Personen vor, die man aus der Bibel kennt, etwa Ibrahim und Isa. Gemeinsam ist vielen auch der **Ramadan**, in dem jeden Abend nach Sonnenuntergang wieder gegessen und getrunken wird.`,
+          `Oft wird der Islam mit dem **Islamismus** verwechselt. Damit ist eine politische Haltung gemeint. Ihre Anhänger wollen Staat und Gesellschaft nach ihrer eigenen, strengen Auslegung der Religion umformen, ein Teil von ihnen auch mit Gewalt. Die große Mehrheit der Muslime lehnt das ab. Unter islamistischer Gewalt leiden weltweit besonders viele Muslime selbst.`
+        ], woerter: [[`auslegen`, `erklären, wie etwas zu verstehen ist`], [`Verfasser`, `jemand, der einen Text geschrieben hat`]] },
+        { titel: `Tür an Tür`, text: [
+          `Rund fünfeinhalb Millionen Musliminnen und Muslime leben in Deutschland. Viele sind hier geboren und gehen hier zur Schule oder zur Arbeit. In vielen Städten liegen eine Moschee und eine Kirche nur wenige Straßen voneinander entfernt.`,
+          `Seit 1997 laden Moscheen jedes Jahr am 3. Oktober zum **Tag der offenen Moschee** ein. Das Datum ist mit Absicht gewählt, denn es ist der Tag der Deutschen Einheit. Die Gemeinden wollen zeigen, dass sie dazugehören. Man kann sich umsehen, Fragen stellen und Tee trinken. Auch Kirchengemeinden laden ein, etwa zum gemeinsamen Essen am Abend im Ramadan.`,
+          `Dabei muss niemand so tun, als wäre alles gleich. Ihr habt gesehen, was beide Religionen verbindet und worin sie sich unterscheiden. Man kann verschieden glauben und sich trotzdem über den Gartenzaun grüßen, ein Paket annehmen oder sich im Treppenhaus helfen.`,
+          `Genau dafür gibt es ein Wort. Seine acht Buchstaben habt ihr an den Stationen gesammelt, zwei von ihnen kommen doppelt vor.`
+        ], woerter: [[`Absicht`, `Plan, den man bewusst verfolgt`]] }
       ]
     }
   },
