@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1F5D66">
+<title>Karawane &amp; Basar (Probe)</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="probe.css">
+</head>
+<body>
+<canvas id="leinwand"></canvas><div class="rand"></div>
+
+<div class="stand oben"><b>Damaskus</b><span><span id="waren-1">6</span> Waren</span></div>
+<div id="gegner-hand" role="img"></div>
+<p id="meldung" role="status"></p>
+<p id="tippen" hidden>Tippt auf den Tisch, dann geht es schneller.</p>
+<div class="stand unten"><b>Eure Karawane</b><span><span id="waren-0">6</span> Waren</span></div>
+<div id="erklaerung" hidden><h2 id="karten-name"></h2><p id="karten-text"></p><button id="legen" class="knopf">Karte legen</button></div>
+<div id="hand"></div>
+<p id="leistung" hidden></p>
+
+<section id="start" class="blatt">
+  <div class="inhalt">
+    <h1>Karawane &amp; Basar</h1>
+    <p>Zwei Karawanen ziehen durch die Wüste. Legt abwechselnd Karten. Wer am Ende mehr Waren hat, gewinnt.</p>
+    <div class="paare">
+      <div><i data-karte="duerre"></i><span>Dürre: Nur ein Brunnen hilft.</span><i data-karte="brunnen"></i></div>
+      <div><i data-karte="sandsturm"></i><span>Sandsturm: Nur ein Sternkundiger hilft.</span><i data-karte="sternkundiger"></i></div>
+    </div>
+    <button id="los" class="knopf" disabled>Wird geladen</button>
+  </div>
+</section>
+<section id="ende" class="blatt" hidden>
+  <div class="inhalt"><h1 id="ende-titel"></h1><p id="ende-text"></p><button id="nochmal" class="knopf">Noch einmal</button></div>
+</section>
+<section id="fehler" class="blatt" hidden>
+  <div class="inhalt"><h1>Der Tisch lässt sich nicht zeigen.</h1><p>Ladet die Seite neu.</p><button id="neu-laden" class="knopf">Neu laden</button></div>
+</section>
+<section id="drehen"><p>Bitte dreht das iPad</p></section>
+<script type="module" src="spiel.js"></script>
+</body>
+</html>
