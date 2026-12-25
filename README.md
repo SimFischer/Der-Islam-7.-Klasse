@@ -68,3 +68,7 @@ Der Spielstand liegt nur im Browser des iPads. Es werden keine Daten verschickt 
 
 - three.js r182, MIT-Lizenz: `vendor/three/LICENSE`
 - Schrift Philosopher, SIL Open Font License: `assets/lizenz-philosopher.txt`
+
+## Bibeltext
+
+Die wörtlichen Bibelzitate folgen der Lutherbibel, revidiert 2017, © 2016 Deutsche Bibelgesellschaft, Stuttgart.

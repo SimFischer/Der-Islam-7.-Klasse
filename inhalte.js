@@ -247,7 +247,7 @@ const INHALTE = {
         ], woerter: [[`Voraussetzung`, `etwas, das vorher erfüllt sein muss`], [`haften`, `festkleben`]] }
       ],
       kirche: { titel: `Heiliger Boden`, text: [
-        `In der Bibel wird erzählt, wie Mose in der Wüste einen Dornbusch sieht, der brennt und doch nicht verbrennt. Aus dem Busch spricht Gott zu ihm: „Zieh deine Schuhe aus von deinen Füßen; denn der Ort, darauf du stehst, ist ein heilig Land“ (2. Mose 3,5). Auch der Koran kennt diese Begegnung. Wer vor Gott steht, verhält sich anders als im Alltag, und das soll man sehen können.`,
+        `In der Bibel wird erzählt, wie Mose in der Wüste einen Dornbusch sieht, der brennt und doch nicht verbrennt. Aus dem Busch spricht Gott zu ihm: „Zieh deine Schuhe von deinen Füßen; denn der Ort, darauf du stehst, ist heiliges Land!“ (2. Mose 3,5). Auch der Koran kennt diese Begegnung. Wer vor Gott steht, verhält sich anders als im Alltag, und das soll man sehen können.`,
         `In der Moschee ist das bis heute so geblieben: Niemand betritt den Teppich in Straßenschuhen. In den Kirchen hat sich ein anderes Zeichen entwickelt. Schon der Apostel **Paulus** schrieb an die Gemeinde in Korinth, dass Männer beim Beten den Kopf nicht bedecken sollen (1. Korinther 11). Viele Männer halten sich daran, sobald sie durch die Kirchentür gehen, auch wenn gerade kein Gottesdienst ist. In älteren Kirchen findet man dafür manchmal noch eigene Haken an der Wand oder an den Bänken.`,
         `Beide Bräuche sehen verschieden aus, und doch wollen sie dasselbe ausdrücken: Dieser Raum ist kein Raum wie jeder andere.`
       ], woerter: [[`Apostel`, `Bote, der die Botschaft von Jesus weiterträgt`]] }
@@ -283,10 +283,10 @@ const INHALTE = {
         ], woerter: [[`bezeugen`, `öffentlich sagen, dass man von etwas überzeugt ist`], [`Gesandter`, `jemand, der mit einem Auftrag geschickt wird`]] }
       ],
       kirche: { titel: `Die Kollekte`, text: [
-        `Schon die ersten christlichen Gemeinden haben füreinander gesammelt. Als die Menschen in Jerusalem in Not gerieten, bat **Paulus** die Gemeinden in Griechenland um Hilfe. Wie viel sie geben sollten, schrieb er nicht vor. Stattdessen heißt es in seinem Brief: „Ein jeglicher nach seiner Willkür, nicht mit Unwillen oder aus Zwang; denn einen fröhlichen Geber hat Gott lieb“ (2. Korinther 9,7).`,
+        `Schon die ersten christlichen Gemeinden haben füreinander gesammelt. Als die Menschen in Jerusalem in Not gerieten, bat **Paulus** die Gemeinden in Griechenland um Hilfe. Wie viel sie geben sollten, schrieb er nicht vor. Stattdessen heißt es in seinem Brief: „Ein jeder, wie er’s sich im Herzen vorgenommen hat, nicht mit Unwillen oder aus Zwang; denn einen fröhlichen Geber hat Gott lieb“ (2. Korinther 9,7).`,
         `Daraus ist die **Kollekte** geworden. Das Wort kommt aus dem Lateinischen und bedeutet „Sammlung“. In vielen Gottesdiensten geht dafür ein Beutel oder ein Korb durch die Reihen. Oft steht auch einer am Ausgang, damit man beim Hinausgehen etwas hineinlegen kann. Vorher wird gesagt, wofür das Geld bestimmt ist, zum Beispiel für ein Kinderheim, für Geflüchtete oder für die eigene Gemeinde.`,
         `Vergleicht man das mit der Zakat, fällt ein Unterschied auf. Dort ist der Anteil festgelegt, und wer genug besitzt, ist dazu verpflichtet. In den Korb am Kirchenausgang legt der eine einen Schein, die andere eine Münze, und manche gehen vorbei. Nachgefragt wird nicht.`
-      ], woerter: [[`ein jeglicher`, `altes Wort für „jeder“`], [`nach seiner Willkür`, `hier: wie er es selbst entscheidet`], [`Unwillen`, `Ärger, Widerwille`]] }
+      ], woerter: [[`Unwillen`, `Ärger, Widerwille`]] }
     },
     4: {
       raetsel: [
@@ -334,7 +334,7 @@ const INHALTE = {
       kirche: { titel: `Räume, die in eine Richtung zeigen`, text: [
         `Wer aus einer Moschee in eine Kirche kommt, bemerkt schnell, wie voll der Raum ist. Im Gebetsraum der Moschee liegt fast nur ein Teppich, denn beim Beten braucht jeder Platz, um sich niederzuwerfen. Eine evangelische oder katholische Gemeinde dagegen sitzt beim Zuhören und Singen in **Bankreihen**. Begleitet wird sie meist von einer **Orgel**. In der Moschee singt kein Chor, und es spielt kein Instrument. Der Koran wird mit der Stimme vorgetragen.`,
         `Alle Bänke sind auf den **Altar** ausgerichtet, den Tisch, an dem das Abendmahl gefeiert wird. Auf ihm oder über ihm sieht man ein Kreuz. In der Nähe steht das Becken für die Taufe. Für all das gibt es in der Moschee kein Gegenstück. Eine erhöhte Stelle für die Predigt, ein heiliges Buch und schöne Fenster findet man dagegen in beiden Räumen.`,
-        `Viele alte Kirchen haben noch eine Gemeinsamkeit mit der Moschee: Sie wurden nach einer Himmelsrichtung gebaut. Der Altar liegt am östlichen Ende. Feiert die Gemeinde früh am Tag Gottesdienst, scheint ihr das erste Licht entgegen. Nach den Evangelien fanden die Frauen das Grab Jesu am frühen Morgen leer, „da die Sonne aufging“ (Markus 16,2). Das wiederkehrende Licht wurde so zum Zeichen für die **Auferstehung**.`
+        `Viele alte Kirchen haben noch eine Gemeinsamkeit mit der Moschee: Sie wurden nach einer Himmelsrichtung gebaut. Der Altar liegt am östlichen Ende. Feiert die Gemeinde früh am Tag Gottesdienst, scheint ihr das erste Licht entgegen. Nach den Evangelien fanden die Frauen das Grab Jesu am frühen Morgen leer, „als die Sonne aufging“ (Markus 16,2). Das wiederkehrende Licht wurde so zum Zeichen für die **Auferstehung**.`
       ], woerter: [[`Gegenstück`, `etwas, das auf der anderen Seite dieselbe Aufgabe hat`]] }
     },
     6: {
@@ -360,7 +360,7 @@ const INHALTE = {
       ],
       kirche: { titel: `Bilder für den Unsichtbaren`, text: [
         `Die Bibel verbietet, sich von Gott ein Bild zu machen und es anzubeten (2. Mose 20,4). Trotzdem ist sie voller Bilder, allerdings aus Worten. Besonders viele stehen in den **Psalmen**, den Liedern und Gebeten des Alten Testaments. Wer Angst hatte, verglich Gott mit einer Festung, in die kein Feind hineinkommt. Wer nicht weiterwusste, sprach von einer Lampe auf einem dunklen Weg.`,
-        `Der bekannteste ist **Psalm 23**: „Er weidet mich auf einer grünen Aue und führet mich zum frischen Wasser.“ Im trockenen Bergland Israels war das lebenswichtig. Wer eine Schafherde hatte, musste wissen, wo es Quellen gab, und ging den Tieren voraus. Mit einem langen Stock hielt er wilde Tiere fern und holte Schafe zurück, die sich verlaufen hatten. Im Psalm heißt es dazu: „Dein Stecken und dein Stab trösten mich.“`,
+        `Der bekannteste ist **Psalm 23**: „Er weidet mich auf einer grünen Aue und führet mich zum frischen Wasser.“ Im trockenen Bergland Israels war das lebenswichtig. Wer eine Schafherde hatte, musste wissen, wo es Quellen gab, und ging den Tieren voraus. Mit einem langen Stock hielt er wilde Tiere fern und holte Schafe zurück, die sich verlaufen hatten. Im Psalm heißt es dazu: „Dein Stecken und Stab trösten mich.“`,
         `Keines dieser Bilder ist wörtlich gemeint, denn Gott ist weder aus Stein noch hat er Schafe. Jedes hebt nur etwas hervor. Darum braucht die Bibel so viele, und sie widersprechen einander nicht. Muslimische Gelehrte sagen über die 99 Namen etwas Ähnliches: Sie helfen, von Gott zu sprechen, aber er ist immer größer als das, was Menschen über ihn sagen.`
       ], woerter: [[`Aue`, `saftige Wiese am Wasser`], [`Stecken`, `altes Wort für einen kräftigen Stock`]] }
     },
@@ -848,11 +848,11 @@ const INHALTE = {
         }
       ],
       kirche: {
-        suche: `In Psalm 23 heißt es über Gott: „Er führt mich zum frischen Wasser.“ Welches Bild an der Wand passt?`,
+        suche: `In Psalm 23 heißt es über Gott: „Er … führet mich zum frischen Wasser.“ Welches Bild an der Wand passt?`,
         finden: ["stab"],
         anders: { burg: `Eine Burg schützt. Wer aber führt zum Wasser?`, licht: `Ein Licht zeigt den Weg. Hier geht aber jemand voran.` },
         wo: [`Wer führt seine Tiere zum Trinken?`, `Ein Hirte hat immer einen Stab dabei.`],
-        gefunden: `„Der Herr ist mein Hirte“, so beginnt der Psalm. Die Bibel hat viele Bilder für Gott: Hirte, Burg, Licht, Vater.`,
+        gefunden: `„Der HERR ist mein Hirte“, so beginnt der Psalm. Die Bibel hat viele Bilder für Gott: Hirte, Burg, Licht, Vater.`,
         namen: [`Der Barmherzige`, `Der Schöpfer`, `Der Vergebende`, `Der Freund`],
         links: `99 schöne Namen`, rechts: `viele Bilder aus der Bibel`,
         frage: `Welchen Satz können Christen und Muslime beide sagen?`,
