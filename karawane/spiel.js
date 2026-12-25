@@ -33,7 +33,7 @@ function reise() {
   lauf++; st = null; tisch.normal(); tisch.neu([6, 6]);
   const s = S.stand, offen = STAEDTE.findIndex(x => !S.siegelZahl(x.id)), bis = offen < 0 ? STAEDTE.length : offen;
   seite(true,
-    el("div", { class: "kopf" }, el("h1", {}, "Karawane & Basar"), knopf("Regeln", regeln, "leise"), knopf("Zur Moschee", zurMoschee, "leise"), vollbildKnopf()),
+    el("div", { class: "kopf" }, el("h1", {}, "Karawane & Basar"), knopf("So geht’s", () => regeln(), "leise"), knopf("Zur Moschee", zurMoschee, "leise"), vollbildKnopf()),
     el("div", { class: "rollt" },
       el("p", { class: "reise-text" }, offen < 0 ? "Ihr habt alle Städte besiegt. Holt euch jetzt die fehlenden Siegel." : `Zieht mit eurer Karawane von Stadt zu Stadt. Als Nächstes wartet ${STAEDTE[offen].name}.`),
       el("div", { class: "staedte" }, STAEDTE.map((x, i) => el("button", { class: "stadt" + (i === offen ? " naechste" : ""), disabled: i > bis, klick: () => i <= bis && losziehen(x) }, el("b", {}, x.name), el("span", {}, i > bis ? `Gewinnt zuerst in ${STAEDTE[i - 1].name}.` : x.text), siegelBild(s.siegel[x.id] || [0, 0, 0]))))),
@@ -43,16 +43,37 @@ function reise() {
       knopf(`Album (${S.gesammelt()} von ${ALLE.length})`, albumSeite, "leise"),
       el("span", {}, `Wissenssterne: ${s.sterne} von ${S.STERNE_PRO_PACK}`)));
 }
-function regeln() {
-  fenster(el("h1", {}, "So wird gespielt"),
-    el("p", {}, `Zwei Karawanen reisen ${TAGE} Tage lang. Jeden Tag zieht ihr eine Karte und legt eine Karte. Wer am Ende mehr Waren hat, gewinnt.`),
-    el("p", {}, "Dürre und Sandsturm treffen erst am Ende des nächsten Zuges. Wer rechtzeitig die passende Hilfe legt, verliert nichts."),
-    el("p", {}, "Karten mit einem Fragezeichen stellen euch eine Frage. Stimmt die Antwort, wirkt die Karte. Bei einer Wissenskarte bekommt ihr dazu einen Wissensstern, eine neue Karte und dürft gleich weiterlegen. Jeder zweite Wissensstern bringt außerdem 1 Ware."),
-    el("p", {}, `In jedes Deck gehören ${DECK_GROSS} Karten, mindestens ${FRAGEN_MIN} davon mit einem Fragezeichen.`),
-    el("p", {}, "Eine Ortskarte bleibt auf dem Tisch und hilft euch, solange sie liegt."),
-    el("p", {}, "Karten sind gewöhnlich, selten, episch oder legendär. Je seltener, desto stärker. Karten über den Glauben sind Glaubensschätze und stehen für sich."),
-    el("p", {}, `Für jede Partie gibt es ein Booster Pack, auch wenn ihr verliert. Je ${S.STERNE_PRO_PACK} Wissenssterne bringen ein weiteres.`),
-    el("div", { class: "reihe" }, knopf("Verstanden", zu)));
+/* ---------- Anleitung: sieben Seiten mit Bildern, eine Sache pro Seite ---------- */
+const bildKarte = (art, unter, klasse = "") => el("figure", { class: klasse }, el("span", { class: "karte", bild: art, role: "img", "aria-label": art === "rueck" ? "verdeckte Karte" : KARTEN[art].name }), unter ? el("figcaption", {}, unter) : null);
+const pfeil = () => el("span", { class: "pfeil", "aria-hidden": "true" });
+const nummer = n => el("b", { class: "nummer" }, n);
+const sternchen = n => el("span", { class: "siegel", "aria-hidden": "true" }, Array.from({ length: n }, () => el("i", { class: "an" })));
+const ANLEITUNG = [
+  { titel: "Darum geht es", bild: () => [bildKarte("seide", ["Eure Karawane", el("b", {}, "11 Waren")], "sieg"), el("span", { class: "gegen" }, "gegen"), bildKarte("salz", ["Damaskus", el("b", {}, "8 Waren")])],
+    text: [`Zwei Karawanen reisen ${TAGE} Tage lang.`, "Wer am Ende mehr Waren hat, gewinnt."] },
+  { titel: "So läuft euer Zug", bild: () => [bildKarte("rueck", [nummer(1), "Ihr bekommt eine Karte."]), pfeil(), bildKarte("gewuerze", [nummer(2), "Tippt eine Karte an und lest, was sie kann."], "hoch"), pfeil(), bildKarte("gewuerze", [nummer(3), "Tippt auf „Karte legen“."])],
+    text: ["Danach ist die andere Karawane dran."] },
+  { titel: "Das Zeichen oben links", bild: () => [["schahada", "Frage", "erst antworten"], ["seide", "Ware", "bringt Waren"], ["brunnen", "Hilfe", "schützt oder hilft"], ["duerre", "Angriff", "schadet der anderen Karawane"], ["mekka", "Ort", "bleibt liegen und hilft weiter"]].map(([a, b, c]) => bildKarte(a, [el("b", {}, b), c])),
+    text: ["Daran seht ihr, was für eine Karte es ist."] },
+  { titel: "Fragen beantworten", bild: () => [bildKarte("abraham"), pfeil(), el("div", { class: "muster" }, el("span", {}, "Antwort"), el("span", { class: "richtig" }, "Richtige Antwort"), el("span", {}, "Antwort")), pfeil(), el("figure", {}, sternchen(1), el("figcaption", {}, el("b", {}, "Wissensstern")))],
+    text: ["Nur mit der richtigen Antwort wirkt die Karte.", "Wissenskarten bringen dazu einen Stern, eine neue Karte und ihr dürft gleich noch eine legen. Jeder zweite Stern bringt 1 Ware."] },
+  { titel: "Angriffe abwehren", bild: () => [["duerre", "brunnen"], ["sandsturm", "zelt"], ["raeuber", "karawanserei"]].map(([a, b]) => el("div", { class: "paar" }, bildKarte(a, KARTEN[a].name), pfeil(), bildKarte(b, KARTEN[b].name, "sieg"))),
+    text: ["Bei Dürre und Sandsturm habt ihr einen Zug Zeit für die passende Hilfe.", "Gegen Räuber muss die Karawanserei schon vorher liegen."] },
+  { titel: "Booster Packs bekommen", bild: () => [el("figure", {}, el("div", { class: "faecher" }, ["salz", "maria", "seide", "indonesien", "musa"].map(a => el("span", { class: "karte", bild: a }))), el("figcaption", {}, el("b", {}, "5 Karten in jedem Pack"))), el("div", { class: "lohnweg" }, el("p", {}, el("b", {}, "1 Partie"), " = 1 Pack, auch wenn ihr verliert"), el("p", {}, sternchen(S.STERNE_PRO_PACK), " = 1 Pack dazu"), el("div", { class: "stufen" }, ["salz", "seide", "indonesien", "musa"].map(schild)))],
+    text: ["Je seltener eine Karte ist, desto stärker ist sie. Karten über den Glauben sind Glaubensschätze und stehen für sich."] },
+  { titel: "Euer Deck bauen", bild: () => [el("figure", {}, el("div", { class: "decklein" }, ["schahada", "salat", "zakat", "hadsch", "abraham", "chadidscha", "mekka", "seide", "salz", "kamel", "brunnen", "zelt", "oase", "duerre", "raeuber"].map((a, i) => el("span", { class: "karte" + (i < FRAGEN_MIN ? " drin" : ""), bild: a }))))],
+    text: [`Ihr zieht in der Partie nur Karten aus eurem Deck. Es hat ${DECK_GROSS} Karten, mindestens ${FRAGEN_MIN} davon mit einem Fragezeichen.`, "Tippt auf der Reise auf „Deck“ und tauscht neue Karten ein. Mit „Vorschlag“ baut das Spiel eines für euch."] }
+];
+function regeln(danach) {
+  const fertig = () => { zu(); if (typeof danach === "function") danach(); };
+  const zeigen = i => {
+    const s = ANLEITUNG[i], letzte = i === ANLEITUNG.length - 1;
+    fenster(el("div", { class: "anleitung" }, el("h1", {}, s.titel), el("div", { class: "bilder b" + (i + 1) }, s.bild()), el("div", { class: "saetze" }, s.text.map(t => el("p", {}, t)))),
+      el("div", { class: "reihe blaettern" }, i ? knopf("Zurück", () => zeigen(i - 1), "leise") : knopf("Überspringen", fertig, "leise"),
+        el("span", { class: "punkte", role: "img", "aria-label": `Seite ${i + 1} von ${ANLEITUNG.length}` }, ANLEITUNG.map((_, j) => el("i", { class: j === i ? "an" : "" }))),
+        knopf(letzte ? (typeof danach === "function" ? "Losziehen" : "Fertig") : "Weiter", letzte ? fertig : () => zeigen(i + 1))));
+  };
+  zeigen(0);
 }
 
 /* ---------- Karten zeigen ---------- */
@@ -231,7 +252,7 @@ async function weiter(nr) {
 }
 async function losziehen(x) {
   if (!S.deckGueltig()) return fenster(el("h1", {}, S.deckVoll() ? "Eurem Deck fehlen Fragen." : "Euer Deck ist noch nicht voll."), el("p", {}, `Ihr braucht ${DECK_GROSS} Karten, darunter mindestens ${FRAGEN_MIN} mit einem Fragezeichen.`), el("div", { class: "reihe" }, knopf("Zum Deck", () => { zu(); deckSeite(); })));
-  if (!S.stand.erklaert) { S.stand.erklaert = true; S.sichern(); regeln(); $("dialog-inhalt").querySelector(".knopf").addEventListener("click", () => losziehen(x)); return; }
+  if (!S.stand.erklaert) { S.stand.erklaert = true; S.sichern(); regeln(() => losziehen(x)); return; }
   const nr = ++lauf; stadt = x; gewaehlt = null; gesperrt = true; st = neuesSpiel(S.stand.deck, x.deck, { waren: [START_WAREN, x.waren] });
   $("seite").hidden = true; $("partie").hidden = false; $("gegner-name").textContent = x.name; punkte(0, START_WAREN); punkte(1, x.waren); tisch.normal(); tisch.neu([START_WAREN, x.waren]); anzeigen();
   melde(st.dran ? `${x.name} fängt an.` : "Ihr fangt an."); await pause(900); if (nr === lauf) await weiter(nr);
