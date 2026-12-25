@@ -8,8 +8,17 @@
 <meta name="theme-color" content="#1F5D66">
 <title>Das Geheimnis des achtzackigen Sterns</title>
 <link rel="icon" href="data:,">
-<link rel="stylesheet" href="stil.css">
-<link rel="stylesheet" href="stil3d.css">
+<style>
+/* Nur für den ersten Augenblick, bis stil.css da ist */
+html, body { position: fixed; inset: 0; margin: 0; overflow: hidden; background: #1F5D66; }
+body { font: 400 22px/1.45 Georgia, serif; color: #FBE6BE; }
+[hidden], #drehen { display: none; }
+.laden-mitte { position: absolute; left: 50%; top: 50%; width: 460px; transform: translate(-50%, -50%); text-align: center; }
+.laden-mitte p { margin: 0; }
+.balken { box-sizing: border-box; height: 14px; margin: 22px 0; border: 2px solid #FBE6BE; }
+#balken-voll { height: 100%; width: 0; background: #F4B557; transition: width .2s; }
+#laden-nochmal { min-height: 60px; padding: 8px 30px; font: 700 24px/1.2 Georgia, serif; border: 0; background: #F4B557; color: #2E211B; }
+</style>
 </head>
 <body>
 
@@ -85,12 +94,109 @@
   <div id="darueber-inhalt"></div>
 </section>
 
+<!-- Nachlesen: Wissen zum Rätsel, liegt über dem Rätsel -->
+<section id="nachlesen" hidden><div id="nachlesen-blatt" role="dialog" aria-modal="true" aria-labelledby="nachlesen-titel"></div></section>
+
 <section id="drehen" class="wand"><p></p></section>
 
-<script src="stationen.js"></script>
-<script src="inhalte.js"></script>
-<script src="karte.js"></script>
-<script src="raetsel.js"></script>
-<script src="app.js"></script>
+<script>
+/* Holt das ganze Spiel mit einem einzigen Abruf (paket.json, gebaut von packen.cmd).
+   Lehnt der Server ab, wird gewartet und von selbst neu versucht.
+   Auf dem eigenen Computer oder mit ?einzeln werden die einzelnen Dateien geladen, mit ?paket immer das Paket. */
+(function () {
+  "use strict";
+  const NUMMER = "6b747940f2", LAENGE = 4510710;
+  const LAGER = "der-islam-moschee", PAUSEN = [3, 6, 12, 20, 30, 30];
+  const $ = id => document.getElementById(id), adresse = new URLSearchParams(location.search), warte = s => new Promise(f => setTimeout(f, s * 1000));
+  const dazu = (art, mehr) => document.head.appendChild(Object.assign(document.createElement(art), mehr));
+  $("laden-text").textContent = "Das Spiel wird geladen.";
+
+  if (adresse.has("einzeln") || (location.hostname === "localhost" && !adresse.has("paket"))) {
+    for (const s of ["stil.css", "stil3d.css"]) dazu("link", { rel: "stylesheet", href: s });
+    for (const s of ["stationen.js", "inhalte.js", "karte.js", "raetsel.js", "app.js"]) dazu("script", { src: s, async: false });
+    return;
+  }
+
+  const datei = "paket.json?v=" + NUMMER;
+  const lager = () => window.caches ? caches.open(LAGER).catch(() => null) : Promise.resolve(null);
+  const balken = p => { $("balken-voll").style.width = p + "%"; $("balken").setAttribute("aria-valuenow", Math.round(p)); };
+
+  async function abrufen() {
+    const stopp = new AbortController();
+    let uhr; const wach = () => { clearTimeout(uhr); uhr = setTimeout(() => stopp.abort(), 20000); };
+    wach();
+    try {
+      const a = await fetch(datei, { signal: stopp.signal });
+      if (!a.ok) { const e = new Error("Antwort " + a.status); e.pause = Math.min(60, Number(a.headers.get("Retry-After")) || 0); throw e; }
+      if (!a.body) return await a.text();
+      const leser = a.body.getReader(), lesen = new TextDecoder();
+      let text = "", da = 0;
+      for (;;) {
+        const { done, value } = await leser.read();
+        if (done) break;
+        wach(); da += value.length; text += lesen.decode(value, { stream: true });
+        balken(Math.min(80, da / LAENGE * 80));
+      }
+      return text + lesen.decode();
+    } finally { clearTimeout(uhr); }
+  }
+
+  async function holen() {
+    const l = await lager(), hier = l && await l.match(new URL(datei, location.href).href).catch(() => null);
+    if (hier) { try { const text = await hier.text(); return { text, p: JSON.parse(text) }; } catch (e) { console.warn("Gespeichertes Paket:", e.message); } }
+    for (let i = 0; ; i++) {
+      try { const text = await abrufen(); return { text, p: JSON.parse(text) }; }
+      catch (e) {
+        console.warn("Paket:", e.message);
+        if (i === 3) {                              // lieber die vorige Fassung vom iPad als gar keine
+          const alt = l && await l.match(new URL("paket.json", location.href).href, { ignoreSearch: true });
+          if (alt) { const text = await alt.text(); return { text, p: JSON.parse(text) }; }
+        }
+        if (i >= PAUSEN.length) throw e;
+        $("laden-text").textContent = "Gerade laden viele gleichzeitig. Bitte wartet, es geht von selbst weiter.";
+        await warte(Math.max(PAUSEN[i], e.pause || 0) + Math.random() * 3);   // nicht alle iPads im selben Augenblick
+      }
+    }
+  }
+
+  /* Für das nächste Mal auf dem iPad behalten */
+  async function behalten(text) {
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(e => console.warn("sw.js:", e.message));
+    try {
+      const l = await lager(), ziel = new URL(datei, location.href).href, start = new URL("./", location.href).href;
+      if (!l || await l.match(ziel)) return;
+      const seite = await fetch(start, { cache: "force-cache" });
+      if (!seite.ok || !(await seite.clone().text()).includes(NUMMER)) return;
+      await l.put(ziel, new Response(text, { headers: { "Content-Type": "application/json" } }));
+      await l.put(start, seite);
+      for (const k of await l.keys()) if (k.url !== ziel && k.url !== start) await l.delete(k);
+    } catch (e) { console.warn("Nicht gespeichert:", e.message); }
+  }
+
+  async function los() {
+    $("laden-nochmal").hidden = true; $("balken").hidden = false; balken(0);
+    let da;
+    try { da = await holen(); }
+    catch (e) {
+      $("laden-text").textContent = "Das Laden hat nicht geklappt. Wartet einen Moment und versucht es dann noch einmal.";
+      $("balken").hidden = true;
+      Object.assign($("laden-nochmal"), { hidden: false, textContent: "Noch einmal versuchen", onclick: los });
+      return;
+    }
+    $("laden-nochmal").onclick = null;
+    const { p, text } = da;
+    window.PAKET = { bild(name) {
+      const [type, kern] = p.medien[name], roh = atob(kern), b = new Uint8Array(roh.length);
+      for (let i = 0; i < roh.length; i++) b[i] = roh.charCodeAt(i);
+      return new Blob([b], { type });
+    } };
+    dazu("style", { textContent: p.stil });
+    dazu("script", { textContent: p.module });
+    for (const s of Object.values(p.skripte)) dazu("script", { textContent: s });
+    if (p.nummer === NUMMER) behalten(text);
+  }
+  los();
+})();
+</script>
 </body>
 </html>

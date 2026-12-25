@@ -221,6 +221,210 @@ const INHALTE = {
     in3dBleiben: `In 3D bleiben`
   },
   /* ----------------------------------------------------------------
+     NACHLESEN: das Wissen zu jedem Rätsel, erreichbar über den Knopf „Nachlesen“
+     raetsel  ein Eintrag für jedes Rätsel der Station, in derselben Reihenfolge
+     kirche   für die Suche und die Frage in der Kirche
+     Jeder Absatz ist entweder ein Text oder ein Paar aus Stichwort und Text.
+     ---------------------------------------------------------------- */
+  nachlesen: {
+    knopf: `Nachlesen`,
+    zurueck: `Zurück zum Rätsel`,
+    1: {
+      raetsel: [
+        { titel: `Der Friedensgruß`, text: [
+          [`Salam`, `Das heißt Friede.`],
+          [`Salam aleikum`, `So grüßt man. Es heißt: Friede sei mit euch.`],
+          [`Die Antwort`, `Man gibt den Frieden zurück: Und mit euch sei Friede. „Wa aleikum“ heißt „und mit euch“.`],
+          [`Mubarak`, `Das heißt gesegnet. Man sagt es an besonderen Tagen, zum Beispiel an einem Fest.`]
+        ] },
+        { titel: `Warum der Teppich sauber bleibt`, text: [
+          `Muslime berühren beim Beten mit der Stirn den Boden. Darum darf kein Schmutz von der Straße auf den Teppich kommen.`,
+          [`Gebetsteppich`, `Auf ihm betet man.`],
+          [`Gebetskette`, `Mit ihr zählt man kurze Gebete.`]
+        ] }
+      ],
+      kirche: { titel: `Moschee und Kirche betreten`, text: [
+        `Moschee und Kirche sind besondere Orte. Hier beten Menschen zu Gott. Mit kleinen Zeichen zeigen sie, dass ihnen der Ort wichtig ist.`,
+        [`In der Moschee`, `Man zieht die Schuhe aus.`],
+        [`In der Kirche`, `Die Schuhe bleiben an. Viele Männer nehmen Hut oder Mütze ab.`]
+      ] }
+    },
+    2: {
+      raetsel: [
+        { titel: `Waschen vor dem Gebet`, text: [
+          `Die Reihenfolge steht im Koran in Sure 5,6. Zuerst wäscht man das Gesicht. Dann kommen die Hände und die Arme bis zum Ellbogen. Danach streicht man mit den nassen Händen über den Kopf. Zum Schluss sind die Füße dran.`,
+          `Das Waschen macht nicht nur sauber. Man lässt den Alltag hinter sich und bereitet sich auf Gott vor.`
+        ] }
+      ],
+      kirche: { titel: `Wasser in der Kirche`, text: [
+        [`Taufe`, `Mit der Taufe gehört ein Mensch zur christlichen Gemeinschaft. Sie gilt für das ganze Leben und wird nicht wiederholt.`],
+        [`Taufbecken`, `So heißt das Becken mit dem Wasser für die Taufe.`],
+        [`In der Moschee`, `Muslime waschen sich immer wieder, nämlich vor dem Gebet.`]
+      ] }
+    },
+    3: {
+      raetsel: [
+        { titel: `Zakat, die Abgabe`, text: [
+          `Zakat ist eine der fünf Säulen. Wer genug besitzt, gibt einmal im Jahr einen festen Teil ab, meist 2,5 Prozent vom Ersparten.`,
+          [`So rechnet ihr`, `Teilt das Ersparte durch 100. Das ist ein Prozent. Nehmt das Ergebnis dann mal 2,5.`],
+          [`Beispiel`, `Von 1000 Euro sind 10 Euro ein Prozent. 2,5 Prozent sind dann 25 Euro.`]
+        ] },
+        { titel: `Die fünf Säulen`, text: [
+          `Fünf Pflichten tragen das Leben der Muslime wie Säulen ein Dach.`,
+          [`Schahada`, `Man bekennt: Es gibt keinen Gott außer Gott, und Mohammed ist sein Gesandter.`],
+          [`Salat`, `Man betet fünfmal am Tag.`],
+          [`Zakat`, `Man gibt einen Teil vom Ersparten ab.`],
+          [`Saum`, `Man fastet im Monat Ramadan.`],
+          [`Hadsch`, `Man pilgert einmal im Leben nach Mekka, wenn man es kann.`]
+        ] }
+      ],
+      kirche: { titel: `Geben in Moschee und Kirche`, text: [
+        [`Zakat`, `Das ist eine Pflicht. Der Anteil ist festgelegt, meist 2,5 Prozent vom Ersparten im Jahr.`],
+        [`Kollekte`, `So heißt das Geld, das im Gottesdienst gesammelt wird, oft in einem Korb am Ausgang. Sie ist freiwillig, und niemand schreibt einen Betrag vor.`]
+      ] }
+    },
+    4: {
+      raetsel: [
+        { titel: `Ein Fastentag im Ramadan`, text: [
+          `Wer fastet, isst und trinkt tagsüber nichts.`,
+          [`Beginn`, `Das Fasten beginnt mit der Morgendämmerung. Dann wird der Himmel langsam hell, aber die Sonne ist noch nicht zu sehen.`],
+          [`Ende`, `Das Fasten endet mit dem Sonnenuntergang. Danach essen viele gemeinsam.`]
+        ] },
+        { titel: `Wer fastet und wer nicht`, text: [
+          `Gesunde Erwachsene sollen im Ramadan fasten. Das Fasten soll aber niemandem schaden. Darum gibt es Ausnahmen.`,
+          [`Ausnahmen`, `Kleine Kinder, Kranke, Schwangere und Menschen auf Reisen müssen nicht fasten.`]
+        ] }
+      ],
+      kirche: { titel: `Fasten bei Christen und Muslimen`, text: [
+        [`Fastenzeit vor Ostern`, `Viele Christen verzichten in diesen Wochen auf etwas Bestimmtes, zum Beispiel auf Süßes. Alles andere essen sie weiter. Die Farbe dieser Zeit ist Violett.`],
+        [`Ramadan`, `Wer fastet, isst und trinkt von der Morgendämmerung bis zum Sonnenuntergang nichts.`]
+      ] }
+    },
+    5: {
+      raetsel: [
+        { titel: `Die Gebetsrichtung`, text: [
+          `Muslime beten in Richtung der Kaaba. Sie steht in der Stadt Mekka in Saudi-Arabien.`,
+          [`Himmelsrichtungen auf der Karte`, `Oben ist Norden, rechts Osten, unten Süden und links Westen. Was rechts unten liegt, liegt im Südosten.`],
+          [`So findet ihr die Richtung`, `Sucht auf der Karte Schleswig-Holstein und dann Mekka. Überlegt, wohin ihr von uns aus gehen müsstet.`]
+        ] },
+        { titel: `Die Pilgerfahrt nach Mekka`, text: [
+          [`Vor Mekka`, `Die Pilger ziehen weiße Gewänder an. So sehen alle gleich aus.`],
+          [`Kaaba`, `Sie gehen siebenmal um das würfelförmige Gebäude herum.`],
+          [`Safa und Marwa`, `Zwischen diesen zwei Hügeln laufen sie siebenmal hin und her. Sie denken an Hagar, die Wasser für ihren Sohn suchte.`],
+          [`Ebene Arafat`, `Dort bleiben sie bis zum Abend und beten.`],
+          [`Mina`, `Sie werfen kleine Steine auf Säulen. Die Steine gelten dem Teufel.`]
+        ] },
+        { titel: `Das Wort für Gott`, text: [
+          [`Arabisch`, `In dieser Sprache ist der Koran geschrieben. Muslime und arabische Christen sagen Allah.`],
+          [`Maltesisch`, `Die Sprache stammt vom Arabischen ab. Katholiken auf Malta sagen Alla, ohne h am Ende.`],
+          [`Hebräisch`, `In dieser Sprache ist fast das ganze Alte Testament geschrieben. Dort steht Elohim.`],
+          [`Aramäisch`, `Das war die Sprache Jesu. Gott heißt dort Elaha.`]
+        ] }
+      ],
+      kirche: { titel: `Zwei Räume, zwei Richtungen`, text: [
+        [`Gebetsraum der Moschee`, `Der Boden ist frei zum Beten. Eine Nische zeigt nach Mekka. Auch eine Kanzel, Lampen und den Koran gibt es hier.`],
+        [`Kirche`, `Die Gemeinde sitzt auf Bänken. Vorn steht der Altar mit dem Kreuz. Dazu kommen Taufbecken und Orgel.`],
+        [`Osten`, `Im Osten geht die Sonne auf. Das Licht am Morgen erinnert Christen an die Auferstehung Jesu. Viele alte Kirchen zeigen darum nach Osten.`]
+      ] }
+    },
+    6: {
+      raetsel: [
+        { titel: `Was die Namen bedeuten`, text: [
+          [`Der König`, `Gott herrscht über alles.`],
+          [`Der Allhörende`, `Gott hört alles, auch das Leiseste.`],
+          [`Der Schöpfer`, `Gott hat die ganze Welt gemacht.`],
+          [`Der Ewige`, `Gott war schon immer da und wird immer da sein.`],
+          [`Der Vergebende`, `Gott verzeiht Menschen, die etwas bereuen.`],
+          [`Der Gerechte`, `Gott sorgt dafür, dass jeder bekommt, was ihm zusteht.`]
+        ] },
+        { titel: `Drei Gruppen von Namen`, text: [
+          [`Gott ist mächtig`, `Diese Namen erzählen von Kraft und Herrschaft.`],
+          [`Gott ist gut`, `Diese Namen erzählen, dass Gott hilft, verzeiht und den Menschen nah ist.`],
+          [`Gott weiß alles`, `Diese Namen erzählen, dass Gott nichts entgeht. Er sieht, hört und kennt alles.`],
+          [`Barmherzig`, `Barmherzig ist, wer Mitleid hat, hilft und verzeiht.`],
+          [`Gütig`, `Gütig ist, wer freundlich ist und es gut mit anderen meint.`]
+        ] },
+        { titel: `Die 99 Namen und der Name der Christen`, text: [
+          [`Im Islam`, `Die 99 Namen erzählen, wie Gott ist und was er tut. Er erschafft, er vergibt, er ist barmherzig. Gott ist einzig. Er hat keine Kinder und keine Familie.`],
+          [`Im Christentum`, `Christen nennen Jesus Gottes Sohn. Ihr wichtigstes Gebet ist das Vaterunser.`]
+        ] }
+      ],
+      kirche: { titel: `Bilder für Gott`, text: [
+        [`Hirte`, `Er führt seine Schafe zu Gras und Wasser und passt auf sie auf. Dabei trägt er einen Stab.`],
+        [`Burg`, `Sie schützt vor Gefahr.`],
+        [`Licht`, `Es zeigt im Dunkeln den Weg.`],
+        [`Namen und Bilder`, `Der Islam kennt 99 schöne Namen, die Bibel viele Bilder. Jeder Name und jedes Bild zeigt nur eine Seite von Gott. Vater nennen ihn nur Christen.`]
+      ] }
+    },
+    7: {
+      raetsel: [
+        { titel: `Mohammeds Leben`, text: [
+          `Mohammed wird um 570 in Mekka geboren. Um 595 heiratet er Chadidscha. Im Jahr 610 empfängt er nach dem Glauben der Muslime die erste Offenbarung. In Mekka bekommt er viele Gegner. Darum wandert er 622 nach Medina aus. Acht Jahre später, 630, kehrt er nach Mekka zurück. 632 stirbt er in Medina.`,
+          [`Hidschra`, `So heißt die Auswanderung nach Medina. Mit ihr beginnt die islamische Zeitrechnung.`]
+        ] },
+        { titel: `Prophet und Politiker`, text: [
+          [`Ein Prophet`, `Er gibt weiter, was er als Gottes Wort versteht. Er ruft Menschen zum Glauben und zum Gebet. Mohammed lehrt: Es gibt nur einen Gott. Figuren von anderen Göttern lehnt er ab.`],
+          [`Ein Politiker`, `Er regelt das Zusammenleben in der Stadt. Er schließt Verträge, schlichtet Streit und entscheidet über Krieg und Frieden.`]
+        ] }
+      ],
+      kirche: { titel: `Predigt in Moschee und Kirche`, text: [
+        [`Minbar`, `So heißt die Kanzel in der Moschee. Hier predigt der Imam beim gemeinsamen Gebet am Freitag.`],
+        [`Kanzel`, `Das ist der erhöhte Platz für die Predigt in der Kirche. Die meisten Gottesdienste sind am Sonntag.`],
+        [`Altar`, `Hier wird gebetet und Abendmahl gefeiert.`]
+      ] }
+    },
+    8: {
+      raetsel: [
+        { titel: `Wie der Koran entstand`, text: [
+          `Muslime erzählen: Mohammed zieht sich zum Nachdenken in eine Höhle am Berg Hira zurück. Dort erscheint ihm der Engel Gabriel und befiehlt: „Lies!“ Zitternd kommt Mohammed nach Hause. Seine Frau Chadidscha glaubt ihm als Erste.`,
+          `Dann trägt er die Worte in Mekka vor, und viele lernen sie auswendig. Papier ist selten. Darum halten Schreiber die Worte auf Knochen und Leder fest. Nach Mohammeds Tod werden sie zu einem Buch gesammelt.`
+        ] },
+        { titel: `Personen in Koran und Bibel`, text: [
+          `Viele Personen kommen in beiden Büchern vor. Ihre Namen klingen oft ähnlich.`,
+          [`Ibrahim`, `der Stammvater, auf den sich Juden, Christen und Muslime berufen`],
+          [`Musa`, `Er führte sein Volk aus Ägypten.`],
+          [`Maryam und Isa`, `Sie ist die Mutter, er ist ihr Sohn. Im Islam ist er ein Prophet.`],
+          [`Nuh`, `Er baute ein großes Schiff.`],
+          [`Dschibril`, `der Engel, der Mohammed die Offenbarung brachte`]
+        ] },
+        { titel: `Bibel und Koran`, text: [
+          [`Die Bibel`, `Sie besteht aus 66 Büchern, geschrieben von vielen Menschen. Dazu gehören die Briefe von Paulus. Sie erzählt, wie Jesus am Kreuz stirbt.`],
+          [`Der Koran`, `Er hat 114 Suren auf Arabisch. Die langen stehen vorn, die kurzen hinten. Er erzählt, wie Maria ihr Kind unter einer Palme bekommt.`],
+          [`In beiden Büchern`, `Von Adam, Noah und Josef erzählen Bibel und Koran.`]
+        ] }
+      ],
+      kirche: { titel: `Heilige Bücher und Jesus`, text: [
+        [`Die Bibel`, `In der Kirche liegt sie meist vorn auf dem Altar, wo alle sie sehen.`],
+        [`Der Koran`, `Er liegt auf einem Buchständer, nicht auf dem Boden.`],
+        [`Jesus`, `Er kommt in beiden Büchern vor. Für Christen ist er Gottes Sohn. Im Koran heißt er Isa. Muslime verehren ihn als Propheten, wie Ibrahim und Musa.`]
+      ] }
+    },
+    9: {
+      raetsel: [
+        { titel: `Was Christen und Muslime glauben`, text: [
+          [`Beide`, `Es gibt nur einen Gott. Er hat die Welt erschaffen, ist barmherzig und gerecht. Beide berufen sich auf Abraham.`],
+          [`Christen`, `Gott wird in Jesus Mensch. Sie sprechen von Vater, Sohn und Heiligem Geist.`],
+          [`Muslime`, `Gott hat keinen Sohn. Der Koran ist sein Wort.`]
+        ] },
+        { titel: `Der Islam auf einen Blick`, text: [
+          [`Personen`, `Jesus heißt im Koran Isa, Abraham heißt Ibrahim. Beide sind auch für Muslime wichtig.`],
+          [`Koran`, `Muslime glauben, dass er Gottes Wort ist. Mohammed hat es weitergegeben.`],
+          [`Ramadan`, `Gefastet wird am Tag, von der Morgendämmerung bis zum Sonnenuntergang.`],
+          [`Muslime weltweit`, `Die meisten leben in Asien, zum Beispiel in Indonesien und Pakistan. Araber sind nur ein kleiner Teil.`],
+          [`Kopftuch`, `Manche Musliminnen tragen eines, andere nicht.`],
+          [`Islam und Islamismus`, `Der Islam ist eine Religion. Islamismus ist eine politische Richtung, die sich auf ihn beruft.`],
+          [`Moschee`, `Viele Moscheen haben einen Turm, das Minarett. Nötig ist er nicht.`]
+        ] },
+        { titel: `Das Wort in den Zacken`, text: [
+          `Jede Station hat euch einen Buchstaben gebracht: B, N, C, A, A, R, H und N.`,
+          `Jeder Buchstabe wird genau einmal gebraucht. A und N gibt es zweimal.`,
+          `Denkt an die Moschee und die Kirche. Beide stehen in derselben Stadt.`
+        ] }
+      ]
+    }
+  },
+
+  /* ----------------------------------------------------------------
      DIE STATIONEN
      ---------------------------------------------------------------- */
   stationen: {

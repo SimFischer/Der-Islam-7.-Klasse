@@ -23,7 +23,8 @@ export function koernen(c, b, h, f) { const d = c.getImageData(0, 0, b, h), a = 
 const grau = v => `rgb(${v},${v},${v})`;
 /* Moschee und Kirche teilen sich diese Bilder, jedes wird nur einmal gemalt. */
 const merken = f => { const m = {}; return h => m[h ? 1 : 0] ||= f(h); };
-export const holz = merken(holzMalen), platten = merken(plattenMalen), ziegel = merken(ziegelMalen), putz = merken(putzMalen);
+const holz = merken(holzMalen), platten = merken(plattenMalen), ziegel = merken(ziegelMalen), putz = merken(putzMalen);
+export { holz, platten, ziegel, putz };
 function holzMalen(hoehe) {
   same = 77; const r1 = rauschen(8), r2 = rauschen(64), r3 = rauschen(128);
   return leinwand(512, 512, (c, b, h) => { c.fillStyle = "#fff"; c.fillRect(0, 0, b, h);

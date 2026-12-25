@@ -163,9 +163,10 @@ export function spielBauen(app) {
     unten([bau("h2", {}, s.name), bau("p", { class: "wissen" }, s.wissen), fuss(knopf(geloest(n) ? D.nochmal : T.hilfe.zumRaetsel, () => starten(0)), knopf(D.verlassen, verlassen, "leise"))]);
     await welt.fahren(ORTE[n].kamera, ORTE[n].blick);
   }
+  let raetselNr = 0;
   async function starten(i) {
     if (nr === 1 && i === 0 && welt.tuerOffen) await tuerBewegen(1, 0, 1600);
-    schritt = "raetsel";
+    schritt = "raetsel"; raetselNr = i;
     const liste = r3.spiele[nr];
     liste[i](() => {
       if (nr === FINALE) return finaleWeiter(i);
@@ -283,7 +284,7 @@ export function spielBauen(app) {
     unten([bau("h2", {}, T.finale.knopf.replace("Zum ", "")), bau("p", { class: "wissen" }, T.finale.licht), fuss(knopf(T.finale.los, () => starten(stand().finale % 3)), knopf(D.verlassen, verlassen, "leise"))]);
   }
   function finaleWeiter(i) {
-    aufraeumen(); schritt = ""; stand().finale = i + 1; app.speichern();
+    aufraeumen(); schritt = ""; stand().finale = i + 1; app.speichern(); app.leiste();
     if (i === 2) { app.finaleFenster(); return verlassen(); }
     unten([bau("h2", {}, D.wechsel), fuss(knopf(T.hilfe.weiter, () => starten(i + 1)))]);
   }
@@ -293,6 +294,8 @@ export function spielBauen(app) {
   return {
     welt, finale, NAHE,
     get station() { return nr; },
+    /* wozu man gerade nachlesen kann: Nummer des Rätsels, "kirche" oder nichts */
+    get bei() { return schritt === "raetsel" ? raetselNr : schritt === "kirche" || schritt === "vergleich" ? "kirche" : null; },
     get unterwegs() { return modus === "gehen" && !welt.gesperrt; },
     get imWechsel() { return ["kirche", "vergleich", "zacke", "tuer"].includes(schritt) || modus === "zurueck"; },
     get kirche() { return schritt === "kirche" ? welt.wo : null; },

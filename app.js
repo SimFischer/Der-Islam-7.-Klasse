@@ -89,15 +89,14 @@
   let spiel3d = null, warum3dFehlt = null;
   async function holen(name) {
     const datei = BILDER[name];
-    const a = await fetch(datei);                 // als Kopie im Speicher, damit später kein Netz nötig ist
-    if (!a.ok) throw new Error(datei);
-    const url = URL.createObjectURL(await a.blob());
+    const holenNetz = async () => { const a = await fetch(datei); if (!a.ok) throw new Error(datei); return a.blob(); };
+    const url = URL.createObjectURL(window.PAKET ? PAKET.bild(datei) : await holenNetz());   // als Kopie im Speicher, damit später kein Netz nötig ist
     const img = new Image();
     await new Promise((gut, schlecht) => { img.onload = gut; img.onerror = () => schlecht(new Error(datei)); img.src = url; });
     bildUrl[name] = url;
   }
   let modul = null;
-  async function raumLaden() { if (!modul) modul = await import("./spiel3d.js"); }
+  async function raumLaden() { if (!modul) modul = window.PAKET ? PAKET.modul("spiel3d.js") : await import("./spiel3d.js"); }
 
   async function laden() {
     $("laden-text").textContent = T.laden.text;
@@ -107,7 +106,7 @@
       ...Object.keys(BILDER).map(n => () => bildUrl[n] || holen(n)),
       ...["400", "700"].map(g => async () => { if (!(await document.fonts.load(g + " 24px Philosopher")).length) throw new Error("Schrift"); })
     ];
-    const zeigen = () => { const p = Math.round(fertig / (aufgaben.length + 3) * 100); $("balken-voll").style.width = p + "%"; $("balken").setAttribute("aria-valuenow", p); };
+    const zeigen = () => { const von = window.PAKET ? 80 : 0, p = Math.round(von + fertig / (aufgaben.length + 3) * (100 - von)); $("balken-voll").style.width = p + "%"; $("balken").setAttribute("aria-valuenow", p); };
     zeigen();
     const raum = raumLaden().catch(async () => { await warte(1200); return raumLaden(); }).then(() => { fertig += 2; zeigen(); }, e => { warum3dFehlt = e; });
     const ergebnis = await Promise.allSettled(aufgaben.map(async a => {
@@ -269,12 +268,36 @@
       links.append(...Object.keys(T.raeume).map(r => bau("button", { class: "raum-wahl", "data-frei": true, "aria-current": String(r === stand.raum), klick: einmal(() => raumWechseln(r)) }, T.raeume[r].name)));
       if (alleDa()) mitte.replaceChildren(knopf(T.finale.knopf, () => finaleEinfach())); else mitte.textContent = D.einfachHinweis;
     }
+    if (wissenZu()) links.append(bau("button", { class: "knopf leise nachlesen-knopf", "data-frei": true, klick: nachlesen }, T.nachlesen.knopf));
     mitte.toggleAttribute("data-frei", !!mitte.textContent);
     const st = $("stern-knopf");
     st.innerHTML = sternSvg(stand.geloest);
     st.setAttribute("aria-label", `${T.stern.titel}: ${stand.geloest.length} von 8 Zacken`);
     st.classList.toggle("blinkt", !!blinken);
   }
+
+  /* ---------------- Nachlesen: das Wissen zum Rätsel, ohne das Rätsel zu verlassen ---------------- */
+  let einfachBei = null;           // einfache Ansicht: Nummer des Rätsels oder "kirche"
+  function wissenZu() {
+    const n = in3d() ? spiel3d.station : nah, bei = in3d() ? spiel3d.bei : einfachBei, w = T.nachlesen[n];
+    return !w || bei === null ? null : bei === "kirche" ? w.kirche : w.raetsel[bei];
+  }
+  function nachlesen() {
+    const w = wissenZu(), feld = $("nachlesen"), knopf = document.activeElement;
+    if (!w || !feld.hidden) return;
+    const zu = () => { feld.hidden = true; if (knopf && knopf.isConnected) knopf.focus({ preventScroll: true }); };
+    const zurueck = bau("button", { class: "knopf", klick: zu }, T.nachlesen.zurueck);
+    $("nachlesen-blatt").replaceChildren(bau("h2", { id: "nachlesen-titel" }, w.titel),
+      bau("div", { class: "nachlesen-text" }, ...w.text.map(t => Array.isArray(t) ? bau("p", {}, bau("b", {}, t[0] + ": "), t[1]) : bau("p", {}, t))),
+      zurueck);
+    feld.onclick = e => { if (e.target === feld) zu(); };
+    feld.onkeydown = e => { if (e.key === "Escape") zu(); };
+    feld.hidden = false; $("nachlesen-blatt").querySelector(".nachlesen-text").scrollTop = 0;
+    document.querySelectorAll(".nachlesen-knopf").forEach(k => k.classList.remove("winkt"));
+    zurueck.focus({ preventScroll: true });
+  }
+  /* Nach einem Fehler macht der Knopf auf sich aufmerksam. */
+  const anNachlesenErinnern = () => document.querySelectorAll(".nachlesen-knopf").forEach(k => { k.classList.remove("winkt"); k.getBoundingClientRect(); k.classList.add("winkt"); });
 
   /* ---------------- Gemeinsame Bausteine für Rätsel ---------------- */
   function rahmen(weiter) {
@@ -284,7 +307,7 @@
       bau("p", { class: klasse }, kopf ? bau("b", {}, kopf + (klasse ? " " : ": ")) : null, text))); hoeheMelden(); };
     let k = null;
     const spiel = {
-      hinweis: liste => zeilen(liste),
+      hinweis: liste => { zeilen(liste); if (liste.some(z => z[1] === T.hilfe.falsch)) anNachlesenErinnern(); },
       knopf(text, klick) { if (k) k.remove(); k = bau("button", { class: "knopf", klick }, text); fuss.append(k); hoeheMelden(); },
       keinKnopf() { if (k) k.remove(); k = null; },
       geloest(erklaerung) { zeilen([[T.hilfe.richtig, erklaerung]], "stimmt"); spiel.knopf(T.hilfe.weiter, geduldig(weiter)); $("tafel").scrollTop = $("tafel").scrollHeight; },
@@ -389,7 +412,7 @@
     ebene.style.transform = `translate(${x}px, ${y}px) scale(${m})`;
   }
   function raumZeigen() {
-    nah = 0;
+    nah = 0; einfachBei = null;
     $("buehne").hidden = true; $("wahl").hidden = false;
     $("tafel").classList.remove("da"); $("schilder").replaceChildren(); $("kirchen-bild").classList.remove("faehrt", "da");
     $("wahl").replaceChildren(...NUMMERN.filter(n => STATIONEN[n].raum === stand.raum).map(n => {
@@ -414,7 +437,7 @@
     raumZeigen(); $("wahl").style.opacity = 1;
   }
   async function stationOeffnen(n) {
-    nah = n;
+    nah = n; einfachBei = null;
     $("wahl").hidden = true; $("buehne").hidden = false;
     $("moschee-bild").replaceChildren(bild(stand.raum));
     leiste(); muster($("spiel"));
@@ -442,7 +465,8 @@
       bau("div", { class: "fuss" }, knopf(stand.geloest.includes(n) ? D.nochmal : T.hilfe.zumRaetsel, () => raetsel(n, 0)))]);
   }
   async function raetsel(n, i) {
-    if (n === 9 && i > 1) { await finaleSeite(true); raumZeigen(); return; }
+    einfachBei = i; leiste();
+    if (n === 9 && i > 1) { einfachBei = null; leiste(); await finaleSeite(true); raumZeigen(); return; }
     const liste = n === 9 ? T.finale.raetsel : T.stationen[n].raetsel, daten = liste[i];
     const { hinweis, fuss, spiel } = rahmen(() => {
       if (n === 9) { stand.finale = i + 1; speichern(); return raetsel(9, i + 1); }
@@ -456,6 +480,7 @@
     await tafel([bau("h2", { class: "frage" }, daten.frage), feld, hinweis, fuss]);
   }
   async function kirche(n) {
+    einfachBei = "kirche"; leiste();
     $("schilder").replaceChildren();
     $("kirchen-bild").classList.add("faehrt", "da");
     await tafel(kirchenFrage(n, () => zacke(n)));
@@ -596,7 +621,7 @@
   /* ---------------- iPad: kein Zoomen, kein Verrutschen, kein Menü ---------------- */
   document.addEventListener("touchstart", () => {}, { passive: true });
   document.addEventListener("touchmove", e => {
-    const t = e.target.closest && e.target.closest(".tafel");
+    const t = e.target.closest && e.target.closest(".tafel, .nachlesen-text");
     if (e.touches.length > 1 || !t || t.scrollHeight <= t.clientHeight) e.preventDefault();
   }, { passive: false });
   for (const n of ["gesturestart", "gesturechange", "contextmenu", "dragstart", "dblclick"]) document.addEventListener(n, e => e.preventDefault(), { passive: false });

@@ -28,13 +28,24 @@ Der Server ist nur auf diesem Computer erreichbar. Für das iPad braucht es GitH
 | `?leistung` | zeigt oben links Bilder pro Sekunde, Zeichenaufrufe und Dreiecke |
 | `?alles` | alle Stationen gelten als gelöst, der Spielstand bleibt unberührt |
 | `?leistung&alles` | beides zusammen |
+| `?paket` | lädt auch auf dem eigenen Computer das Paket, zum Prüfen vor dem Hochladen |
+| `?einzeln` | lädt auch im Netz die einzelnen Dateien |
 | `?bearbeiten` | zeigt Standort und Blickrichtung der Kamera, passend zu `stationen.js` |
 
 ## Etwas ändern
 
+**Wichtig:** Im Netz lädt das Spiel nur `index.html`, `paket.json` und `sw.js`. Nach jeder Änderung deshalb:
+
+1. Die Änderung mit `start.cmd` auf dem eigenen Computer ansehen.
+2. Doppelklick auf `packen.cmd`. Das baut `paket.json` neu und trägt die neue Nummer in `index.html` ein.
+3. Die geänderten Dateien und immer auch `paket.json` und `index.html` zusammen hochladen.
+
+So braucht ein iPad beim ersten Start nur wenige Abrufe statt über 30. Danach liegt das Spiel auf dem iPad und startet auch dann, wenn der Server gerade ablehnt. Safari löscht den Speicher, wenn die Seite länger nicht benutzt wird.
+
+
 | Was | Datei |
 |---|---|
-| Texte, Fragen, Antworten, Tipps | `inhalte.js` |
+| Texte, Fragen, Antworten, Tipps, Nachlesen | `inhalte.js` |
 | Positionen, Blickpunkte, Wege, Bilder | `stationen.js`, alle Maße in Metern |
 | Gebäude und Gegenstände | `moschee.js` (Hof), `gebetsraum.js`, `kirche3d.js`, `bauteile.js`, `feinformen.js` |
 | Kleine Modelle auf den Drehscheiben | `modelle.js` |
@@ -48,7 +59,8 @@ Der Server ist nur auf diesem Computer erreichbar. Für das iPad braucht es GitH
 | Spielablauf in 3D | `spiel3d.js` |
 | Rätsel in 3D | `raetsel3d.js` |
 | Rätsel in der einfachen Ansicht | `raetsel.js` |
-| Start, Pause, Code, einfache Ansicht | `app.js` |
+| Start, Pause, Code, Nachlesen, einfache Ansicht | `app.js` |
+| Laden und Speichern auf dem iPad | `index.html`, `sw.js`, `packen.ps1` |
 
 Der Spielstand liegt nur im Browser des iPads. Es werden keine Daten verschickt und keine fremden Server aufgerufen.
 
