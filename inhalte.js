@@ -28,10 +28,11 @@ const INHALTE = {
   },
 
   weiterspielen: {
-    titel: `Weiterspielen`,
+    titel: `Code eingeben`,
     hier: `Auf diesem iPad ist ein Spielstand gespeichert.`,
     hierKnopf: `Hier weiterspielen`,
-    code: `Habt ihr auf einem anderen iPad gespielt? Dann gebt euren Code ein.`,
+    knopf: `Code eingeben`,
+    code: `Habt ihr einen Code? Dann gebt ihn hier ein.`,
     loeschen: `Löschen`,
     falsch: `Diesen Code gibt es nicht. Vergleicht noch einmal jedes Zeichen.`
   },
@@ -58,7 +59,8 @@ const INHALTE = {
   pause: {
     knopf: `Pause`,
     titel: `Pause`,
-    text: `Schreibt euch diesen Code auf. Damit könnt ihr auch auf einem anderen iPad weiterspielen.`,
+    text: `Auf diesem iPad wird euer Spiel von selbst gespeichert. Für ein anderes iPad schreibt euch diesen Code auf:`,
+    code: `Code eingeben`,
     weiter: `Weiterspielen`,
     start: `Zum Anfang`
   },

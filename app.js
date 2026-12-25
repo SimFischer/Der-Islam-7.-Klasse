@@ -194,7 +194,8 @@
     bau("h1", {}, T.titel),
     bau("div", { class: "knoepfe" },
       knopf(T.start.neu, () => { const g = gespeichert(); return g && g.geloest.length ? nachfragen() : einstieg(); }),
-      knopf(T.start.weiter, weiterSeite, "leise"),
+      knopf(T.start.weiter, () => { const g = gespeichert(); return g && g.geloest.length ? los(g) : weiterSeite(); }, "leise"),
+      knopf(T.weiterspielen.knopf, weiterSeite, "leise"),
       bonusOffen() ? knopf(T.bonus.knopf, zumBonus, "leise") : null)
   ]);
   const nachfragen = () => startText([
@@ -646,7 +647,7 @@
         knopf(T.pause.weiter, darueberZu),
         spiel3d ? knopf(stand.einfach ? D.nach3d : D.einfach, async () => { umschalten(!stand.einfach); await darueberZu(); }, "leise") : null,
         bonusOffen() ? knopf(T.bonus.knopf, zumBonus, "leise") : null,
-        lehrkraft ? knopf(T.lehrkraft.titel, () => zumStart(lehrkraftSeite), "leise") : null,
+        lehrkraft ? knopf(T.lehrkraft.titel, () => zumStart(lehrkraftSeite), "leise") : knopf(T.pause.code, () => zumStart(weiterSeite), "leise"),
         knopf(T.pause.start, () => zumStart(startSeite), "leise")))
   ]);
   async function zumStart(seite) {
