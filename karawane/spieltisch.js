@@ -7,6 +7,7 @@ import { ding } from "./gegenstaende.js";
 import { KARTEN, rangVon } from "./karten.js";
 import { GESCHNITZT, aufstieg, lichtVon, stehend, wucht } from "./effekte.js";
 import { packBuehne } from "./packbuehne.js";
+import { lagerSchmuck, ereignisse } from "./brett.js";
 import { hofBauen, spiegelung, schein, gluehen } from "./hof.js";
 
 const figur = (art, wer) => GESCHNITZT.includes(art) ? geschnitzt(art, wer) : ding(art, wer);
@@ -35,15 +36,25 @@ export async function tischBauen(leinwand, { beiVerlust, zeigeLeistung, melde })
   Object.assign(haupt.shadow.camera, { left: -9, right: 9, top: 8, bottom: -8, near: 1, far: 26 }); haupt.shadow.bias = -.0008; haupt.shadow.normalBias = .025; haupt.shadow.radius = 3;
   szene.add(himmel, haupt, kante);
   const F = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, typeof v === "string" ? new T.Color(v) : v]));
+  // Tageszeiten: Die Sonne wandert, Schatten und Farben gehen mit
+  const TAG = {
+    morgen: F({ grund: "#E9A98E", oben: "#FFDCCB", unten: "#8C5C46", licht: "#FFC9A2", h: 1.0, l: 3.1, k: .55, um: .5, lampe: .4, bel: 1.06, stern: .05, sx: -9, sy: 5.2, sz: 5, fo: "#7FA6D8", fu: "#FFC6A0", fd: "#C98A68", fs: .16 }),
+    mittag: F({ grund: "#7FC0E0", oben: "#D6EAFF", unten: "#C0905E", licht: "#FFF3DE", h: 1.2, l: 4.1, k: .3, um: .6, lampe: .1, bel: 1.06, stern: 0, sx: -2.5, sy: 12, sz: 5, fo: "#3F8FD0", fu: "#CBE8F6", fd: "#E8BC7E", fs: .8 }),
+    abendrot: F({ grund: "#C4604A", oben: "#FFB896", unten: "#6E3A34", licht: "#FF9A52", h: .95, l: 3.5, k: .7, um: .5, lampe: .65, bel: 1.06, stern: .15, sx: 9, sy: 4.4, sz: 4.4, fo: "#5A3C86", fu: "#FF9A52", fd: "#9A4C46", fs: .2 }),
+    nachts: F({ grund: "#0A1230", oben: "#93A9F5", unten: "#33304E", licht: "#A9BFFF", h: .6, l: 1.5, k: 1.3, um: .42, lampe: .62, bel: 1.0, stern: 1, sx: 4, sy: 10, sz: 5.5, fo: "#0A1540", fu: "#38407E", fd: "#1C2048", fs: 1.6 }),
+    abend: F({ grund: "#101A38", oben: "#8FA3E0", unten: "#5A3A20", licht: "#FFC98C", h: .6, l: 1.45, k: 1.1, um: .6, lampe: .85, bel: .96, stern: .55, sx: -6, sy: 10, sz: 6.5, fo: "#152054", fu: "#C0685C", fd: "#3A2440", fs: 1.4 })
+  }, tz = { a: "abend", b: "abend", t: 1 };
   const LAGE = {
-    abend: F({ grund: "#101A38", oben: "#8FA3E0", unten: "#5A3A20", licht: "#FFC98C", h: .6, l: 1.45, k: 1.1, um: .6, lampe: .85, bel: .96, stern: .55 }),
+    regen: F({ grund: "#4A5566", oben: "#B4C4D8", unten: "#5A4A3C", licht: "#C6D4E6", h: 1.15, l: 1.0, k: .6, um: .55, lampe: .7, bel: 1.0, stern: 0 }),
     glut: F({ grund: "#B4622A", oben: "#FFD9A0", unten: "#C0713A", licht: "#FFD08A", h: 1.35, l: 4.6, k: .3, um: .55, lampe: .15, bel: 1.12, stern: 0 }),
     staub: F({ grund: "#6E4A26", oben: "#D9A868", unten: "#8A5A2C", licht: "#E0A45C", h: 1.1, l: 1.3, k: .2, um: .3, lampe: .8, bel: 1.0, stern: 0 }),
     nacht: F({ grund: "#050A1E", oben: "#7F98F0", unten: "#1A2244", licht: "#9DB4FF", h: .55, l: 1.25, k: 1.5, um: .45, lampe: .4, bel: 1.1, stern: 1.15 })
   };
-  const welt = { nacht: 0, glut: 0, staub: 0 }, farbe = new T.Color();
-  const mischF = k => farbe.copy(LAGE.abend[k]).lerp(LAGE.glut[k], welt.glut).lerp(LAGE.staub[k], welt.staub).lerp(LAGE.nacht[k], welt.nacht);
-  const mischZ = k => mix(mix(mix(LAGE.abend[k], LAGE.glut[k], welt.glut), LAGE.staub[k], welt.staub), LAGE.nacht[k], welt.nacht);
+  const welt = { nacht: 0, glut: 0, staub: 0, regen: 0 }, farbe = new T.Color();
+  const tagZ = k => mix(TAG[tz.a][k], TAG[tz.b][k], tz.t);
+  const ferne = { fo: new T.Color(), fu: new T.Color(), fd: new T.Color() }, mischT = k => ferne[k].copy(TAG[tz.a][k]).lerp(TAG[tz.b][k], tz.t);
+  const mischF = k => farbe.copy(TAG[tz.a][k]).lerp(TAG[tz.b][k], tz.t).lerp(LAGE.regen[k], welt.regen).lerp(LAGE.glut[k], welt.glut).lerp(LAGE.staub[k], welt.staub).lerp(LAGE.nacht[k], welt.nacht);
+  const mischZ = k => mix(mix(mix(mix(tagZ(k), LAGE.regen[k], welt.regen), LAGE.glut[k], welt.glut), LAGE.staub[k], welt.staub), LAGE.nacht[k], welt.nacht);
   melde("Der Hof wird geschmückt", .55); await new Promise(f => setTimeout(f, 16));
   const hof = hofBauen(szene), lampen = hof.lichter.map(l => l.intensity);
 
@@ -67,13 +78,14 @@ export async function tischBauen(leinwand, { beiVerlust, zeigeLeistung, melde })
     const t = new T.DataTexture(daten, n, n); t.wrapS = t.wrapT = T.RepeatWrapping; t.magFilter = T.LinearFilter; t.minFilter = T.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true; return t;
   })();
 
+  const sand = { fluss: { value: 0 }, nass: { value: 0 } };
   function sandStoff() {
     const m = new T.MeshStandardMaterial({ color: "#fff", roughness: 1 });
-    const u = m.userData.uniforms = { karte: { value: rissBild }, korn: { value: kornBild }, riss: { value: 0 }, wasser: { value: 0 }, bach: { value: 0 }, gruen: { value: 0 }, zeit: { value: 0 }, quelle: { value: new T.Vector2(SLOT.x, SLOT.z) } };
+    const u = m.userData.uniforms = { karte: { value: rissBild }, korn: { value: kornBild }, riss: { value: 0 }, wasser: { value: 0 }, bach: { value: 0 }, gruen: { value: 0 }, zeit: { value: 0 }, fluss: sand.fluss, regennass: sand.nass, quelle: { value: new T.Vector2(SLOT.x, SLOT.z) } };
     m.onBeforeCompile = s => {
       Object.assign(s.uniforms, u);
       s.vertexShader = s.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vO,vW;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvO=position; vW=(modelMatrix*vec4(position,1.)).xyz;");
-      s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vO,vW; uniform sampler2D karte,korn; uniform float riss,wasser,bach,gruen,zeit; uniform vec2 quelle; ${RAUSCH.slice(RAUSCH.indexOf("vec3 beule"))}`)
+      s.fragmentShader = s.fragmentShader.replace("#include <common>", `#include <common>\nvarying vec3 vO,vW; uniform sampler2D karte,korn; uniform float riss,wasser,bach,gruen,zeit,fluss,regennass; uniform vec2 quelle; ${RAUSCH.slice(RAUSCH.indexOf("vec3 beule"))}`)
         .replace("#include <color_fragment>", `
           vec2 P=vW.xz; vec4 k1=texture2D(korn,P*.11), k2=texture2D(korn,P*.47+.3); vec4 kt=texture2D(karte,vec2(vO.x/12.6+.5,vO.z/4.75)); float mr=smoothstep(.1,.7,vO.z);
           float ds=distance(vO.xz,quelle)+kt.g*.6+k1.r*.5, nass=(1.-smoothstep(wasser-.8,wasser,ds))*mr, tr=riss*(1.-nass)*mr;
@@ -83,8 +95,13 @@ export async function tischBauen(leinwand, { beiVerlust, zeigeLeistung, melde })
           vec3 lehm=mix(vec3(.50,.30,.17),vec3(.72,.50,.31),kt.g*.6+gr*.4)*(.9+.2*fein); vec3 f=mix(sand,lehm,tr);
           float halm=texture2D(korn,P*vec2(1.7,.7)).g, gras=clamp(gruen*nass*1.5-(1.-gr)*.6,0.,1.)*(1.-ri); f=mix(f,mix(vec3(.045,.13,.02),vec3(.26,.42,.08),halm),gras*.92);
           f=mix(f,vec3(.07,.026,.012),ri*(1.-nass)); float wel=sin(ds*9.-zeit*5.+gr*6.)*.5+.5; f=mix(f,mix(vec3(.012,.13,.19),vec3(.05,.36,.44),wel),wa);
+          // Der Fluss in der Mitte, seine feuchten Ufer und das Grün daran
+          float ufer=abs(P.y-.13*sin(P.x*.8)-.05*sin(P.x*2.3))+(k1.r-.5)*.16, br=.47*fluss, wf=smoothstep(br,br-.07,ufer)*step(.02,fluss), ab=smoothstep(br+.5,br,ufer)*fluss;
+          float fle=smoothstep(.75-regennass*.6,.95-regennass*.45,gr*.7+k2.g*.3); f*=1.-.42*regennass*(1.-wa)*mix(1.,.75,fle);
+          float gf=clamp(smoothstep(br+1.25,br+.05,ufer)*1.5*fluss-(1.-gr)*.75,0.,1.); f=mix(f,mix(vec3(.05,.15,.02),vec3(.3,.46,.1),halm),gf*.9); f=mix(f,vec3(.16,.085,.035),ab*(1.-gf)*.8);
+          float st1=texture2D(korn,vec2(P.x*.35-zeit*.16,P.y*1.3)).g, st2=texture2D(korn,vec2(P.x*.8-zeit*.3,P.y*2.2+.4)).g, w2=st1*.6+st2*.4; vec3 fw=mix(vec3(.015,.15,.2),vec3(.08,.42,.48),smoothstep(.35,.7,w2)); fw=mix(fw,vec3(.62,.84,.86),smoothstep(br-.13,br-.03,ufer)*smoothstep(.42,.6,w2)*.85+smoothstep(.69,.76,w2)*.6); f=mix(f,fw,wf); wel=mix(wel,w2*1.5,wf); wa=max(wa,wf); gras=max(gras,gf);
           diffuseColor.rgb=f; float hoch=(rip*.05*(1.-tr)*(1.-gras)+gr*.02+fein*.006)*(1.-ri)+tr*(1.-smoothstep(.2,.95,kt.r))*.05+gras*halm*.07+wa*wel*.006;`)
-        .replace("#include <roughnessmap_fragment>", "float roughnessFactor=mix(.93,.07,wa);")
+        .replace("#include <roughnessmap_fragment>", "float roughnessFactor=mix(mix(.93,.55,regennass),.07,wa);")
         .replace("#include <normal_fragment_maps>", "normal=beule(normal,-vViewPosition,hoch);")
         .replace("#include <emissivemap_fragment>", "totalEmissiveRadiance+=wa*mix(vec3(.0,.045,.07),vec3(.02,.17,.2),wel);");
     };
@@ -164,7 +181,7 @@ export async function tischBauen(leinwand, { beiVerlust, zeigeLeistung, melde })
     return { wer, g, z, boden, palmen, zelt, innen, kamel, laub, waren, wareNeu, sand, schwaden, sonne, kern, korona, tropfen, tr, spritzt: 0, karte: null, figur: null, ort: null, serai: null };
   }
   melde("Die Lager werden aufgebaut", .85); await new Promise(f => setTimeout(f, 16));
-  const lager = [lagerBauen(0), lagerBauen(1)];
+  const lager = [lagerBauen(0), lagerBauen(1)]; for (const l of lager) l.schmuck = lagerSchmuck(l, huegel);
 
   /* ---------- Sternbild am Himmel: Großer Wagen und Polarstern, Abstände wie in echt ---------- */
   const bild = new T.Group(); bild.visible = false; bild.position.set(0, 12.4, -22); szene.add(bild);
@@ -207,16 +224,15 @@ export async function tischBauen(leinwand, { beiVerlust, zeigeLeistung, melde })
   const mass = () => leinwand.clientHeight * dichte * 3.2;
   const pack = packBuehne({ szene, kamera, lager, lauf, warte, fahre, freiePose: f => { frei = f; }, karteBauen, spot, aufwirbeln, mass, lose, huegel, rueckrand, dunkel: (wert, dauer) => zu(welt, { nacht: wert }, dauer) });
 
+  const ereignisBilder = {}, welle = ereignisse({ szene, lauf, zu, warte, fahre, freiePose: f => { frei = f; }, welt, sand, huegel, reisebilder, aufwirbeln });
+
   /* ---------- Bild für Bild ---------- */
   let zeit = 0, vorher = 0, zahl = 0, seit = 0, langsam = 0, nr = 0; const hilf = new T.Object3D();
-  function zeichnen(jetzt) {
-    requestAnimationFrame(zeichnen);
-    if (document.hidden) { vorher = 0; return; }
-    const echt = vorher ? (jetzt - vorher) / 1000 : 0, dt = Math.max(0, Math.min(echt, .1)); vorher = jetzt; zeit += dt; nr++;
-    for (const l of [...laufend]) { l.t += dt * tempo; const t = Math.min(1, l.t / l.dauer); l.tun(l.kurve(t)); if (t >= 1) { laufend.delete(l); l.fertig(); } }
-
+  // Licht, Wetter und alles, was sich im Lager bewegt
+  function stimmung() {
     szene.background.copy(mischF("grund")); szene.fog.color.copy(farbe); himmel.color.copy(mischF("oben")); himmel.groundColor.copy(mischF("unten")); haupt.color.copy(mischF("licht"));
     himmel.intensity = mischZ("h"); haupt.intensity = mischZ("l"); kante.intensity = mischZ("k"); szene.environmentIntensity = mischZ("um"); renderer.toneMappingExposure = mischZ("bel");
+    haupt.position.set(tagZ("sx"), tagZ("sy"), tagZ("sz")); hof.fern.zeigen(mischT("fo"), mischT("fu"), mischT("fd"), tagZ("fs"), welt, zeit);
     const lampe = mischZ("lampe"); hof.sterne.material.opacity = Math.min(1, mischZ("stern"));
     hof.lichter.forEach((l, i) => { l.intensity = lampen[i] * lampe * (1 + .09 * Math.sin(zeit * 7.3 + i * 2) + .06 * Math.sin(zeit * 12.7 + i)); });
     hof.laternen.forEach((s, i) => { s.material.opacity = (s.isMesh ? .36 * lampe : .35 + .4 * lampe) * (1 + .1 * Math.sin(zeit * 8 + i * 1.7)); });
@@ -233,9 +249,19 @@ export async function tischBauen(leinwand, { beiVerlust, zeigeLeistung, melde })
       l.waren.forEach((w, i) => { w.rotation.z = z.sturm * Math.sin(zeit * 12 + i * 2) * .06; });
       l.tropfen.visible = l.spritzt > .02;
       if (l.tropfen.visible) { l.tr.forEach((t, i) => { const p = (zeit * .95 + t.v) % 1; hilf.position.set(SLOT.x + Math.cos(t.w) * t.r * p * 1.2, .75 + (5.2 * p - 5.9 * p * p) * l.spritzt, SLOT.z + Math.sin(t.w) * t.r * p * 1.2); hilf.scale.set(t.s * .8, t.s * (1 + Math.abs(.44 - p) * 1.8), t.s * .8); hilf.updateMatrix(); l.tropfen.setMatrixAt(i, hilf.matrix); }); l.tropfen.instanceMatrix.needsUpdate = true; }
+      const tier = l.kamel.userData.tier, geduckt = Math.max(z.sturm * .8, z.sonne * .45); if (!pack.aktiv()) { tier.nick = mix(tier.nick, -geduckt, .06); tier.kaut = geduckt > .2 ? 0 : 1; } tier.bild(zeit);
       l.figur?.userData.bewegen?.(zeit); l.ort?.userData.bewegen?.(zeit);
     }
-    pack.bild(zeit);
+    for (const l of lager) l.schmuck.bild(zeit, lampe, l.z.sturm);
+    welle.bild(zeit); pack.bild(zeit);
+  }
+  function zeichnen(jetzt) {
+    requestAnimationFrame(zeichnen);
+    if (document.hidden) { vorher = 0; return; }
+    const echt = vorher ? (jetzt - vorher) / 1000 : 0, dt = Math.max(0, Math.min(echt, .1)); vorher = jetzt; zeit += dt; nr++;
+    for (const l of [...laufend]) { l.t += dt * tempo; const t = Math.min(1, l.t / l.dauer); l.tun(l.kurve(t)); if (t >= 1) { laufend.delete(l); l.fertig(); } }
+
+    stimmung();
     kamera.position.set(auge.x + Math.sin(zeit * .21) * .12, auge.y + Math.sin(zeit * .17) * .08, auge.z); kamera.lookAt(blick);
     if (!haupt.shadow.map || (spar < 2 ? nr % 2 === 0 : nr % 6 === 0)) renderer.shadowMap.needsUpdate = true;
     renderer.render(szene, kamera);
@@ -247,7 +273,7 @@ export async function tischBauen(leinwand, { beiVerlust, zeigeLeistung, melde })
       if (langsam >= 3 && spar < 3) { spar++; langsam = 0; dichte = Math.min(dichte, [2, 1.35, 1, .8][spar]); if (spar === 2) { haupt.shadow.mapSize.set(1024, 1024); haupt.shadow.map?.dispose(); haupt.shadow.map = null; } if (spar === 3) { hof.funken.visible = false; hof.lichter.forEach(l => szene.remove(l)); himmel.intensity *= 1.2; } groesse(); }
     }
   }
-  addEventListener("resize", groesse); groesse(); szene.add(...muster); renderer.compile(szene, kamera); szene.remove(...muster); requestAnimationFrame(zeichnen);
+  addEventListener("resize", groesse); groesse(); szene.add(...muster); welle.vorstellen(); renderer.compile(szene, kamera); szene.remove(...muster); welle.weg(); requestAnimationFrame(zeichnen);
   leinwand.addEventListener("webglcontextlost", e => { e.preventDefault(); beiVerlust(); });
 
   /* ---------- Was das Spiel aufruft ---------- */
@@ -269,13 +295,26 @@ export async function tischBauen(leinwand, { beiVerlust, zeigeLeistung, melde })
     kartenBild: art => kartenFlaeche(art === "rueck" ? null : art, fotos[art]).toDataURL("image/jpeg", .86),
     neu(anzahlen) {
       // Bewegungen einer abgebrochenen Partie enden hier, ihre Lichter verschwinden
-      pack.weg(); laufend.clear(); lose.forEach(o => o.parent?.remove(o)); lose.clear(); wolken.forEach(s => { s.visible = false; });
+      pack.weg(); welle.weg(); laufend.clear(); Object.assign(tz, { a: "abend", b: "abend", t: 1 }); lose.forEach(o => o.parent?.remove(o)); lose.clear(); wolken.forEach(s => { s.visible = false; });
       for (const l of lager) {
         if (l.karte) l.g.remove(l.karte, l.figur); l.g.remove(...[l.ort, l.serai].filter(Boolean)); l.karte = l.figur = l.ort = l.serai = null; for (const k in l.z) l.z[k] = 0; l.spritzt = 0;
         while (l.waren.length) l.g.remove(l.waren.pop()); for (let i = 0; i < Math.min(PLATZ, anzahlen[l.wer]); i++) l.waren.push(l.wareNeu(i));
       }
-      Object.assign(welt, { nacht: 0, glut: 0, staub: 0 }); bild.visible = false; spot.intensity = 0; pose = "ganz"; groesse();
+      Object.assign(welt, { nacht: 0, glut: 0, staub: 0, regen: 0 }); bild.visible = false; spot.intensity = 0; pose = "ganz"; groesse();
     },
+
+    // Die Sonne wandert weiter, das Spiel wartet nicht darauf
+    tageszeit(name) { if (tz.b === name) return; if (tz.t < 1) tz.t = 1; tz.a = tz.b; tz.b = name; tz.t = 0; zu(tz, { t: 1 }, 2.6); },
+    // Etwas trifft beide Karawanen. Beim Regen endet dabei jede Dürre.
+    ereignis: (art, befreit = []) => welle.los(art, () => Promise.all(befreit.map(w => { const { z } = lager[w]; return Promise.all([zu(z, { sonne: 0, riss: 0, braun: 0 }, 1.6), zu(welt, { glut: 0 }, 1.2)]); }))),
+    ebbe: () => welle.ebbe(),
+    // Standbild eines Ereignisses für die Anleitung
+    ereignisBild(art) {
+      if (ereignisBilder[art]) return ereignisBilder[art]; const [a, b] = welle.stellen(art), merk = { ...welt }, tzm = { ...tz }; Object.assign(tz, { a: "morgen", b: "morgen", t: 1 }); if (art === "regen") welt.regen = .35; if (art === "sternschnuppen") welt.nacht = 1; if (art === "fatamorgana") welt.glut = .5;
+      stimmung(); kamera.aspect = 440 / 300; kamera.updateProjectionMatrix(); kamera.position.copy(a); kamera.lookAt(b); renderer.setPixelRatio(1); renderer.setSize(440, 300, false); renderer.shadowMap.needsUpdate = true; renderer.render(szene, kamera); ereignisBilder[art] = renderer.domElement.toDataURL("image/jpeg", .86);
+      welle.weg(); Object.assign(welt, merk); Object.assign(tz, tzm); groesse(); return ereignisBilder[art];
+    },
+
 
     // Karte fliegt auf den Tisch, die Kamera fährt heran, die Figur steigt aus der Karte
     async karte(wer, art) {

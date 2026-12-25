@@ -1,6 +1,7 @@
 // Alle Figuren der Probe, geschnitzt aus Formeln.
 import * as T from "../vendor/three/three.module.min.js";
 import { sin, cos, abs, min, max, hypot, atan2, PI, klemm, stufe, mix, kugel, ell, kap, kasten, reif, walze, eins, ohne, drehen, wahl, beginn, dazu, rauschen, netz, faerben, schnitzStoff, buendel } from "./formen.js";
+import { KAMELPLAN, kamelAusNetz, kamelStoff } from "./kamel.js";
 
 /* Stoffe: 0 Körper, 1 Mantel, 2 Gold, 3 Haut, 4 Bart, 5 Leder, 6 Holz, 7 Sockel, 8 Turban, 9 Stein, 10 dunkel */
 const GOLD = ["#E8B04A", 1, .28];
@@ -103,46 +104,6 @@ function sternKopf(x, y, z) {
   dazu((kap(x, y, z, .03, .22, -.13, .05, -.04, -.17, .03, .042) + .006 * sin(x * 120)) * .8, 8);
 }
 
-/* ---------- Kamel ---------- */
-function kamel(x, y, z) {
-  beginn(); const s = abs(z);
-  const fell = .006 * (rauschen(x * 26, y * 14, z * 26) - .5);
-  let k = ell(x, y, z, 0, .86, 0, .44, .235, .2);
-  k = eins(k, ell(x, y, z, .28, .84, 0, .2, .23, .17), .1); k = eins(k, ell(x, y, z, -.34, .86, 0, .19, .2, .16), .1);
-  k = eins(k, ell(x, y, z, -.02, 1.08, 0, .21, .2, .12), .13);
-  k = eins(k, kap(x, y, z, .38, .84, 0, .62, .78, 0, .13, .095), .1); k = eins(k, kap(x, y, z, .62, .78, 0, .8, 1.08, 0, .095, .068), .07);
-  k = eins(k, kap(x, y, z, .8, 1.08, 0, .82, 1.32, 0, .066, .06), .05);
-  k = eins(k, ell(x, y, z, .86, 1.36, 0, .1, .075, .066), .04); k = eins(k, kap(x, y, z, .92, 1.35, 0, 1.05, 1.3, 0, .052, .042), .03);
-  k = eins(k, ell(x, y, z, 1.065, 1.285, 0, .04, .038, .036), .02);
-  k = ohne(k, kap(x, y, s, 1.0, 1.278, .04, 1.11, 1.268, .02, .004), .012); k = ohne(k, kugel(x, y, s, 1.092, 1.315, .018, .007), .008);
-  k = eins(k, kap(x, y, s, .8, 1.41, .04, .765, 1.465, .062, .018, .01), .02);
-  k = eins(k, ell(x, y, s, .905, 1.392, .047, .03, .018, .02), .012);
-  // Beine mit Knien und breiten Füßen
-  const bein = (bx, bz, v) => {
-    let b = kap(x, y, s, bx, .74, bz, bx + .015 * v, .42, bz, .088, .046); b = eins(b, kugel(x, y, s, bx + .015 * v, .42, bz, .052), .03);
-    b = eins(b, kap(x, y, s, bx + .015 * v, .42, bz, bx - .01 * v, .09, bz, .036, .032), .02);
-    return eins(b, ell(x, y, s, bx + .02, .045, bz, .068, .045, .052), .03);
-  };
-  k = eins(k, bein(.32, .105, -1), .07); k = eins(k, bein(-.38, .1, 2), .07);
-  k = eins(k, kap(x, y, z, -.5, .95, 0, -.57, .62, .02, .022, .014), .03);
-  dazu((k + fell) * .92, 0); dazu(ell(x, y, z, -.575, .58, .02, .022, .055, .022) + .003 * sin(z * 200), 4);
-  dazu(ell(x, y, s, .915, 1.382, .06, .014, .012, .01), 10);
-  dazu((ell(x, y, z, .8, 1.43, 0, .055, .035, .045) + .006 * sin(x * 160)) * .8, 4);
-  dazu(ell(x, y, z, .7, .87, 0, .06, .07, .03) + .008 * sin(x * 90 + z * 80), 4);
-  // Satteldecke mit Goldrand und Fransen
-  const huelle = eins(ell(x, y, z, 0, .87, 0, .46, .25, .215), ell(x, y, z, -.02, 1.08, 0, .23, .215, .135), .13);
-  const lx = abs(x + .02) - .27, ly = .74 - y; const decke = max(abs(huelle - .012) - .014, lx, ly);
-  dazu(decke, max(lx, ly) > -.03 ? 2 : 1);
-  dazu(max(abs(huelle - .012) - .008, abs(x + .02) - .26, abs(y - .715) - .035, .35 - abs(sin(x * 58))) * .6, 2);
-  // Sattel, Packtaschen, Zaumzeug
-  dazu(eins(kap(x, y, z, .15, 1.2, 0, .2, 1.32, 0, .03, .022), kap(x, y, z, -.2, 1.2, 0, -.25, 1.3, 0, .03, .022), .02), 6);
-  dazu(ell(x, y, z, -.02, 1.27, 0, .19, .055, .12) + .004 * sin(x * 60) * sin(z * 60), 5);
-  dazu(ell(x, y, s, -.03, .8, .27, .15, .13, .06) - .008 * abs(sin(x * 30)), 5); dazu(kasten(x, y, s, -.03, .85, .325, .1, .012, .008, .005), 2);
-  const [hx, hy] = drehen(x - .985, y - 1.325, -.3); dazu(hypot(hypot(hy, z) - .056, hx) - .009, 2);
-  const [gx, gy] = drehen(x - .815, y - 1.25, .1); dazu(hypot(hypot(gx, z) - .07, gy) - .011, 2);
-  dazu(kap(x, y, s, .97, 1.33, .055, .82, 1.27, .066, .007), 2); dazu(kugel(x, y, z, .845, 1.17, 0, .026), 2);
-}
-
 /* ---------- Brunnen aus Quadern ---------- */
 function brunnenRing(x, y, z) {
   beginn(); sockel(x, y, z, .66);
@@ -212,16 +173,17 @@ export async function laden(melde) {
   if (window.PAKET) return auspacken(await PAKET.bild("karawane/figuren.bin").arrayBuffer());
   const a = await fetch("figuren.bin"); if (!a.ok) throw new Error("figuren.bin fehlt"); auspacken(await a.arrayBuffer());
 }
-export async function schnitzen(melde) {
-  const plan = [
+export async function schnitzen(melde, nur) {
+  let plan = [
     ["leib", "Der Sternkundige wird geschnitzt", () => netz(sternLeib, [-.52, -.02, -.52], [.52, 1.4, .52], .0125)],
     ["arm", "", () => netz(sternArm, [-.13, -.24, -.13], [.44, .47, .36], .0105)],
     ["kopf", "", () => netz(sternKopf, [-.21, -.13, -.24], [.21, .46, .2], .0075)],
-    ["kamel", "Kamele werden gesattelt", () => netz(kamel, [-.68, -.03, -.38], [1.16, 1.52, .38], .0155)],
+    ...KAMELPLAN.map(([n, form, a, b, fein], i) => [n, i ? "" : "Kamele werden gesattelt", () => netz(form, a, b, fein)]),
     ["ring", "Der Brunnen wird gemauert", () => netz(brunnenRing, [-.76, -.02, -.76], [.76, .78, .76], .0165)],
     ["baum", "Die Wüste trocknet aus", () => netz(baum, [-.78, -.02, -.78], [.78, 1.75, .78], .0165)],
     ["sack", "Waren werden verladen", () => netz(sack, [-.28, -.02, -.28], [.28, .54, .28], .0125)]
   ];
+  if (nur) plan = plan.filter(p => nur.includes(p[0]));
   for (let i = 0; i < plan.length; i++) { const [n, t, tu] = plan[i]; if (t) melde(t, i / plan.length); await new Promise(f => setTimeout(f, 16)); lager[n] = tu(); }
   melde("Laternen werden angezündet", .95);
 }
@@ -229,7 +191,7 @@ export async function schnitzen(melde) {
 const netzTeil = (g, geo, mat, ort, dreh) => { const m = new T.Mesh(geo, mat); m.castShadow = m.receiveShadow = true; if (ort) m.position.set(...ort); if (dreh) m.rotation.set(...dreh); g.add(m); return m; };
 const cache = new Map(), einmal = (k, tu) => { if (!cache.has(k)) cache.set(k, tu()); return cache.get(k); };
 const farbig = (n, wer) => einmal(n + wer, () => faerben(lager[n], PALETTE[wer]));
-export const stoffe = { fest: schnitzStoff(), leben: schnitzStoff({ bewegung: "float hb=smoothstep(.45,1.1,position.x); transformed.y+=hb*sin(zeit*.9)*.022; transformed.z+=hb*sin(zeit*.55)*.035; transformed.xz*=1.+.006*sin(zeit*1.7)*(1.-hb);" }), tuch: schnitzStoff({ bewegung: "float hs=(1.-smoothstep(.2,1.,position.y))*smoothstep(.16,.3,position.y); transformed.x+=hs*sin(zeit*1.3+position.y*4.)*.014; transformed.z+=hs*cos(zeit*1.05+position.x*5.)*.012; transformed.xz*=1.+.012*sin(zeit*1.6)*smoothstep(.9,1.1,position.y);" }) };
+export const stoffe = { fest: schnitzStoff(), leben: kamelStoff, tuch: schnitzStoff({ bewegung: "float hs=(1.-smoothstep(.2,1.,position.y))*smoothstep(.16,.3,position.y); transformed.x+=hs*sin(zeit*1.3+position.y*4.)*.014; transformed.z+=hs*cos(zeit*1.05+position.x*5.)*.012; transformed.xz*=1.+.012*sin(zeit*1.6)*smoothstep(.9,1.1,position.y);" }) };
 
 // Das Astrolabium: gravierte Messingscheibe
 const astroBild = () => einmal("astro", () => {
@@ -332,10 +294,7 @@ export function figur(art, wer) {
 }
 
 /* ---------- Was fest im Lager steht ---------- */
-export function kamelBauen(wer) {
-  const p = PALETTE[wer].slice(); p[4] = wer ? ["#1F1715", 0, .8] : ["#BFA988", 0, .8];
-  const m = new T.Mesh(einmal("kam" + wer, () => faerben(lager.kamel, p)), stoffe.leben); m.castShadow = m.receiveShadow = true; return m;
-}
+export const kamelBauen = wer => kamelAusNetz([lager.kamelLeib, lager.kamelKopf], wer);
 
 const TUCH = [["#0F6A70", "#F2E6CC"], ["#7B2A4E", "#E9D3AE"]];
 export function zeltBauen(wer) {

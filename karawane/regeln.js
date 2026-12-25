@@ -4,6 +4,8 @@ import { KARTEN } from "./karten.js";
 
 const HAND = 5, HAND_MAX = 8, TAGE = 10;
 export { HAND, HAND_MAX, TAGE };
+// An diesen Tagen geschieht unterwegs etwas, das beide Karawanen gleich trifft
+export const EREIGNISTAGE = [4, 7];
 export const WETTER = { duerre: { waren: 2, hilft: ["brunnen", "oase", "noah"] }, sandsturm: { waren: 1, karte: true, hilft: ["sternkundiger", "zelt", "noah"] } };
 
 const mischen = (a, z) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(z() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -11,7 +13,7 @@ const mischen = (a, z) => { for (let i = a.length - 1; i > 0; i--) { const j = M
 export function neuesSpiel(deck0, deck1, { waren = [8, 8], zufall = Math.random } = {}) {
   let nr = 0;
   const seite = (deck, w) => { const stapel = mischen(deck.map(art => ({ id: ++nr, art })), zufall); return { waren: w, stapel, hand: stapel.splice(0, HAND), ort: null, anfang: w, bonus: 0, gold: false, serai: false, schutz: false, medina: false, wetter: null, offen: false, sterne: 0, richtig: 0, falsch: 0, gehandelt: [] }; };
-  return { seiten: [seite(deck0, waren[0]), seite(deck1, waren[1])], dran: zufall() < .5 ? 0 : 1, nochmal: null, ruhe: 0, friede: 0, zug: 0, tag: 1, ende: false, sieger: null, zufall };
+  return { seiten: [seite(deck0, waren[0]), seite(deck1, waren[1])], dran: zufall() < .5 ? 0 : 1, nochmal: null, ruhe: 0, friede: 0, fluss: 0, ereignisse: mischen(["regen", "sternschnuppen", "fatamorgana", "karawane"], zufall), zug: 0, tag: 1, ende: false, sieger: null, zufall };
 }
 
 /* ---------- Bausteine ---------- */
@@ -28,6 +30,8 @@ function ziehen(st, wer, zahl, folge) {
 // Freitagsgebet: Bis zum nächsten eigenen Zug bekommt und verliert niemand Waren
 export const ruht = st => st.zug < st.ruhe;
 export const frieden = st => st.zug < st.friede;
+// Nach dem Regen steht das Flusstal unter Wasser: Kein Angriff kommt hinüber
+export const flutet = st => st.zug < st.fluss;
 function waren(st, wer, zahl, folge) {
   const s = st.seiten[wer], n = Math.max(-s.waren, zahl); if (!n) return 0;
   if (ruht(st)) { if (folge[folge.length - 1]?.typ !== "ruht") folge.push({ typ: "ruht", wer }); return 0; }
@@ -53,6 +57,7 @@ export const hatFrage = art => !!(KARTEN[art].wissen || KARTEN[art].frage);
 export function verboten(st, art) {
   if (st.nochmal === "ware" && !KARTEN[art].ware) return "Nach dem Kamel dürft ihr nur eine Handelsware legen.";
   if (KARTEN[art].angriff && frieden(st)) return "Der Vertrag von Medina gilt. Niemand darf angreifen.";
+  if (KARTEN[art].angriff && flutet(st)) return "Der Fluss ist zu tief. Kein Angriff kommt hinüber.";
   if (KARTEN[art].wetter && st.seiten[1 - st.dran].wetter) return "Über der anderen Karawane tobt schon ein Wetter.";
   return null;
 }
@@ -139,9 +144,19 @@ function suchen(st, wer, f, wahl, oben, passt = k => KARTEN[k.art].ort) {
   s.stapel.splice(s.stapel.indexOf(k), 1); mischen(s.stapel, st.zufall); s.hand.push(k); f.push({ typ: "gesucht", wer, karte: k });
 }
 
+/* ---------- Unterwegs: trifft beide Karawanen gleich ---------- */
+function unterwegs(st, f) {
+  const art = st.ereignisse.shift(), e = { typ: "ereignis", art, befreit: [] }; f.push(e);
+  if (art === "regen") { for (const w of [0, 1]) if (st.seiten[w].wetter === "duerre") { st.seiten[w].wetter = null; e.befreit.push(w); } st.fluss = st.zug + 4; }
+  else if (art === "sternschnuppen") for (const w of [st.dran, 1 - st.dran]) nehmen(st, w, 1, f, false);
+  else for (const w of [st.dran, 1 - st.dran]) if (art === "karawane") waren(st, w, 1, f); else if (st.seiten[w].waren > 1) waren(st, w, -1, f);
+}
+
 /* ---------- Ein Zug ---------- */
 export function beginnen(st) {
-  const folge = [{ typ: "zug", wer: st.dran }]; st.nochmal = null; st.zug++; st.tag = Math.ceil(st.zug / 2);
+  st.nochmal = null; st.zug++; st.tag = Math.ceil(st.zug / 2); const folge = [{ typ: "zug", wer: st.dran, zug: st.zug }];
+  if (st.fluss === st.zug) folge.push({ typ: "ebbe" });
+  if (st.zug % 2 && EREIGNISTAGE.includes(st.tag)) unterwegs(st, folge);
   const ich = st.seiten[st.dran], du = st.seiten[1 - st.dran];
   nehmen(st, st.dran, ich.ort === "cordoba" && ich.hand.length < 5 ? 2 : 1, folge, false);
   if (ich.ort === "istanbul" && ich.waren < du.waren && ich.bonus < 3 && !ruht(st)) ich.bonus++, waren(st, st.dran, 1, folge);
@@ -190,7 +205,7 @@ function wert(st, wer) {
   const s = st.seiten[wer], d = st.seiten[1 - wer], e = x => x.waren + .5 * x.hand.length + .06 * x.stapel.length + (x.schutz ? .8 : 0) + (x.serai ? .5 : 0) + (x.ort ? 1 : 0) - (x.wetter ? (x.wetter === "duerre" ? 1.25 : .95) : 0) + (x.offen ? -.3 : 0);
   return e(s) - e(d) + (st.nochmal && st.dran === wer ? .6 : 0) + (st.ende ? (st.sieger === wer ? 50 : st.sieger === null ? 0 : -50) : 0);
 }
-const kopie = st => ({ ...st, zufall: st.zufall, seiten: st.seiten.map(s => ({ ...s, hand: [...s.hand], stapel: [...s.stapel], gehandelt: [...s.gehandelt] })) });
+const kopie = st => ({ ...st, zufall: st.zufall, seiten: st.seiten.map(s => ({ ...s, hand: [...s.hand], stapel: [...s.stapel], gehandelt: [...s.gehandelt] })), ereignisse: [...st.ereignisse] });
 export function computerZug(st, koennen = 1) {
   const wer = st.dran; let beste = null, hoch = -1e9;
   for (const k of legbar(st)) {

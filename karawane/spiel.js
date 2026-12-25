@@ -1,6 +1,6 @@
 // Ablauf und Bedienung: Reise, Deck, Album, Booster Packs und die Partie am Tisch.
 import { KARTEN, GRUPPEN, STAEDTE, SAMMLUNGEN, DECK_GROSS, FRAGEN_MIN, START_WAREN, DOPPELT, RAENGE, rangVon } from "./karten.js";
-import { neuesSpiel, beginnen, legen, verzichten, computerZug, verboten, auswahl, hatFrage, ruht, frieden, WETTER, TAGE } from "./regeln.js";
+import { neuesSpiel, beginnen, legen, verzichten, computerZug, verboten, auswahl, hatFrage, ruht, frieden, flutet, WETTER, TAGE, EREIGNISTAGE } from "./regeln.js";
 import * as S from "./sammlung.js";
 
 const $ = id => document.getElementById(id), ALLE = Object.keys(KARTEN), bilder = {};
@@ -67,7 +67,7 @@ function reise() {
   waehle(gewaehlteStadt ?? ziel);
 }
 
-/* ---------- Anleitung: sieben Seiten mit Bildern, eine Sache pro Seite ---------- */
+/* ---------- Anleitung: acht Seiten mit Bildern, eine Sache pro Seite ---------- */
 const bildKarte = (art, unter, klasse = "") => el("figure", { class: klasse }, el("span", { class: "karte", bild: art, role: "img", "aria-label": art === "rueck" ? "verdeckte Karte" : KARTEN[art].name }), unter ? el("figcaption", {}, unter) : null);
 const pfeil = () => el("span", { class: "pfeil", "aria-hidden": "true" });
 const nummer = n => el("b", { class: "nummer" }, n);
@@ -83,6 +83,8 @@ const ANLEITUNG = [
     text: ["Nur mit der richtigen Antwort wirkt die Karte.", "Wissenskarten bringen dazu einen Stern, eine neue Karte und ihr dürft gleich noch eine legen. Jeder zweite Stern bringt 1 Ware."] },
   { titel: "Angriffe abwehren", bild: () => [["duerre", "brunnen"], ["sandsturm", "zelt"], ["raeuber", "karawanserei"]].map(([a, b]) => el("div", { class: "paar" }, bildKarte(a, KARTEN[a].name), pfeil(), bildKarte(b, KARTEN[b].name, "sieg"))),
     text: ["Bei Dürre und Sandsturm habt ihr einen Zug Zeit für die passende Hilfe.", "Gegen Räuber muss die Karawanserei schon vorher liegen."] },
+  { titel: "Unterwegs passiert etwas", bild: () => [["regen", "Regen", "Zwei Tage lang kein Angriff"], ["sternschnuppen", "Sternschnuppen", "Beide ziehen 1 Karte"], ["fatamorgana", "Fata Morgana", "Beide verlieren 1 Ware"], ["karawane", "Fremde Karawane", "Beide bekommen 1 Ware"]].map(([a, b, c]) => el("figure", {}, el("span", { class: "ereignis", style: `background-image:url(${tisch.ereignisBild(a)})` }), el("figcaption", {}, el("b", {}, b), c))),
+    text: [`Am ${EREIGNISTAGE[0]}. und am ${EREIGNISTAGE[1]}. Tag geschieht etwas, das beide Karawanen trifft.`] },
   { titel: "Booster Packs bekommen", bild: () => [el("figure", {}, el("div", { class: "faecher" }, ["salz", "maria", "seide", "indonesien", "musa"].map(a => el("span", { class: "karte", bild: a }))), el("figcaption", {}, el("b", {}, "5 Karten in jedem Pack"))), el("div", { class: "lohnweg" }, el("p", {}, el("b", {}, "1 Partie"), " = 1 Pack, auch wenn ihr verliert"), el("p", {}, sternchen(S.STERNE_PRO_PACK), " = 1 Pack dazu"), el("div", { class: "stufen" }, ["salz", "seide", "indonesien", "musa"].map(schild)))],
     text: ["Je seltener eine Karte ist, desto stärker ist sie. Karten über den Glauben sind Glaubensschätze und stehen für sich."] },
   { titel: "Euer Deck bauen", bild: () => [el("figure", {}, el("div", { class: "decklein" }, ["schahada", "salat", "zakat", "hadsch", "abraham", "chadidscha", "mekka", "seide", "salz", "kamel", "brunnen", "zelt", "oase", "duerre", "raeuber"].map((a, i) => el("span", { class: "karte" + (i < FRAGEN_MIN ? " drin" : ""), bild: a }))))],
@@ -190,6 +192,8 @@ const SATZ = {
   ruhe: () => "Freitagsgebet: Der Markt ruht. Niemand bekommt oder verliert Waren.", ruht: () => "Der Markt ruht. Es bleibt bei den Waren.",
   friede: () => "Der Vertrag von Medina gilt: Niemand darf angreifen.",
   ortweg: (e, G) => e.wer ? `${KARTEN[e.art].name} wird abgelegt. ${G} hat keinen Ort mehr.` : `${KARTEN[e.art].name} wird abgelegt. Ihr habt keinen Ort mehr.`,
+  ereignis: e => ({ regen: "Es regnet in der Wüste! Das trockene Flusstal füllt sich. Zwei Tage lang kommt kein Angriff hinüber.", sternschnuppen: "Eine Nacht voller Sternschnuppen! Beide Karawanen ziehen 1 Karte.", fatamorgana: "Eine Fata Morgana! Die Stadt ist nur eine Spiegelung. Beide machen einen Umweg und verlieren 1 Ware.", karawane: "Eine fremde Karawane zieht vorbei. Beide handeln mit ihr und bekommen 1 Ware." })[e.art],
+  ebbe: () => "Der Fluss versickert. Das Tal ist wieder trocken.",
   nichts: (e, G) => e.wer ? `${G} kann nichts legen.` : "Ihr könnt gerade nichts legen."
 };
 function anzeigen() {
@@ -204,8 +208,8 @@ function anzeigen() {
   const breit = Math.min(innerHeight * .205, 166) * .7222, platz = innerWidth - 390, n = ich.hand.length; h.style.setProperty("--eng", `${n > 1 ? Math.min(0, (platz - n * breit) / (n - 1)) : 0}px`);
   h.classList.toggle("zu", gesperrt);
   const g = $("gegner-hand"); g.classList.toggle("offen", du.offen); g.replaceChildren(...du.hand.map(k => el("span", { bild: du.offen ? k.art : "rueck" }))); g.setAttribute("aria-label", du.offen ? `${stadt.name} hat: ${du.hand.map(k => KARTEN[k.art].name).join(", ")}` : `${stadt.name} hat ${kn(du.hand.length)}`);
-  for (const w of [0, 1]) { const s = st.seiten[w]; $("zeichen-" + w).textContent = [s.ort && KARTEN[s.ort].name, s.serai && "Karawanserei", s.schutz && "geschützt", !w && ruht(st) && "Markt ruht", !w && frieden(st) && "Frieden", !w && s.sterne && (s.sterne === 1 ? "1 Wissensstern" : `${s.sterne} Wissenssterne`)].filter(Boolean).join(", "); }
-  $("tag").textContent = `Tag ${st.tag} von ${TAGE}`; erklaeren();
+  for (const w of [0, 1]) { const s = st.seiten[w]; $("zeichen-" + w).textContent = [s.ort && KARTEN[s.ort].name, s.serai && "Karawanserei", s.schutz && "geschützt", !w && ruht(st) && "Markt ruht", !w && frieden(st) && "Frieden", !w && flutet(st) && "Fluss", !w && s.sterne && (s.sterne === 1 ? "1 Wissensstern" : `${s.sterne} Wissenssterne`)].filter(Boolean).join(", "); }
+  $("tag").replaceChildren(el("i", { class: "sonne z" + (st.zug + 3) % 4, "aria-hidden": "true" }), `Tag ${st.tag} von ${TAGE}, ${["morgens", "abends", "mittags", "nachts"][(st.zug + 3) % 4]}`); erklaeren();
 }
 const punkte = (w, n) => { $("waren-" + w).textContent = n; };
 function erklaeren() {
@@ -243,9 +247,12 @@ const kartenWahl = (karten, titel) => new Promise(fertig => fenster(el("h1", {},
 async function abspielen(folge, nr) {
   for (const e of folge) {
     if (nr !== lauf) return; if (SATZ[e.typ]) melde(SATZ[e.typ](e, stadt.name));
+    if (e.typ === "zug") tisch.tageszeit(["morgen", "abendrot", "mittag", "nachts"][(e.zug - 1) % 4]);
     if (e.typ === "zug" || e.typ === "nochmal" || e.typ === "ende") { anzeigen(); continue; }
     if (e.typ === "karte") { anzeigen(); await tisch.karte(e.wer, e.art); }
     else if (e.typ === "waren") { punkte(e.wer, e.stand); await tisch.waren(e.wer, e.stand); }
+    else if (e.typ === "ereignis") { anzeigen(); await tisch.ereignis(e.art, e.befreit); }
+    else if (e.typ === "ebbe") await Promise.all([tisch.ebbe(), pause(1200)]);
     else if (e.typ === "wetter") await tisch.wetter(e.wer, e.art);
     else if (e.typ === "konter") await tisch.konter(e.wer, e.art === "noah" ? (e.gegen === "sandsturm" ? "zelt" : "brunnen") : e.art);
     else if (e.typ === "quelle") await tisch.quelle(e.wer);

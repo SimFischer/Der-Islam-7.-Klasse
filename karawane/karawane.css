@@ -28,7 +28,8 @@ h2 { font-size: 26px; line-height: 1.15; }
 .stand.unten { bottom: 18px; }
 #meldung { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); max-width: 46vw; padding: 10px 22px; background: rgba(20, 40, 46, .86); font-size: 23px; text-align: center; text-wrap: balance; pointer-events: none; }
 #meldung:empty { display: none; }
-#tag { position: absolute; right: max(18px, env(safe-area-inset-right)); top: 112px; padding: 4px 12px; background: rgba(20, 40, 46, .86); font-size: 19px; pointer-events: none; }
+#tag { position: absolute; right: max(18px, env(safe-area-inset-right)); top: 112px; padding: 4px 12px; background: rgba(20, 40, 46, .86); font-size: 19px; pointer-events: none;  display: flex; align-items: center; gap: 9px; }
+#tag .sonne { width: 22px; height: 22px; border-radius: 50%; background: #FFD36B; box-shadow: 0 0 10px 2px rgba(255, 200, 90, .7); } #tag .z0 { background: linear-gradient(#FFD9A0 55%, #E58A5A 55%); } #tag .z1 { background: linear-gradient(#FF9A4A 45%, #A33A4A 45%); } #tag .z3 { background: transparent; box-shadow: inset -7px -3px 0 0 #E6EDFF; }
 #tippen { position: absolute; left: 50%; bottom: calc(var(--kh) * .6 + 16px); transform: translateX(-50%); padding: 4px 14px; background: rgba(20, 40, 46, .7); font-size: 18px; white-space: nowrap; pointer-events: none; }
 #gegner-hand { position: absolute; top: 16px; right: max(18px, env(safe-area-inset-right)); display: flex; pointer-events: none; }
 #gegner-hand span { width: 46px; height: 64px; margin-left: -20px; background: center / 100% 100%; box-shadow: 0 0 0 1px rgba(46, 33, 27, .6); }
@@ -163,15 +164,16 @@ h2 { font-size: 26px; line-height: 1.15; }
 .anleitung .muster span { padding: 12px; background: var(--creme); color: var(--tinte); }
 .anleitung .muster .richtig { background: #2E7D4F; color: #fff; font-weight: 700; }
 .anleitung .b5 { gap: 34px; } .anleitung .paar { display: flex; align-items: center; gap: 8px; } .anleitung .b5 figure { width: 116px; } .anleitung .b5 .pfeil { width: 26px; height: 24px; margin-bottom: 34px; }
-.anleitung .b6 { gap: 40px; } .anleitung .b6 figure { width: 400px; }
+.anleitung .b6 { align-items: flex-start; gap: 20px; padding-top: 26px; } .anleitung .b6 figure { width: 238px; } .ereignis { display: block; aspect-ratio: 440 / 300; background-size: cover; border: 3px solid var(--gold); }
+.anleitung .b7 { gap: 40px; } .anleitung .b7 figure { width: 400px; }
 .anleitung .faecher { display: flex; } .anleitung .faecher .karte { flex: 1 0 138px; width: 138px; margin-right: -72px; box-shadow: -4px 2px 10px rgba(0, 0, 0, .45); } .anleitung .faecher .karte:last-child { margin-right: 0; }
 .anleitung .lohnweg { width: 390px; text-align: left; } .anleitung .lohnweg .siegel { display: inline-flex; vertical-align: middle; } .anleitung .lohnweg .siegel i { background: var(--gold); } .anleitung .lohnweg .stufen { margin: 18px 0 0; }
-.anleitung .b7 figure { width: 640px; } .anleitung .decklein { display: grid; grid-template-columns: repeat(8, 1fr); gap: 9px; } .anleitung .decklein .drin { box-shadow: 0 0 0 4px var(--gold); }
+.anleitung .b8 figure { width: 640px; } .anleitung .decklein { display: grid; grid-template-columns: repeat(8, 1fr); gap: 9px; } .anleitung .decklein .drin { box-shadow: 0 0 0 4px var(--gold); }
 .anleitung .saetze p { max-width: 38em; margin: 6px auto !important; text-wrap: balance; }
 #dialog-inhalt > .blaettern { flex: none; justify-content: space-between; }
 .blaettern .knopf { min-width: 170px; }
 .punkte { display: flex; gap: 10px; } .punkte i { width: 14px; height: 14px; background: var(--tief); box-shadow: inset 0 0 0 2px var(--gold); } .punkte i.an { background: var(--gold); }
-@media (max-height: 640px) { .anleitung .bilder { gap: 16px; padding: 6px 0; } .anleitung figure { width: 128px; } .anleitung .b2 figure, .anleitung .b3 figure { width: 118px; } .anleitung .b2 .pfeil { margin-top: 64px; } .anleitung .b7 figure { width: 480px; } .anleitung figcaption { font-size: 16px; } }
+@media (max-height: 640px) { .anleitung .bilder { gap: 16px; padding: 6px 0; } .anleitung figure { width: 128px; } .anleitung .b2 figure, .anleitung .b3 figure { width: 118px; } .anleitung .b2 .pfeil { margin-top: 64px; } .anleitung .b8 figure { width: 480px; } .anleitung .b6 figure { width: 200px; } .anleitung figcaption { font-size: 16px; } }
 .anleitung .b2, .anleitung .b3 { padding-top: 26px; }
 
 /* ---------- Reise als Landschaft ---------- */
