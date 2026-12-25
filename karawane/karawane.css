@@ -67,16 +67,9 @@ h2 { font-size: 26px; line-height: 1.15; }
 .reihe { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
 .marke { display: inline-block; min-width: 28px; padding: 0 8px; margin-left: 8px; background: var(--rot); color: #FFF3DC; font-size: 18px; text-align: center; }
 
-.staedte { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
-.stadt { display: flex; flex-direction: column; min-height: min(330px, 44vh); padding: 16px; background: var(--creme); color: var(--tinte); font-size: 18px; line-height: 1.3; }
-.stadt b { font-size: 25px; margin-bottom: 6px; }
-.stadt .siegel { margin-top: auto; padding-top: 10px; }
-.stadt[disabled] { background: #6F8C8C; color: #DCE6E2; cursor: default; }
-.stadt.naechste { box-shadow: 0 0 0 5px var(--gold); }
 .siegel { display: flex; gap: 6px; }
 .siegel i { width: 30px; height: 30px; background: rgba(46, 33, 27, .22); clip-path: polygon(50% 0, 63.8% 16.7%, 85.4% 14.6%, 83.3% 36.2%, 100% 50%, 83.3% 63.8%, 85.4% 85.4%, 63.8% 83.3%, 50% 100%, 36.2% 83.3%, 14.6% 85.4%, 16.7% 63.8%, 0 50%, 16.7% 36.2%, 14.6% 14.6%, 36.2% 16.7%); }
 .siegel i.an { background: #C27A14; }
-.reise-text { margin: 0 0 16px; }
 .fuss { flex: none; margin-top: 16px; }
 
 .gruppe { margin: 4px 0 10px; font-size: 24px; }
@@ -128,8 +121,7 @@ h2 { font-size: 26px; line-height: 1.15; }
 
 #drehen { display: none; position: absolute; inset: 0; place-items: center; background: var(--petrol); font-size: 40px; font-weight: 700; z-index: 9; }
 @media (orientation: portrait) { #drehen { display: grid; } }
-@media (max-width: 1000px) { .staedte { grid-template-columns: repeat(3, 1fr); } .staedte { max-height: 100%; } .stadt { min-height: 170px; } }
-@media (max-height: 640px) { body { font-size: 18px; } h1, .kopf h1 { font-size: 28px; } .inhalt { padding: 14px 22px; } .knopf { min-height: 46px; font-size: 19px; } .stadt { min-height: 150px; font-size: 16px; } #erklaerung { bottom: 12px; width: 260px; } }
+@media (max-height: 640px) { body { font-size: 18px; } h1, .kopf h1 { font-size: 28px; } .inhalt { padding: 14px 22px; } .knopf { min-height: 46px; font-size: 19px; } #erklaerung { bottom: 12px; width: 260px; } }
 @media (prefers-reduced-motion: reduce) { .karte { transition: none !important; } }
 
 /* ---------- Seltenheit ---------- */
@@ -181,3 +173,33 @@ h2 { font-size: 26px; line-height: 1.15; }
 .punkte { display: flex; gap: 10px; } .punkte i { width: 14px; height: 14px; background: var(--tief); box-shadow: inset 0 0 0 2px var(--gold); } .punkte i.an { background: var(--gold); }
 @media (max-height: 640px) { .anleitung .bilder { gap: 16px; padding: 6px 0; } .anleitung figure { width: 128px; } .anleitung .b2 figure, .anleitung .b3 figure { width: 118px; } .anleitung .b2 .pfeil { margin-top: 64px; } .anleitung .b7 figure { width: 480px; } .anleitung figcaption { font-size: 16px; } }
 .anleitung .b2, .anleitung .b3 { padding-top: 26px; }
+
+/* ---------- Reise als Landschaft ---------- */
+.landschaft { position: relative; flex: 1; min-height: 0; margin: 0 -26px; overflow: hidden; }
+.landschaft > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.landschaft .weg { fill: none; stroke: #4A2320; stroke-opacity: .55; stroke-width: 5; stroke-dasharray: 2 13; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.landschaft .weg.offen { stroke: #FFE3A0; stroke-opacity: 1; stroke-width: 6; }
+.himmelssterne i { position: absolute; width: var(--g); height: var(--g); background: #FFF3D0; border-radius: 50%; animation: funkeln 4s ease-in-out infinite; }
+@keyframes funkeln { 50% { opacity: .25; } }
+.mond { position: absolute; left: 71%; top: 6%; width: 54px; height: 54px; border-radius: 50%; box-shadow: inset -15px -5px 0 0 #FFF0C2; transform: rotate(-24deg); }
+.stadt { position: absolute; width: min(22%, 42vh); transform: translate(-50%, -70%); text-align: center; }
+.stadt img { display: block; width: 100%; filter: drop-shadow(0 8px 8px rgba(70, 25, 20, .45)); transition: transform .25s, filter .25s; pointer-events: none; }
+.stadt[aria-pressed="true"] img { transform: scale(1.1); }
+.stadt.naechste img { filter: drop-shadow(0 0 16px #FFD98A) drop-shadow(0 8px 8px rgba(70, 25, 20, .45)); }
+.stadt.zu img { filter: brightness(.5) saturate(.45) drop-shadow(0 8px 8px rgba(40, 15, 20, .4)); }
+.schildchen { position: relative; display: inline-flex; align-items: center; gap: 10px; margin-top: -14px; padding: 5px 14px; background: var(--creme); color: var(--tinte); white-space: nowrap; }
+.stadt[aria-pressed="true"] .schildchen { box-shadow: 0 0 0 4px var(--gold); }
+.schildchen .siegel { gap: 3px; } .schildchen .siegel i { width: 20px; height: 20px; }
+.stadt.zu .schildchen { background: #4B3440; color: #E9D6C4; } .stadt.zu .siegel { display: none; } .schloss { width: 18px; height: 18px; }
+.karawane { position: absolute; width: min(11%, 21vh); transform: translate(-50%, -62%); pointer-events: none; filter: drop-shadow(0 5px 5px rgba(70, 25, 20, .5)); }
+.sternzahl { display: flex; align-items: center; gap: 10px; font-size: 19px; } .sternzahl .siegel i { width: 26px; height: 26px; background: var(--tief); } .sternzahl .siegel i.an { background: var(--gold); }
+.reisefuss { flex: none; display: grid; grid-template-columns: 1fr repeat(3, 180px); gap: 12px; margin-top: 14px; }
+.stadttafel > div { display: flex; align-items: center; justify-content: space-between; gap: 16px; } .stadttafel .knopf { min-height: 46px; padding: 4px 22px; }
+.stadttafel { min-height: 136px; padding: 10px 12px 10px 18px; background: var(--creme); color: var(--tinte); }
+.stadttafel p { font-size: 18px; line-height: 1.25; margin-top: 5px; }
+.kachel { display: flex; align-items: center; gap: 10px; min-height: 112px; padding: 8px 10px; background: var(--tief); box-shadow: inset 0 0 0 2px var(--gold); line-height: 1.15; }
+.kachel b { display: block; font-size: 21px; margin-bottom: 4px; } .kachel small { display: block; margin: 0; font-size: 16px; padding: 0; background: none; text-align: left; } .kachel small.marke { display: inline-block; padding: 2px 8px; background: var(--rot); }
+.kachel[disabled] { box-shadow: inset 0 0 0 2px #6F8C8C; cursor: default; } .kachel[disabled] .stapel { opacity: .5; }
+.stapel { position: relative; flex: none; width: 76px; height: 88px; } .stapel i { position: absolute; left: 10px; top: 8px; width: 52px; height: 72px; background: center / 100% 100%; box-shadow: 0 2px 6px rgba(0, 0, 0, .5); transform-origin: 50% 110%; } .stapel i:first-child { transform: rotate(-13deg); } .stapel i:last-child:not(:first-child) { transform: rotate(13deg); }
+@media (max-height: 640px) { .reisefuss { grid-template-columns: 1fr repeat(3, 164px); gap: 8px; margin-top: 10px; } .kachel { min-height: 88px; padding: 4px 6px; gap: 4px; } .kachel b { font-size: 18px; } .stapel { width: 66px; height: 74px; } .stadttafel { min-height: 104px; } .stapel i { width: 42px; height: 58px; } .stadttafel p { font-size: 16px; } .schildchen { padding: 3px 10px; } .schildchen .siegel i { width: 16px; height: 16px; } }
+@media (prefers-reduced-motion: reduce) { .himmelssterne i { animation: none; } }

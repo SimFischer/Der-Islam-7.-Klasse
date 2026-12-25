@@ -1,6 +1,6 @@
 // Ablauf und Bedienung: Reise, Deck, Album, Booster Packs und die Partie am Tisch.
 import { KARTEN, GRUPPEN, STAEDTE, SAMMLUNGEN, DECK_GROSS, FRAGEN_MIN, START_WAREN, DOPPELT, RAENGE, rangVon } from "./karten.js";
-import { neuesSpiel, beginnen, legen, verzichten, computerZug, verboten, auswahl, hatFrage, WETTER, TAGE } from "./regeln.js";
+import { neuesSpiel, beginnen, legen, verzichten, computerZug, verboten, auswahl, hatFrage, ruht, frieden, WETTER, TAGE } from "./regeln.js";
 import * as S from "./sammlung.js";
 
 const $ = id => document.getElementById(id), ALLE = Object.keys(KARTEN), bilder = {};
@@ -29,20 +29,44 @@ function frei() {
   if (new URLSearchParams(location.search).has("alles")) return true;
   try { const s = JSON.parse(localStorage.getItem("stern-spielstand-3d")); return s.finale === 3 && s.geloest.length === 8; } catch (e) { return false; }
 }
+/* ---------- Reise: eine Landschaft in der Dämmerung, der Weg führt durch fünf Städte ---------- */
+const ORTE = [[12, 55], [31, 81], [50, 53], [69, 81], [88, 54]];   // Fuß der Stadt in Prozent der Landschaft
+const WEGE = ORTE.slice(1).map(([x, y], i) => { const [a, b] = ORTE[i]; return `M${a * 10} ${b * 5 - 14} C${a * 10 + 95} ${b * 5 + (b < y ? 40 : -20)} ${x * 10 - 95} ${y * 5 + (b < y ? -30 : 50)} ${x * 10} ${y * 5 - 14}`; });
+const LANDSCHAFT = `<svg viewBox="0 0 1000 500" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="himmel" x2="0" y2="1"><stop offset="0" stop-color="#17214F"/><stop offset=".2" stop-color="#4B3A78"/><stop offset=".36" stop-color="#C0605A"/><stop offset=".47" stop-color="#F6B765"/></linearGradient><linearGradient id="d1" x2="0" y2="1"><stop offset="0" stop-color="#D98B4E"/><stop offset="1" stop-color="#B5633A"/></linearGradient><linearGradient id="d2" x2="0" y2="1"><stop offset="0" stop-color="#E0A05C"/><stop offset="1" stop-color="#B2653B"/></linearGradient><linearGradient id="d3" x2="0" y2="1"><stop offset="0" stop-color="#C97F48"/><stop offset="1" stop-color="#7C3B2C"/></linearGradient></defs>
+<rect width="1000" height="500" fill="url(#himmel)"/><path fill="#9A4C56" d="M0 205 Q90 165 180 196 T370 188 T560 200 T760 178 T1000 200 V500 H0Z"/><path fill="url(#d1)" d="M0 238 Q120 188 260 232 T520 222 T780 236 T1000 214 V500 H0Z"/><path fill="url(#d2)" d="M0 318 Q160 262 330 318 T640 306 T1000 300 V500 H0Z"/><path fill="none" stroke="#F3BE78" stroke-opacity=".5" stroke-width="2" d="M0 318 Q160 262 330 318 T640 306 T1000 300"/><path fill="url(#d3)" d="M0 446 Q210 396 420 444 T800 434 T1000 446 V500 H0Z"/>WEG</svg>`;
+let gewaehlteStadt = null, lagerplatz = null;
 function reise() {
   lauf++; st = null; tisch.normal(); tisch.neu([6, 6]);
-  const s = S.stand, offen = STAEDTE.findIndex(x => !S.siegelZahl(x.id)), bis = offen < 0 ? STAEDTE.length : offen;
+  const s = S.stand, offen = STAEDTE.findIndex(x => !S.siegelZahl(x.id)), bis = offen < 0 ? STAEDTE.length : offen, ziel = Math.min(bis, STAEDTE.length - 1);
+  const weg = WEGE.map((d, i) => `<path class="weg${i < bis ? " offen" : ""}" d="${d}"/>`).join("");
+  const land = el("div", { class: "landschaft" }), sterne = el("div", { class: "himmelssterne", "aria-hidden": "true" }, Array.from({ length: 26 }, (_, i) => el("i", { style: `left:${(i * 37.7 + 4) % 100}%;top:${(i * 17.3) % 24 + 2}%;--g:${2 + i % 3}px;animation-delay:${-i * .7}s` })));
+  land.innerHTML = LANDSCHAFT.replace("WEG", weg); land.append(sterne, el("span", { class: "mond", "aria-hidden": "true" }));
+  const tafel = el("div", { class: "stadttafel" }), knoepfe = STAEDTE.map((x, i) => {
+    const b = el("button", { class: "stadt" + (i > bis ? " zu" : "") + (i === offen ? " naechste" : ""), style: `left:${ORTE[i][0]}%;top:${ORTE[i][1]}%`, "aria-label": `${x.name}${i > bis ? ", noch verschlossen" : `, ${S.siegelZahl(x.id)} von 3 Siegeln`}`, klick: () => waehle(i) },
+      el("img", { src: tisch.reisebilder["stadt" + x.name], alt: "", draggable: "false" }), el("span", { class: "schildchen" }, el("b", {}, x.name), siegelBild(s.siegel[x.id] || [0, 0, 0])));
+    if (i > bis) b.querySelector(".schildchen").insertAdjacentHTML("afterbegin", `<svg class="schloss" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="3" d="M7 11V8a5 5 0 0 1 10 0v3"/><path fill="currentColor" d="M4 11h16v11H4z"/></svg>`);
+    return b;
+  });
+  const waehle = i => {
+    gewaehlteStadt = i; const x = STAEDTE[i], zuerst = i > bis; knoepfe.forEach((k, j) => k.setAttribute("aria-pressed", String(i === j)));
+    tafel.replaceChildren(el("div", {}, el("h2", {}, x.name), zuerst ? "" : knopf("Losziehen", () => losziehen(x))), el("p", {}, zuerst ? `Der Weg ist noch versperrt. Gewinnt zuerst in ${STAEDTE[i - 1].name}.` : x.text));
+  };
+  // Das Kamel steht vor der nächsten Stadt. Ist eine neue Stadt offen, läuft es dorthin.
+  const platz = i => [Math.max(4.8, ORTE[i][0] - 9.5), ORTE[i][1] + 5], kamel = el("img", { class: "karawane", src: tisch.reisebilder.kamel, alt: "", draggable: "false", style: `left:${platz(ziel)[0]}%;top:${platz(ziel)[1]}%` });
+  land.append(...knoepfe, kamel);
+  if (lagerplatz !== null && lagerplatz !== ziel) { const [a, b] = platz(lagerplatz), [c, d] = platz(ziel); kamel.animate([{ left: a + "%", top: b + "%" }, { left: c + "%", top: d + "%" }], { duration: 2600, easing: "ease-in-out" }); gewaehlteStadt = null; } lagerplatz = ziel;
+  const kachel = (text, zahl, arten, klick, aus) => el("button", { class: "kachel", klick, disabled: aus }, el("span", { class: "stapel", "aria-hidden": "true" }, arten.map(a => el("i", { bild: a }))), el("span", {}, el("b", {}, text), zahl));
+  const letzte = ALLE.filter(a => S.hat(a)), schoen = [...letzte].sort((a, b) => RAENGE[rangVon(b)].sterne - RAENGE[rangVon(a)].sterne).slice(0, 3).reverse();
   seite(true,
-    el("div", { class: "kopf" }, el("h1", {}, "Karawane & Basar"), knopf("So geht’s", () => regeln(), "leise"), knopf("Zur Moschee", zurMoschee, "leise"), vollbildKnopf()),
-    el("div", { class: "rollt" },
-      el("p", { class: "reise-text" }, offen < 0 ? "Ihr habt alle Städte besiegt. Holt euch jetzt die fehlenden Siegel." : `Zieht mit eurer Karawane von Stadt zu Stadt. Als Nächstes wartet ${STAEDTE[offen].name}.`),
-      el("div", { class: "staedte" }, STAEDTE.map((x, i) => el("button", { class: "stadt" + (i === offen ? " naechste" : ""), disabled: i > bis, klick: () => i <= bis && losziehen(x) }, el("b", {}, x.name), el("span", {}, i > bis ? `Gewinnt zuerst in ${STAEDTE[i - 1].name}.` : x.text), siegelBild(s.siegel[x.id] || [0, 0, 0]))))),
-    el("div", { class: "reihe fuss" },
-      el("button", { class: "knopf", klick: packSeite, disabled: !s.packs }, "Booster Packs", s.packs ? el("span", { class: "marke" }, s.packs) : ""),
-      knopf(`Deck (${s.deck.length} von ${DECK_GROSS})`, deckSeite, "leise"),
-      knopf(`Album (${S.gesammelt()} von ${ALLE.length})`, albumSeite, "leise"),
-      el("span", {}, `Wissenssterne: ${s.sterne} von ${S.STERNE_PRO_PACK}`)));
+    el("div", { class: "kopf" }, el("h1", {}, "Karawane & Basar"), el("span", { class: "sternzahl", role: "img", "aria-label": `Wissenssterne: ${s.sterne} von ${S.STERNE_PRO_PACK}` }, "Wissenssterne", siegelBild(Array.from({ length: S.STERNE_PRO_PACK }, (_, i) => i < s.sterne))), knopf("So geht’s", () => regeln(), "leise"), knopf("Zur Moschee", zurMoschee, "leise"), vollbildKnopf()),
+    land,
+    el("div", { class: "reisefuss" }, tafel,
+      kachel("Booster Packs", s.packs ? el("small", { class: "marke" }, s.packs === 1 ? "1 Pack" : `${s.packs} Packs`) : el("small", {}, "gibt es nach jeder Partie"), ["rueck", "rueck", "rueck"], packSeite, !s.packs),
+      kachel("Deck", el("small", {}, `${s.deck.length} von ${DECK_GROSS} Karten`), s.deck.slice(0, 3), deckSeite),
+      kachel("Album", el("small", {}, `${S.gesammelt()} von ${ALLE.length} Karten`), schoen, albumSeite)));
+  waehle(gewaehlteStadt ?? ziel);
 }
+
 /* ---------- Anleitung: sieben Seiten mit Bildern, eine Sache pro Seite ---------- */
 const bildKarte = (art, unter, klasse = "") => el("figure", { class: klasse }, el("span", { class: "karte", bild: art, role: "img", "aria-label": art === "rueck" ? "verdeckte Karte" : KARTEN[art].name }), unter ? el("figcaption", {}, unter) : null);
 const pfeil = () => el("span", { class: "pfeil", "aria-hidden": "true" });
@@ -157,12 +181,15 @@ const SATZ = {
   quelle: (e, G) => e.wer ? `Bei ${G} wird es grün.` : "Um euren Brunnen wird es grün.",
   sicht: (e, G) => e.wer ? `${G} kennt jetzt eure Karten.` : `Klare Sicht: Ihr seht die Karten von ${G}.`,
   treffer: (e, G) => e.wer ? `${G} verliert ${wn(e.waren)}${e.karte ? " und 1 Karte" : ""}.` : `Ihr verliert ${wn(e.waren)}${e.karte ? ` und die Karte ${KARTEN[e.karte.art].name}` : ""}.`,
-  raub: (e, G) => e.wer ? `Räuber! ${G} nimmt euch 1 Ware weg.` : `Eure Räuber nehmen ${G} 1 Ware weg.`,
+  raub: (e, G) => e.wer ? `Räuber! ${G} nimmt euch ${wn(e.zahl)} weg.` : `Eure Räuber nehmen ${G} ${wn(e.zahl)} weg.`,
   abgewehrt: e => DURCH[e.durch], schutz: (e, G) => e.wer ? `${G} ist vor dem nächsten Angriff geschützt.` : "Ihr seid vor dem nächsten Angriff geschützt.",
   serai: (e, G) => e.wer ? `${G} zieht in eine Karawanserei.` : "Ihr zieht in eine Karawanserei.",
   ort: (e, G) => e.wer ? `${G} macht Halt in ${KARTEN[e.art].name}.` : `Ihr macht Halt in ${KARTEN[e.art].name}.`,
   stern: () => "Richtig! Ihr bekommt einen Wissensstern.", neuanfang: (e, G) => e.wer ? `${G} beginnt mit neuen Karten.` : "Neuanfang: Ihr habt neue Karten.",
   gesucht: (e, G) => e.wer ? `${G} nimmt sich eine Karte.` : `Ihr nehmt: ${KARTEN[e.karte.art].name}`,
+  ruhe: () => "Freitagsgebet: Der Markt ruht. Niemand bekommt oder verliert Waren.", ruht: () => "Der Markt ruht. Es bleibt bei den Waren.",
+  friede: () => "Der Vertrag von Medina gilt: Niemand darf angreifen.",
+  ortweg: (e, G) => e.wer ? `${KARTEN[e.art].name} wird abgelegt. ${G} hat keinen Ort mehr.` : `${KARTEN[e.art].name} wird abgelegt. Ihr habt keinen Ort mehr.`,
   nichts: (e, G) => e.wer ? `${G} kann nichts legen.` : "Ihr könnt gerade nichts legen."
 };
 function anzeigen() {
@@ -177,7 +204,7 @@ function anzeigen() {
   const breit = Math.min(innerHeight * .205, 166) * .7222, platz = innerWidth - 390, n = ich.hand.length; h.style.setProperty("--eng", `${n > 1 ? Math.min(0, (platz - n * breit) / (n - 1)) : 0}px`);
   h.classList.toggle("zu", gesperrt);
   const g = $("gegner-hand"); g.classList.toggle("offen", du.offen); g.replaceChildren(...du.hand.map(k => el("span", { bild: du.offen ? k.art : "rueck" }))); g.setAttribute("aria-label", du.offen ? `${stadt.name} hat: ${du.hand.map(k => KARTEN[k.art].name).join(", ")}` : `${stadt.name} hat ${kn(du.hand.length)}`);
-  for (const w of [0, 1]) { const s = st.seiten[w]; $("zeichen-" + w).textContent = [s.ort && KARTEN[s.ort].name, s.serai && "Karawanserei", s.schutz && "geschützt", !w && s.sterne && (s.sterne === 1 ? "1 Wissensstern" : `${s.sterne} Wissenssterne`)].filter(Boolean).join(", "); }
+  for (const w of [0, 1]) { const s = st.seiten[w]; $("zeichen-" + w).textContent = [s.ort && KARTEN[s.ort].name, s.serai && "Karawanserei", s.schutz && "geschützt", !w && ruht(st) && "Markt ruht", !w && frieden(st) && "Frieden", !w && s.sterne && (s.sterne === 1 ? "1 Wissensstern" : `${s.sterne} Wissenssterne`)].filter(Boolean).join(", "); }
   $("tag").textContent = `Tag ${st.tag} von ${TAGE}`; erklaeren();
 }
 const punkte = (w, n) => { $("waren-" + w).textContent = n; };
@@ -199,9 +226,11 @@ function ziehbar(b, id) {
 
 /* ---------- Partie: Fragen und Auswahl ---------- */
 const mischen = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const frageStellen = art => new Promise(fertig => {
+const frageStellen = (art, nochmal = false) => new Promise(fertig => {
   const [frage, richtig, ...falsch] = S.naechsteFrage(art), a = el("div", { class: "antworten" }), nach = el("div", { "aria-live": "polite" });
   const antworten = (b, ja) => {
+    if (!ja && nochmal) { nochmal = false; b.disabled = true; b.classList.add("falsch"); nach.replaceChildren(el("p", {}, "Das stimmt nicht. In Kairo dürft ihr noch einmal nachdenken.")); return; }
+    nach.replaceChildren();
     for (const x of a.children) { x.disabled = true; x.classList.add(x.textContent === richtig ? "richtig" : x === b ? "falsch" : "blass"); }
     nach.append(el("p", {}, ja ? "Richtig!" : "Das stimmt nicht. Die richtige Antwort ist grün. Mehr dazu steht im Album."), el("div", { class: "reihe" }, knopf("Weiter", () => { zu(); fertig(ja); }))); nach.querySelector("button").focus({ preventScroll: true }); $("dialog-inhalt").scrollTop = 9999;
   };
@@ -225,6 +254,7 @@ async function abspielen(folge, nr) {
     else if (e.typ === "abgewehrt") { await tisch.schutz(e.wer); if (e.durch === "karawanserei") await tisch.abreissen(e.wer); }
     else if (e.typ === "schutz") await tisch.schutz(e.wer);
     else if (e.typ === "ort") await tisch.bauen(e.wer, e.art);
+    else if (e.typ === "ortweg") { anzeigen(); await tisch.abreissen(e.wer, "ort"); }
     else if (e.typ === "serai") await tisch.bauen(e.wer, "karawanserei");
     else if (e.typ === "sicht") { await tisch.nacht(null); }
     else { anzeigen(); await pause(e.typ === "ziehen" ? 800 : 1300); }
@@ -235,8 +265,8 @@ async function zug(id) {
   if (gesperrt || !st || st.ende || st.dran !== 0) return;
   const k = st.seiten[0].hand.find(k => k.id === id); if (!k) return; const v = verboten(st, k.art); if (v) { gewaehlt = id; anzeigen(); return; }
   const nr = lauf; gesperrt = true; gewaehlt = null; anzeigen(); let richtig = true, wahl;
-  if (hatFrage(k.art)) richtig = await frageStellen(k.art); if (nr !== lauf) return;
-  if (richtig) { const w = auswahl(st, k.art); if (w?.length) wahl = await kartenWahl(w, k.art === "battuta" ? "Wohin reist ihr?" : k.art === "hadsch" ? "Welchen Ort nehmt ihr auf die Hand?" : "Welche Karte nehmt ihr auf die Hand?"); } if (nr !== lauf) return;
+  if (hatFrage(k.art)) richtig = await frageStellen(k.art, st.seiten[0].ort === "kairo"); if (nr !== lauf) return;
+  if (richtig) { const w = auswahl(st, k.art); if (w?.length) wahl = await kartenWahl(w, k.art === "battuta" ? "Wohin reist ihr?" : k.art === "imam" ? "Welche Wissenskarte nehmt ihr auf die Hand?" : k.art === "hadsch" ? "Welchen Ort nehmt ihr auf die Hand?" : "Welche Karte nehmt ihr auf die Hand?"); } if (nr !== lauf) return;
   $("tippen").hidden = false; await abspielen(legen(st, id, { richtig, wahl }), nr); await weiter(nr);
 }
 async function weiter(nr) {

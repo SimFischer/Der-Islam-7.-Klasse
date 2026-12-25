@@ -10,8 +10,8 @@ const mischen = (a, z) => { for (let i = a.length - 1; i > 0; i--) { const j = M
 
 export function neuesSpiel(deck0, deck1, { waren = [8, 8], zufall = Math.random } = {}) {
   let nr = 0;
-  const seite = (deck, w) => { const stapel = mischen(deck.map(art => ({ id: ++nr, art })), zufall); return { waren: w, stapel, hand: stapel.splice(0, HAND), ort: null, serai: false, schutz: false, medina: false, wetter: null, offen: false, sterne: 0, richtig: 0, falsch: 0, gehandelt: [] }; };
-  return { seiten: [seite(deck0, waren[0]), seite(deck1, waren[1])], dran: zufall() < .5 ? 0 : 1, nochmal: null, zug: 0, tag: 1, ende: false, sieger: null, zufall };
+  const seite = (deck, w) => { const stapel = mischen(deck.map(art => ({ id: ++nr, art })), zufall); return { waren: w, stapel, hand: stapel.splice(0, HAND), ort: null, anfang: w, bonus: 0, gold: false, serai: false, schutz: false, medina: false, wetter: null, offen: false, sterne: 0, richtig: 0, falsch: 0, gehandelt: [] }; };
+  return { seiten: [seite(deck0, waren[0]), seite(deck1, waren[1])], dran: zufall() < .5 ? 0 : 1, nochmal: null, ruhe: 0, friede: 0, zug: 0, tag: 1, ende: false, sieger: null, zufall };
 }
 
 /* ---------- Bausteine ---------- */
@@ -25,8 +25,12 @@ function nehmen(st, wer, zahl, folge, durchKarte = true) {
 function ziehen(st, wer, zahl, folge) {
   if (nehmen(st, wer, zahl, folge) && st.seiten.some(s => s.ort === "jerusalem") && !st.beide) nehmen(st, 1 - wer, 1, folge);
 }
+// Freitagsgebet: Bis zum nächsten eigenen Zug bekommt und verliert niemand Waren
+export const ruht = st => st.zug < st.ruhe;
+export const frieden = st => st.zug < st.friede;
 function waren(st, wer, zahl, folge) {
   const s = st.seiten[wer], n = Math.max(-s.waren, zahl); if (!n) return 0;
+  if (ruht(st)) { if (folge[folge.length - 1]?.typ !== "ruht") folge.push({ typ: "ruht", wer }); return 0; }
   s.waren += n; folge.push({ typ: "waren", wer, zahl: n, stand: s.waren }); return n;
 }
 function abgewehrt(st, ziel, art, folge) {
@@ -39,7 +43,7 @@ function abgewehrt(st, ziel, art, folge) {
 }
 function treffer(st, wer, folge) {
   const s = st.seiten[wer], art = s.wetter, w = WETTER[art]; s.wetter = null;
-  const weg = Math.min(s.waren, w.waren); s.waren -= weg;
+  const weg = ruht(st) ? 0 : Math.min(s.waren, w.waren); s.waren -= weg;
   const karte = w.karte && s.hand.length ? s.hand.splice(Math.floor(st.zufall() * s.hand.length), 1)[0] : null;
   folge.push({ typ: "treffer", wer, art, waren: weg, karte, stand: s.waren });
 }
@@ -48,6 +52,7 @@ function treffer(st, wer, folge) {
 export const hatFrage = art => !!(KARTEN[art].wissen || KARTEN[art].frage);
 export function verboten(st, art) {
   if (st.nochmal === "ware" && !KARTEN[art].ware) return "Nach dem Kamel dürft ihr nur eine Handelsware legen.";
+  if (KARTEN[art].angriff && frieden(st)) return "Der Vertrag von Medina gilt. Niemand darf angreifen.";
   if (KARTEN[art].wetter && st.seiten[1 - st.dran].wetter) return "Über der anderen Karawane tobt schon ein Wetter.";
   return null;
 }
@@ -56,7 +61,8 @@ export const legbar = st => st.seiten[st.dran].hand.filter(k => !verboten(st, k.
 export function auswahl(st, art) {
   const s = st.seiten[st.dran];
   if (art === "hadsch" || art === "battuta") return s.stapel.filter(k => KARTEN[k.art].ort);
-  if (art === "chwarizmi") return s.stapel.slice(0, 3);
+  if (art === "imam") return s.stapel.filter(k => KARTEN[k.art].wissen);
+  if (art === "chwarizmi" || art === "mihrab") return s.stapel.slice(0, 3);
   return null;
 }
 
@@ -87,7 +93,22 @@ const TUN = {
     const k = s.stapel.splice(s.stapel.findIndex(k => k.id === wahl) >= 0 ? s.stapel.findIndex(k => k.id === wahl) : i, 1)[0]; mischen(s.stapel, st.zufall); ansiedeln(st, wer, k.art, f); waren(st, wer, 2, f);
   },
   musa(st, wer, f) { waren(st, wer, 4, f); waren(st, 1 - wer, 1, f); },
-  raeuber(st, wer, f) { if (abgewehrt(st, 1 - wer, "raeuber", f)) return; const d = st.seiten[1 - wer], s = st.seiten[wer]; if (d.waren) { d.waren--; s.waren++; f.push({ typ: "raub", wer, stand: st.seiten.map(x => x.waren) }); } },
+  mihrab(st, wer, f, wahl) { suchen(st, wer, f, wahl, 3); st.nochmal = "alles"; },
+  freitag(st, wer, f) { st.ruhe = st.zug + 2; f.push({ typ: "ruhe", wer }); ziehen(st, wer, 2, f); },
+  imam(st, wer, f, wahl) { suchen(st, wer, f, wahl, 0, k => KARTEN[k.art].wissen); st.nochmal = "alles"; },
+  vertrag(st, wer, f) { st.friede = st.zug + 4; f.push({ typ: "friede", wer }); ziehen(st, wer, 1, f); },
+  eroberungen(st, wer, f) { waren(st, wer, -1, f); waren(st, 1 - wer, -1, f); stern(st, wer, f); },
+  kopfsteuer(st, wer, f) { if (st.seiten[wer].waren > 1) waren(st, wer, -1, f); schuetzen(st, wer, f); ziehen(st, wer, 1, f); },
+  mongolen(st, wer, f) { for (const w of [0, 1]) ortWeg(st, w, f); ziehen(st, wer, 2, f); },
+  ibnsina(st, wer, f) { const s = st.seiten[wer]; waren(st, wer, s.waren < s.anfang ? 2 : 1, f); },
+  haitham(st, wer, f) { st.seiten[1 - wer].offen = true; f.push({ typ: "sicht", wer }); waren(st, wer, 1, f); st.nochmal = "alles"; },
+  idschliyya(st, wer, f) { const k = st.seiten[wer].stapel.find(k => k.art === "sternkundiger"); if (k) suchen(st, wer, f, k.id, 0, x => x === k); else ziehen(st, wer, 1, f); waren(st, wer, 1, f); },
+  fihriyya(st, wer, f) { ziehen(st, wer, 3, f); st.nochmal = "alles"; },
+  zoll(st, wer, f) { if (abgewehrt(st, 1 - wer, "zoll", f)) return; waren(st, 1 - wer, st.seiten[1 - wer].waren > st.seiten[wer].waren ? -2 : -1, f); },
+  basar(st, wer, f) { waren(st, wer, 1, f); st.beide = true; ziehen(st, wer, 1, f); ziehen(st, 1 - wer, 1, f); st.beide = false; },
+  weihrauch(st, wer, f) { waren(st, wer, 1, f); ziehen(st, wer, 1, f); },
+  gold(st, wer, f) { waren(st, wer, 3, f); st.seiten[wer].gold = true; },
+  raeuber(st, wer, f) { if (abgewehrt(st, 1 - wer, "raeuber", f)) return; const d = st.seiten[1 - wer], s = st.seiten[wer]; if (ruht(st)) { f.push({ typ: "ruht", wer }); return; } if (d.waren) { const n = Math.min(d.waren, d.gold ? 2 : 1); d.gold = false; d.waren -= n; s.waren += n; f.push({ typ: "raub", wer, zahl: n, stand: st.seiten.map(x => x.waren) }); } },
   kamel(st, wer, f) { if (st.seiten[wer].hand.some(k => KARTEN[k.art].ware)) st.nochmal = "ware"; else ziehen(st, wer, 1, f); },
   karawanserei(st, wer, f) { st.seiten[wer].serai = true; f.push({ typ: "serai", wer }); waren(st, wer, 1, f); ziehen(st, wer, 1, f); },
   gewuerze(st, wer, f) { waren(st, wer, st.seiten[wer].ort ? 2 : 1, f); },
@@ -98,13 +119,22 @@ const TUN = {
 // Wissen spricht sich herum: Jeder zweite Stern bringt 1 Ware
 function stern(st, wer, f) { const n = ++st.seiten[wer].sterne; f.push({ typ: "stern", wer }); if (n % 2 === 0) waren(st, wer, 1, f); }
 function schuetzen(st, wer, f) { st.seiten[wer].schutz = true; f.push({ typ: "schutz", wer }); }
-function ansiedeln(st, wer, art, f) { const s = st.seiten[wer], alt = s.ort; s.ort = art; f.push({ typ: "ort", wer, art, alt }); }
+function ansiedeln(st, wer, art, f) { const s = st.seiten[wer], alt = s.ort; s.ort = art; s.bonus = 0; f.push({ typ: "ort", wer, art, alt }); if (art === "istanbul") ortWeg(st, 1 - wer, f); }
+function ortWeg(st, wer, f) { const s = st.seiten[wer], art = s.ort; if (!art) return; s.ort = null; f.push({ typ: "ortweg", wer, art }); }
+// Was ein Ort auf jede Handelsware drauflegt
+function markt(st, wer, art, f) {
+  const s = st.seiten[wer]; let n = 0;
+  if (s.ort === "timbuktu") n = 1;
+  else if (s.ort === "damaskus" && s.bonus < 2) { n = 1; s.bonus++; }
+  else if (s.ort === "samarkand" && (art === "seide" || art === "papier")) n = 2;
+  if (n) waren(st, wer, n, f);
+}
 function helfen(st, wer, art, f) {
   const s = st.seiten[wer]; if (!s.wetter || !WETTER[s.wetter].hilft.includes(art)) return false;
   f.push({ typ: "konter", wer, art, gegen: s.wetter }); s.wetter = null; return true;
 }
-function suchen(st, wer, f, wahl, oben) {
-  const s = st.seiten[wer], darf = oben ? s.stapel.slice(0, oben) : s.stapel.filter(k => KARTEN[k.art].ort), k = darf.find(k => k.id === wahl) || darf[0];
+function suchen(st, wer, f, wahl, oben, passt = k => KARTEN[k.art].ort) {
+  const s = st.seiten[wer], darf = oben ? s.stapel.slice(0, oben) : s.stapel.filter(passt), k = darf.find(k => k.id === wahl) || darf[0];
   if (!k || s.hand.length >= HAND_MAX) return ziehen(st, wer, 1, f);
   s.stapel.splice(s.stapel.indexOf(k), 1); mischen(s.stapel, st.zufall); s.hand.push(k); f.push({ typ: "gesucht", wer, karte: k });
 }
@@ -112,7 +142,9 @@ function suchen(st, wer, f, wahl, oben) {
 /* ---------- Ein Zug ---------- */
 export function beginnen(st) {
   const folge = [{ typ: "zug", wer: st.dran }]; st.nochmal = null; st.zug++; st.tag = Math.ceil(st.zug / 2);
-  nehmen(st, st.dran, 1, folge, false);
+  const ich = st.seiten[st.dran], du = st.seiten[1 - st.dran];
+  nehmen(st, st.dran, ich.ort === "cordoba" && ich.hand.length < 5 ? 2 : 1, folge, false);
+  if (ich.ort === "istanbul" && ich.waren < du.waren && ich.bonus < 3 && !ruht(st)) ich.bonus++, waren(st, st.dran, 1, folge);
   if (!legbar(st).length) { folge.push({ typ: "nichts", wer: st.dran }); beenden(st, folge); }
   return folge;
 }
@@ -133,7 +165,7 @@ export function legen(st, id, { richtig = true, wahl } = {}) {
   else if (k.ort) { ansiedeln(st, wer, art, folge); st.nochmal = "alles"; }
   else if (k.wetter) { if (!abgewehrt(st, 1 - wer, art, folge)) { st.seiten[1 - wer].wetter = art; folge.push({ typ: "wetter", wer: 1 - wer, art }); } }
   else TUN[art](st, wer, folge, wahl);
-  if (k.ware) ich.gehandelt.push(art);
+  if (k.ware) { ich.gehandelt.push(art); markt(st, wer, art, folge); }
   if (st.seiten.some(s => !s.waren)) return beenden(st, folge);
   if (st.nochmal && legbar(st).length) { folge.push({ typ: "nochmal", wer, art: st.nochmal }); return folge; }
   return beenden(st, folge);

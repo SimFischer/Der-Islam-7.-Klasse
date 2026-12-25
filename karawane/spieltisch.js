@@ -92,7 +92,7 @@ export async function tischBauen(leinwand, { beiVerlust, zeigeLeistung, melde })
   }
 
   /* ---------- Bilder der Figuren für die Karten ---------- */
-  const fotos = {}, muster = [];
+  const fotos = {}, reisebilder = {}, muster = [];
   function fotografieren() {
     const s = new T.Scene(), k = new T.PerspectiveCamera(26, 236 / 266, .1, 40), l = new T.DirectionalLight("#FFD3A0", 3.4), r = new T.DirectionalLight("#86A2FF", 2.4); l.position.set(-3, 5, 5); r.position.set(4, 3, -4);
     s.environment = szene.environment; s.environmentIntensity = .8; s.add(l, r, new T.HemisphereLight("#B9C6FF", "#6B4526", .8));
@@ -105,6 +105,12 @@ export async function tischBauen(leinwand, { beiVerlust, zeigeLeistung, melde })
       const [y, d] = sicht[art], seite = GESCHNITZT.includes(art) ? .22 : .34;
       k.position.set(d * seite, y + d * (GESCHNITZT.includes(art) ? .2 : .32), d); k.lookAt(.03, y, 0); renderer.render(s, k);
       const c = document.createElement("canvas"); c.width = 354; c.height = 399; c.getContext("2d").drawImage(renderer.domElement, 0, 0); fotos[art] = c; s.remove(f); if (GESCHNITZT.includes(art) || art === "oase" || art === "chwarizmi") muster.push(f);
+    }
+    // Städte und Karawane für die Reisekarte, ohne Sockel und mit durchsichtigem Grund
+    renderer.setSize(600, 440, false); k.aspect = 600 / 440; k.updateProjectionMatrix();
+    for (const art of ["stadtDamaskus", "stadtKairo", "stadtBagdad", "stadtSamarkand", "stadtTimbuktu", "kamel"]) {
+      const f = ding(art, 0, false), tier = art === "kamel"; s.add(f); k.position.set(tier ? .3 : .42, tier ? 1.1 : 1.4, tier ? 4.6 : 3.05); k.lookAt(0, tier ? .55 : .34, 0); renderer.render(s, k);
+      const c = document.createElement("canvas"); c.width = 600; c.height = 440; c.getContext("2d").drawImage(renderer.domElement, 0, 0); reisebilder[art] = c.toDataURL("image/png"); s.remove(f);
     }
     renderer.setPixelRatio(dichte);
 
@@ -259,6 +265,7 @@ export async function tischBauen(leinwand, { beiVerlust, zeigeLeistung, melde })
 
   return {
     pack, schnell() { tempo = 7; }, eilig: () => tempo > TEMPO, normal() { tempo = TEMPO; },
+    reisebilder,
     kartenBild: art => kartenFlaeche(art === "rueck" ? null : art, fotos[art]).toDataURL("image/jpeg", .86),
     neu(anzahlen) {
       // Bewegungen einer abgebrochenen Partie enden hier, ihre Lichter verschwinden
@@ -337,7 +344,7 @@ export async function tischBauen(leinwand, { beiVerlust, zeigeLeistung, melde })
       const d = l[platz] = ding(art, wer, false); d.userData.gross = art === "karawanserei" ? 1.05 : 1.3; d.position.copy(o); if (wer) d.rotation.y = Math.PI; d.scale.setScalar(.001); l.g.add(d); aufwirbeln(l.g.localToWorld(o.clone()));
       await lauf(1, t => { const g = d.userData.gross; d.scale.set(g * Math.max(.001, mix(.7, 1, t)), g * Math.max(.001, t), g * Math.max(.001, mix(.7, 1, t))); }, federn); await warte(.5); await fahre("ganz", .8);
     },
-    async abreissen(wer) { const l = lager[wer], d = l.serai; if (!d) return; l.serai = null; await lauf(.7, t => d.scale.setScalar(Math.max(.001, (1 - t) * d.userData.gross))); l.g.remove(d); },
+    async abreissen(wer, platz = "serai") { const l = lager[wer], d = l[platz]; if (!d) return; l[platz] = null; await lauf(.7, t => d.scale.setScalar(Math.max(.001, (1 - t) * d.userData.gross))); l.g.remove(d); },
     // Goldener Ring um ein Lager: Schutz bekommen oder Angriff abgewehrt
     async schutz(wer) {
       const l = lager[wer], m = new T.Mesh(new T.RingGeometry(.94, 1, 72), new T.MeshBasicMaterial({ color: "#FFD07A", transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.set(LAGER.x - .6, .16, LAGER.z); l.g.add(m); lose.add(m);

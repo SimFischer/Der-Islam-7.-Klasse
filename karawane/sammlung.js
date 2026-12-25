@@ -75,8 +75,8 @@ export function naechsteFrage(art) { const n = stand.fragen[art] || 0; stand.fra
 // Füllt ein Deck sinnvoll auf: erst Hilfen, Waren und Fragen gemischt
 // Reihenfolge aus vielen durchgerechneten Partien. Drei Wissenskarten, insgesamt sechs Karten mit Fragen und höchstens ein Ort sind dabei.
 export function deckVorschlag() {
-  const gut = ["musa","battuta","bagdad","chwarizmi","seide","karawanserei","indonesien","gewuerze","raeuber","salz","brunnen","papier","duerre","medina","chadidscha","opferfest","oase","noah","zelt","sandsturm","abraham","jesus","schahada","mose","maria","gott","kirche","abessinien","namen","koran","offenbarung","salat","saum","sternkundiger","hadsch","moschee","zakat","kalif","zuckerfest","kamel","hidschra","iftar","jerusalem","mekka"].filter(hat);
-  const d = gut.filter(a => KARTEN[a].wissen).slice(0, 3), zweimal = ["raeuber", "gewuerze", "seide", "salz", "papier"];
+  const gut = ["musa","bagdad","istanbul","gold","battuta","chwarizmi","seide","medina","timbuktu","raeuber","zoll","karawanserei","papier","haitham","indonesien","samarkand","damaskus","salz","gewuerze","basar","brunnen","duerre","ibnsina","weihrauch","idschliyya","chadidscha","opferfest","oase","noah","zelt","sandsturm","kairo","cordoba","jesus","sunniten","waschung","rabia","koranbuch","abraham","schahada","maria","gott","namen","koran","offenbarung","salat","saum","fihriyya","freitag","mose","kirche","abessinien","sternkundiger","hadsch","imam","mihrab","vertrag","eroberungen","mongolen","moschee","zakat","kalif","zuckerfest","kamel","hidschra","iftar","kopfsteuer","jerusalem","mekka"].filter(hat);
+  const d = gut.filter(a => KARTEN[a].wissen).slice(0, 3), zweimal = ["raeuber", "gewuerze", "seide", "salz", "papier", "weihrauch", "gold", "zoll"];
   for (const a of gut) if (KARTEN[a].fragen && d.length < FRAGEN_MIN && !d.includes(a)) d.push(a);
   for (const a of gut) {
     if (d.includes(a) || (KARTEN[a].ort && d.some(b => KARTEN[b].ort))) continue;
