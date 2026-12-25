@@ -217,7 +217,7 @@ export async function tischBauen(leinwand, { beiVerlust, zeigeLeistung, melde })
       l.figur?.userData.bewegen?.(zeit);
     }
     kamera.position.set(auge.x + Math.sin(zeit * .21) * .12, auge.y + Math.sin(zeit * .17) * .08, auge.z); kamera.lookAt(blick);
-    if (spar < 2 ? nr % 2 === 0 : nr % 6 === 0) renderer.shadowMap.needsUpdate = true;
+    if (!haupt.shadow.map || (spar < 2 ? nr % 2 === 0 : nr % 6 === 0)) renderer.shadowMap.needsUpdate = true;
     renderer.render(szene, kamera);
 
     zahl++; seit += echt;
