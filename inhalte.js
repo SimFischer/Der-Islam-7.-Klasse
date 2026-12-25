@@ -80,7 +80,7 @@ const INHALTE = {
     // So heißen die Dinge in der Kirche
     namen: {
       garderobe: `Haken für Hüte`, bank: `Bank`, korb: `Korb für die Kollekte`, tuer: `Kirchentür`, baenke: `Bänke`, taufbecken: `Taufbecken`,
-      kanzel: `Kanzel`, altar: `Altar`, kreuz: `Kreuz`, bibel: `Bibel`, kerzen: `Kerzen`, ostfenster: `Fenster im Osten`, fenster: `buntes Fenster`,
+      orgel: `Orgel`, kanzel: `Kanzel`, altar: `Altar`, kreuz: `Kreuz`, bibel: `Bibel`, kerzen: `Kerzen`, ostfenster: `Fenster im Osten`, fenster: `buntes Fenster`,
       tuch: `violettes Tuch`, stab: `Hirtenstab`, burg: `Burg`, licht: `Licht`
     },
     // Das steht da, wenn man etwas antippt, das gerade nicht gesucht ist
@@ -92,6 +92,7 @@ const INHALTE = {
       baenke: `Das sind die Bänke für die Gemeinde.`,
       taufbecken: `Das ist das Taufbecken.`,
       kanzel: `Das ist die Kanzel. Von hier wird gepredigt.`,
+      orgel: `Das ist die Orgel. Sie begleitet den Gesang.`,
       altar: `Das ist der Altar.`,
       kreuz: `Das ist das Kreuz. Es erinnert an Jesus.`,
       bibel: `Das ist die Bibel.`,
@@ -531,7 +532,7 @@ const INHALTE = {
       ],
       kirche: {
         suche: `Findet drei Dinge, die es im Gebetsraum der Moschee nicht gibt.`,
-        finden: ["baenke", "altar", "kreuz", "taufbecken"], menge: 3,
+        finden: ["baenke", "altar", "kreuz", "taufbecken", "orgel"], menge: 3,
         anders: {
           kanzel: `Eine Kanzel gibt es in der Moschee auch. Dort heißt sie Minbar.`,
           bibel: `Ein heiliges Buch gibt es in der Moschee auch, den Koran.`,
@@ -544,7 +545,7 @@ const INHALTE = {
           bank: `Diese kleine Bank gehört zum Eingang. Sucht größere Dinge.`
         },
         wo: [`Oben links könnt ihr zwischen Kirche und Moschee wechseln.`, `Worauf sitzt die Gemeinde? Und was steht ganz vorn?`],
-        gefunden: `Bänke, Altar, Kreuz und Taufbecken gibt es im Gebetsraum der Moschee nicht. Dort ist der Boden frei zum Beten.`,
+        gefunden: `Bänke, Altar, Kreuz, Taufbecken und Orgel gibt es im Gebetsraum der Moschee nicht. Dort ist der Boden frei zum Beten.`,
         links: `Alle beten nach Mekka`, rechts: `Der Altar steht im Osten`,
         frage: `Beide Räume zeigen in eine Richtung. Warum zeigen viele alte Kirchen nach Osten?`,
         antworten: [

@@ -18,7 +18,7 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
   renderer.setPixelRatio(dichte);
 
   const muster = musterBauen(), mat = materialien(muster);
-  const hof = hofBauen(mat), innen = gebetsraumBauen(mat), kirche = kircheBauen(mat), himmel = himmelBauen(hof.szene);
+  const hof = hofBauen(mat), innen = gebetsraumBauen(mat), kirche = kircheBauen(renderer), himmel = himmelBauen(hof.szene);
   const kamera = new T.PerspectiveCamera(SICHT, 1, .08, 200);
   kamera.rotation.order = "YXZ";
 
@@ -210,6 +210,14 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
 
   /* ---------------- Zeichnen ---------------- */
   const kegel = new T.Frustum(), pm = new T.Matrix4(), tuerKasten = new T.Box3(new T.Vector3(-1, 0, -.4), new T.Vector3(1, 3.2, .1));
+  /* Die Kirche hat eigenes Licht. Ihr Schatten bewegt sich nie und wird nur einmal berechnet. */
+  let kirchenSchatten = false;
+  function kircheZeichnen() {
+    const sm = renderer.shadowMap, offen = sm.needsUpdate;
+    sm.needsUpdate = !kirchenSchatten; kirchenSchatten = true;
+    renderer.toneMapping = T.NeutralToneMapping; renderer.render(kirche.szene, kamera); renderer.toneMapping = T.NoToneMapping;
+    sm.needsUpdate = offen;
+  }
   /* Moschee und Kirche nebeneinander: jede Hälfte hat ihren eigenen Blick */
   let haelften = [];
   function nebeneinander(liste) { haelften = liste.map(h => { const b = blickAuf(h.kamera, h.blick); return { ...h, ...b, mitte: { ...b } }; }); wo = "beide"; neu(); }
@@ -220,7 +228,7 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
       renderer.setViewport(i * b, 0, b, hoehe); renderer.setScissor(i * b, 0, b, hoehe);
       kamera.position.copy(ort.set(...h.kamera)); kamera.rotation.set(h.nick, h.gier, 0);
       kamera.setViewOffset(b, hoehe, 0, k.unten / 2, b, hoehe); kamera.updateMatrixWorld();
-      if (h.raum === "kirche") return renderer.render(kirche.szene, kamera);
+      if (h.raum === "kirche") return kircheZeichnen();
       if (h.raum === "hof") { himmel.mitnehmen(ort); renderer.render(hof.szene, kamera); if (!tuerOffen) return; }
       renderer.render(innen.szene, kamera);
     });
@@ -232,7 +240,7 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     kamera.setViewOffset(breite, hoehe, 0, k.unten / 2, breite, hoehe);
     kamera.updateMatrixWorld();
     renderer.info.reset(); renderer.clear();
-    if (wo === "kirche") renderer.render(kirche.szene, kamera);
+    if (wo === "kirche") kircheZeichnen();
     else {
       const z = k.ort.z, schwelle = z < 1 && z > -1.4;
       const durchTuer = tuerOffen > 0 && (schwelle || kegel.setFromProjectionMatrix(pm.multiplyMatrices(kamera.projectionMatrix, kamera.matrixWorldInverse)).intersectsBox(tuerKasten));
@@ -246,6 +254,14 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
   /* ---------------- Uhrwerk und Leistung ---------------- */
   let letzte = 0, puls = 0, gezeichnet = 0, bilder = [], langsam = 0, gesenkt = 0, angeboten = false;
   const verlauf = [];
+  /* Die Kirche ist aufwendig: Solange sich das Bild bewegt, wird sie etwas gröber gezeichnet, im Stehen wieder scharf. */
+  let grob = false, ruheSeit = 0;
+  function schaerfe(bewegt, t) {
+    if (bewegt) ruheSeit = t;
+    const soll = dichte > 1 && wo !== "moschee" && t - ruheSeit < 160;
+    if (soll === grob) return;
+    grob = soll; renderer.setPixelRatio(grob ? 1 : dichte); renderer.setSize(breite, hoehe, false); schmutzig = true;
+  }
   function takt(t) {
     if (!laeuft) return;
     requestAnimationFrame(takt);
@@ -256,6 +272,7 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     if (Math.abs(untenZiel - k.unten) > .5) { k.unten += (untenZiel - k.unten) * (ruhig.matches ? 1 : 1 - Math.exp(-schritt / 130)); neu(); } else k.unten = untenZiel;
     handHalten(schritt);
     const bewegt = schmutzig;
+    schaerfe(bewegt, t);
     if (t - puls > 110) {                             // leises Leuchten mit wenigen Bildern
       puls = t;
       const a = ruhig.matches ? .5 : .5 + .5 * Math.sin(t / 900);
@@ -272,14 +289,14 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     if (summe < 1000) return;
     const fps = bilder.length * 1000 / summe; bilder = [];
     verlauf.push([t, fps]); while (verlauf.length && verlauf[0][0] < t - 60000) verlauf.shift();
-    if (dichte > 1 && fps < 27) { if (++langsam >= 2) { dichte = 1; renderer.setPixelRatio(1); groesse(); langsam = 0; gesenkt = t; } }
+    if (dichte > 1 && fps < 27) { if (++langsam >= 2) { dichte = 1; grob = false; renderer.setPixelRatio(1); groesse(); langsam = 0; gesenkt = t; } }
     else if (dichte <= 1 && fps < 20) { if (t - gesenkt > 2000 && ++langsam >= 5 && !angeboten) { angeboten = true; beiLangsam(); } }
     else langsam = 0;
     if (leistung) leistung({ fps, tief: Math.min(...verlauf.map(x => x[1])), aufrufe: renderer.info.render.calls, dreiecke: renderer.info.render.triangles, dichte });
   }
 
   flaeche.addEventListener("webglcontextlost", e => { e.preventDefault(); beiVerlust(); });
-  flaeche.addEventListener("webglcontextrestored", () => { renderer.shadowMap.needsUpdate = true; neu(); beiZurueck(); });
+  flaeche.addEventListener("webglcontextrestored", () => { kirchenSchatten = false; kirche.neuSpiegeln(); renderer.shadowMap.needsUpdate = true; neu(); beiZurueck(); });
   document.addEventListener("visibilitychange", () => { letzte = 0; bilder = []; if (wischen && wischen.traegt) zuruecklegen(); wischen = null; neu(); });
 
   const welt = {
@@ -304,7 +321,8 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
   };
   groesse(); welt.zeitStellen(NACHMITTAG);
   /* Einmal alles zeichnen, damit später nichts ruckelt */
-  for (const s of [hof.szene, innen.szene, kirche.szene]) renderer.compile(s, kamera);
+  for (const s of [hof.szene, innen.szene]) renderer.compile(s, kamera);
+  renderer.toneMapping = T.NeutralToneMapping; renderer.compile(kirche.szene, kamera); renderer.toneMapping = T.NoToneMapping;
   for (const t of Object.values(muster)) renderer.initTexture(t);
   welt.NACHMITTAG = NACHMITTAG;
   return welt;
