@@ -261,9 +261,9 @@ const INHALTE = {
       ],
       kirche: { titel: `Heiliger Boden`, text: [
         `In der Bibel wird erzählt, wie Mose in der Wüste einen Dornbusch sieht, der brennt und doch nicht verbrennt. Aus dem Busch spricht Gott zu ihm: „Zieh deine Schuhe von deinen Füßen; denn der Ort, darauf du stehst, ist heiliges Land!“ (2. Mose 3,5). Auch der Koran kennt diese Begegnung. Wer vor Gott steht, verhält sich anders als im Alltag, und das soll man sehen können.`,
-        `In der Moschee ist das bis heute so geblieben: Niemand betritt den Teppich in Straßenschuhen. In den Kirchen hat sich ein anderes Zeichen entwickelt. Schon der Apostel **Paulus** schrieb an die Gemeinde in Korinth, dass Männer beim Beten den Kopf nicht bedecken sollen (1. Korinther 11). Viele Männer halten sich daran, sobald sie durch die Kirchentür gehen, auch wenn gerade kein Gottesdienst ist. In älteren Kirchen findet man dafür manchmal noch eigene Haken an der Wand oder an den Bänken.`,
+        `In der Moschee ist das bis heute so geblieben: Niemand betritt den Teppich in Straßenschuhen. In den Kirchen hat sich ein anderes Zeichen entwickelt: Viele Christen nehmen **Hut oder Mütze** ab. Der Brauch ist sehr alt und galt lange nur für Männer. Heute zeigen viele Menschen damit ihren Respekt, sobald sie durch die Kirchentür gehen, auch wenn gerade kein Gottesdienst ist. In älteren Kirchen findet man dafür manchmal noch eigene Haken an der Wand oder an den Bänken.`,
         `Beide Bräuche sehen verschieden aus, und doch wollen sie dasselbe ausdrücken: Dieser Raum ist kein Raum wie jeder andere.`
-      ], woerter: [[`Apostel`, `Bote, der die Botschaft von Jesus weiterträgt`]] }
+      ], woerter: [[`Brauch`, `etwas, das viele Menschen seit langer Zeit so machen`]] }
     },
     2: {
       raetsel: [
@@ -499,10 +499,10 @@ const INHALTE = {
         }
       ],
       kirche: {
-        suche: `Was legen viele Männer ab, wenn sie in die Kirche kommen? Findet den Platz dafür.`,
+        suche: `Was legen viele Christen ab, wenn sie in die Kirche kommen? Findet den Platz dafür.`,
         finden: ["garderobe"],
         wo: [`Man legt es gleich am Eingang ab. Dreht euch um.`, `Es sitzt auf dem Kopf.`],
-        gefunden: `In der Kirche behält man die Schuhe an. Männer nehmen aber oft Mütze oder Hut ab.`,
+        gefunden: `In der Kirche behält man die Schuhe an. Viele Christen nehmen aber Mütze oder Hut ab.`,
         links: `Schuhe ausziehen`, rechts: `Hut oder Mütze abnehmen`,
         frage: `Schuhe aus, Hut ab. Was ist an beiden Orten gleich?`,
         antworten: [
