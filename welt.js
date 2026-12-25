@@ -34,7 +34,8 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
   }
 
   /* ---------------- Bewegungen ---------------- */
-  const ablaeufe = new Set();
+  const ablaeufe = new Set(), leben = new Set();
+  let lebenszeit = 0, zuletztBelebt = 0;
   function ablauf(ms, tun) {
     if (!laeuft) { tun(1, 1); neu(); return Promise.resolve(); }      // steht die Ansicht still, gilt sofort das Ende
     return new Promise(fertig => { ablaeufe.add({ ms, tun, t: 0, fertig }); neu(); });
@@ -252,7 +253,7 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
   let beiBild = null;
 
   /* ---------------- Uhrwerk und Leistung ---------------- */
-  let letzte = 0, puls = 0, gezeichnet = 0, bilder = [], langsam = 0, gesenkt = 0, angeboten = false;
+  let letzte = 0, puls = 0, gezeichnet = 0, bilder = [], langsam = 0, gesenkt = 0, angeboten = false, ruckler = 0;
   const verlauf = [];
   /* Auf langsameren Geräten wird etwas gröber gezeichnet, solange sich das Bild bewegt. Im Stehen ist es wieder scharf. */
   let grob = false, ruheSeit = 0, schwer = false;
@@ -273,6 +274,7 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     handHalten(schritt);
     const bewegt = schmutzig;
     schaerfe(bewegt, t);
+    if (leben.size && !ruhig.matches && t - zuletztBelebt > 28) { lebenszeit += Math.min(.1, (t - zuletztBelebt) / 1000); zuletztBelebt = t; for (const f of leben) f(lebenszeit); neu(); }
     if (t - puls > 110) {                             // leises Leuchten mit wenigen Bildern
       puls = t;
       const a = ruhig.matches ? .5 : .5 + .5 * Math.sin(t / 900);
@@ -284,6 +286,8 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
   }
   function messen(dt, t) {
     if (dt > 400) return;
+    if (dt > 180 && ++ruckler < 4) { bilder = []; return; }      // einzelne Ruckler beim Aufbauen zählen nicht
+    if (dt <= 180) ruckler = 0;
     bilder.push(dt);
     let summe = bilder.reduce((a, b) => a + b, 0);
     if (summe < 1000) return;
@@ -318,6 +322,9 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     get tuerOffen() { return tuerOffen; },
     an() { if (laeuft) return; laeuft = true; letzte = 0; bilder = []; groesse(); requestAnimationFrame(takt); },
     aus() { laeuft = false; for (const a of [...ablaeufe]) { ablaeufe.delete(a); a.tun(1, 1); a.fertig(); } if (wischen && wischen.traegt) zuruecklegen(); wischen = null; },
+    /* Kleine Bewegungen, solange etwas zu sehen ist. Gibt eine Funktion zurück, die sie beendet. */
+    lebe(tun) { leben.add(tun); tun(lebenszeit); neu(); return () => leben.delete(tun); },
+    get pixelhoehe() { return hoehe * renderer.getPixelRatio(); },
     get laeuft() { return laeuft; }
   };
   groesse(); welt.zeitStellen(NACHMITTAG);

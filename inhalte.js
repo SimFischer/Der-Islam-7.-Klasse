@@ -225,6 +225,7 @@ const INHALTE = {
     sortHinweis: `Tippt ein Teil an und dann seinen Platz.`,
     naeher: `Geht näher heran.`,
     fehltNoch: `Es fehlt noch etwas.`,
+    zumTisch: `Zurück zum Tisch`,
     gefundenZahl: `Gefunden:`,
     setzen: [`Hier beginnt das Fasten`, `Hier endet das Fasten`],
     himmelsrichtungen: [`N`, `O`, `S`, `W`],
@@ -685,6 +686,7 @@ const INHALTE = {
             `Fasten soll niemanden krank machen.`,
             `Es sind vier. Auch wer unterwegs ist, gehört dazu.`
           ],
+          erklaerung3d: `Kleine Kinder, Schwangere, Kranke und Reisende müssen nicht fasten. Nach Sonnenuntergang essen alle zusammen. Am Ende des Ramadan wird das Zuckerfest gefeiert.`,
           erklaerung: `Kleine Kinder, Schwangere, Kranke und Reisende müssen nicht fasten. Am Ende des Ramadan wird das Zuckerfest gefeiert.`
         }
       ],
@@ -736,7 +738,7 @@ const INHALTE = {
           art: "paare",
           frage: `Einmal im Leben nach Mekka: Was tun die Pilger wo?`,
           frage3d: `Hier steht der Weg der Pilger als Modell. Was tun sie wo?`,
-          anleitung3d: `Dreht die Modelle mit dem Finger. Zieht dann jede Holztafel zu ihrem Ort.`,
+          anleitung3d: `Tippt ein Modell an, dann seht ihr es aus der Nähe. Zieht danach jede Holztafel zu ihrem Ort.`,
           links: `Der Weg der Pilger`,
           rechts: `Das tun sie dort`,
           paare: [
@@ -766,7 +768,7 @@ const INHALTE = {
           // "spalte" sagt, wohin die Karte gehört (gezählt ab 0)
           art: "sortieren",
           frage: `Vier Wörter für Gott. Welches gehört zu welcher Sprache?`,
-          anleitung3d: `Dreht die Modelle mit dem Finger. Zieht dann jedes Wort zu seiner Sprache.`,
+          anleitung3d: `Tippt ein Modell an, dann seht ihr es aus der Nähe. Zieht danach jedes Wort zu seiner Sprache.`,
           spalten: [`Arabisch: Christen und Muslime`, `Maltesisch: Katholiken auf Malta`, `Hebräisch: Altes Testament`, `Aramäisch: Sprache Jesu`],
           karten: [
             { text: `Elohim`, spalte: 2, tipp: `So wird Gott schon auf den ersten Seiten der Bibel genannt.` },
@@ -976,7 +978,7 @@ const INHALTE = {
           // Stunde 3 und 5: links die Orte und Dinge in der richtigen Reihenfolge, rechts, was dort geschah
           art: "paare",
           frage: `So erzählen es Muslime: Wie wurde aus gehörten Worten ein Buch?`,
-          anleitung3d: `Dreht die Modelle mit dem Finger. Zieht dann jede Holztafel zu ihrem Modell.`,
+          anleitung3d: `Tippt ein Modell an, dann seht ihr es aus der Nähe. Zieht danach jede Holztafel zu ihrem Modell.`,
           links: `Von der Höhle zum Buch`,
           rechts: `Das geschah`,
           paare: [

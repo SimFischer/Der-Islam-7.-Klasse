@@ -50,7 +50,8 @@ So braucht ein iPad beim ersten Start nur wenige Abrufe statt über 30. Danach l
 | Texte, Fragen, Antworten, Tipps, Nachlesen | `inhalte.js` |
 | Positionen, Blickpunkte, Wege, Bilder | `stationen.js`, alle Maße in Metern |
 | Gebäude und Gegenstände | `moschee.js` (Hof), `gebetsraum.js`, `kirche3d.js`, `bauteile.js`, `feinformen.js` |
-| Kleine Modelle auf den Drehscheiben | `modelle.js` |
+| Kleine Welten auf den Drehscheiben (Kaaba, Hira, Mekka und andere) | `modelle.js`, Baukasten dazu `kleinwelt.js` |
+| Fünf Säulen mit Sinnbildern, Glaslampen, Perlen, gedeckter Tisch | `kleinode.js` |
 | Oberflächen und Fensterlicht der Moschee | `moscheestoffe.js` |
 | Oberflächen und Fensterlicht der Kirche | `kirchenstoffe.js` |
 | Besuch in der Kirche und Vergleich | `kirchgang.js` |
@@ -66,6 +67,7 @@ So braucht ein iPad beim ersten Start nur wenige Abrufe statt über 30. Danach l
 | Knopf für das Vollbild, für beide Spiele | `vollbild.js` |
 | Bonusspiel: Karten, Fragen, Städte | `karawane/karten.js` |
 | Bonusspiel: Regeln, Sammlung und Packs, Ablauf | `karawane/regeln.js`, `karawane/sammlung.js`, `karawane/spiel.js` |
+| Bonusspiel: Spielbrett, Kamel, Figuren | `karawane/brett.js`, `karawane/kamel.js`, `karawane/figuren.js` |
 | Laden und Speichern auf dem iPad | `index.html`, `sw.js`, `packen.ps1` |
 
 Der Spielstand liegt nur im Browser des iPads. Es werden keine Daten verschickt und keine fremden Server aufgerufen.
