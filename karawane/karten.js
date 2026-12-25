@@ -8,6 +8,7 @@
 export const GRUPPEN = {
   glaube: "Glaube und Leben",
   geschichte: "Geschichte und Ausbreitung",
+  gemeinsam: "Islam und Christentum",
   orte: "Orte",
   wissen: "Menschen und Wissen",
   handel: "Reise und Handel"
@@ -132,6 +133,64 @@ export const KARTEN = {
       ["Warum ist der Satz „Die meisten Muslime sind Araber“ falsch?", "Große muslimische Länder wie Indonesien liegen in Asien.", "In Arabien leben überhaupt keine Muslime.", "Die meisten Muslime leben heute in Europa."],
       ["Welcher Weg der Ausbreitung passt nicht zu Indonesien?", "die Eroberung durch arabische Heere", "das Zusammenleben in Hafenstädten", "der Handel über das Meer"]] },
 
+  /* ---------- Islam und Christentum ---------- */
+  abraham: { name: "Abraham und Ibrahim", gruppe: "gemeinsam", start: true, wissen: true, wirkung: WISSEN,
+    album: ["In der Bibel heißt er Abraham, im Koran Ibrahim. Beide Bücher erzählen von einem Menschen, der ganz auf den einen Gott vertraut. Juden, Christen und Muslime berufen sich auf ihn.",
+      "Danach gehen die Erzählungen verschiedene Wege. Im Koran errichtet Ibrahim mit seinem Sohn Ismail die Kaaba. In der Bibel führt die Geschichte über den Sohn Isaak weiter zum Volk Israel, zu dem auch Jesus gehört."],
+    fragen: [
+      ["Warum nennt man Judentum, Christentum und Islam oft „abrahamitische Religionen“?", "Alle drei berufen sich auf Abraham.", "Abraham hat alle drei selbst gegründet.", "Alle drei lesen genau dasselbe Buch."],
+      ["Was erzählt der Koran von Ibrahim, die Bibel aber nicht?", "Er errichtet mit Ismail die Kaaba.", "Er glaubt an den einen Gott.", "Er hat einen Sohn."],
+      ["Welche beiden Namen gehören zu derselben Person?", "Abraham und Ibrahim", "Abraham und Isa", "Isaak und Ismail"]] },
+  opferfest: { name: "Opferfest", gruppe: "gemeinsam", frage: true, wirkung: "Ihr bekommt 2 Waren und gebt der anderen Karawane 1 Ware dazu.",
+    album: ["Das Opferfest ist das höchste Fest im Islam. Es fällt in die Tage des Hadsch und erinnert daran, dass Ibrahim bereit war, seinen Sohn zu opfern. Gott ließ das nicht zu. Viele Familien lassen ein Tier schlachten und teilen das Fleisch mit Verwandten und Armen.",
+      "Auch die Bibel erzählt davon. Dort ist es der Sohn Isaak. Der Koran nennt an dieser Stelle keinen Namen, die meisten Muslime denken an Ismail."],
+    fragen: [
+      ["Woran erinnert das Opferfest?", "Ibrahim war bereit, seinen Sohn zu opfern, und Gott verhinderte es.", "Mohammed zog von Mekka nach Medina.", "Der Fastenmonat Ramadan ist zu Ende."],
+      ["Welchen Unterschied gibt es bei dieser Geschichte?", "In der Bibel ist es Isaak, viele Muslime denken an Ismail.", "Nur in der Bibel verhindert Gott das Opfer.", "Im Koran kommt Ibrahim gar nicht vor."],
+      ["Was geschieht mit dem Fleisch?", "Man teilt es mit Verwandten und Armen.", "Man bringt es nach Mekka zur Kaaba.", "Der Imam bekommt alles."]] },
+  noah: { name: "Noah und Nuh", gruppe: "gemeinsam", frage: true, wirkung: "Beendet eine Dürre oder einen Sandsturm. Ohne Wetter bekommt ihr Schutz vor dem nächsten Angriff.",
+    album: ["Noah heißt im Koran Nuh. In beiden Büchern baut er auf Gottes Befehl ein Schiff, und eine große Flut kommt. Im Koran ist er vor allem ein Prophet, der die Menschen lange warnt und dafür ausgelacht wird.",
+      "Dort weigert sich einer seiner Söhne, an Bord zu gehen, und ertrinkt. In der Bibel überlebt die ganze Familie, und Gott setzt den Regenbogen als Zeichen seines Bundes mit den Menschen."],
+    fragen: [
+      ["Was erzählt nur die Bibel?", "Gott setzt den Regenbogen als Zeichen.", "Noah baut auf Gottes Befehl ein Schiff.", "Eine große Flut kommt."],
+      ["Was tut Nuh im Koran, bevor die Flut kommt?", "Er warnt die Menschen.", "Er baut die Kaaba.", "Er zieht nach Medina."],
+      ["Was geschieht im Koran mit einem Sohn von Nuh?", "Er geht nicht an Bord und ertrinkt.", "Er baut das Schiff allein.", "Er wird König von Ägypten."]] },
+  mose: { name: "Mose und Musa", gruppe: "gemeinsam", frage: true, wirkung: "Ihr zieht 2 Karten.",
+    album: ["Mose heißt im Koran Musa. Kein anderer Mensch wird dort so oft mit Namen genannt. In beiden Büchern tritt er vor den Pharao, führt sein Volk aus Ägypten, und das Meer teilt sich.",
+      "Als Kind treibt er in einem Korb auf dem Fluss. In der Bibel nimmt ihn die Tochter des Pharao auf, im Koran die Frau des Pharao. Später empfängt er von Gott Tafeln. Die Bibel erzählt, dass darauf die Zehn Gebote stehen."],
+    fragen: [
+      ["Was erzählen Bibel und Koran beide?", "Mose führt sein Volk aus Ägypten.", "Mose errichtet die Kaaba.", "Mose wird im Jordan getauft."],
+      ["Wer nimmt das Kind im Koran auf?", "die Frau des Pharao", "die Tochter des Pharao", "eine Händlerin aus Mekka"],
+      ["Was steht nach der Bibel auf den Tafeln?", "die Zehn Gebote", "die fünf Säulen", "die 99 Namen"]] },
+  maria: { name: "Maria und Maryam", gruppe: "gemeinsam", wissen: true, wirkung: WISSEN,
+    album: ["Maryam ist die einzige Frau, die der Koran mit Namen nennt. Die 19. Sure trägt ihren Namen. Wie in der Bibel kündigt ein Engel ihr an, dass sie als Jungfrau ein Kind bekommt.",
+      "Die Geburt wird verschieden erzählt. In der Bibel legt Maria ihr Kind in Bethlehem in eine Krippe. Im Koran ist Maryam allein unter einer Palme. Dort fließt Wasser für sie, und der Baum schenkt ihr frische Datteln."],
+    fragen: [
+      ["Was ist im Koran an Maryam besonders?", "Sie ist die einzige Frau, die mit Namen genannt wird.", "Sie ist die Frau von Mohammed.", "Sie schreibt eine der Suren."],
+      ["Wo bringt Maryam im Koran ihr Kind zur Welt?", "unter einer Palme", "in einem Stall in Bethlehem", "in der Kaaba"],
+      ["Was erzählen Bibel und Koran beide?", "Ein Engel kündigt die Geburt an.", "Hirten kommen zur Krippe.", "Eine Palme schenkt Datteln."]] },
+  jesus: { name: "Jesus und Isa", gruppe: "gemeinsam", wissen: true, wirkung: WISSEN,
+    album: ["Der Koran nennt Jesus Isa und spricht mit großer Achtung von ihm. Für Muslime ist er ein wichtiger Prophet und ein Mensch. Er heilt Kranke, aber mit Gottes Erlaubnis und nicht aus eigener Kraft.",
+      "Für Christen ist Jesus mehr: Gottes Sohn, in dem Gott selbst Mensch wird. Sie glauben, dass er am Kreuz starb und auferstand. Der Koran sagt dagegen, dass Isa nicht gekreuzigt wurde. Hier liegt der größte Unterschied zwischen beiden Religionen."],
+    fragen: [
+      ["Worin sind sich Christen und Muslime bei Jesus einig?", "Er ist ein besonderer Mensch, den Gott gesandt hat.", "Er ist Gottes Sohn.", "Er starb am Kreuz und stand wieder auf."],
+      ["Warum feiern Muslime Ostern nicht?", "Nach dem Koran wurde Isa nicht gekreuzigt.", "Isa kommt im Koran nicht vor.", "Ostern fällt immer in den Ramadan."],
+      ["Welcher Satz passt nur zum christlichen Glauben?", "In Jesus wird Gott Mensch.", "Jesus heilte Kranke.", "Maria ist seine Mutter."]] },
+  gott: { name: "Derselbe Gott?", gruppe: "gemeinsam", wissen: true, wirkung: WISSEN,
+    album: ["Christen und Muslime glauben an einen einzigen Gott, der die Welt erschaffen hat, barmherzig ist und zu Abraham sprach. „Allah“ ist das arabische Wort für Gott, auch arabische Christen beten damit.",
+      "Trotzdem reden sie verschieden von ihm. Christen glauben an Vater, Sohn und Heiligen Geist und meinen damit den einen Gott. Für Muslime passt das nicht zur Einheit Gottes. Ob beide denselben Gott meinen, beantworten Gläubige unterschiedlich. Man kann darüber streiten und trotzdem gut zusammenleben."],
+    fragen: [
+      ["Wen meinen arabische Christen, wenn sie „Allah“ sagen?", "Gott, denn es ist das arabische Wort dafür", "Mohammed, denn er war Araber", "einen anderen Gott als in der Kirche"],
+      ["Welcher Satz passt zu beiden Religionen?", "Es gibt nur einen Gott.", "Gott ist Vater, Sohn und Heiliger Geist.", "Gott hat den Koran offenbart."],
+      ["Jemand sagt: „Christen glauben an drei Götter.“ Was antworten Christen?", "Vater, Sohn und Heiliger Geist sind ein einziger Gott.", "Ja, für jeden Erdteil gibt es einen.", "Nein, der Sohn und der Heilige Geist sind Engel."]] },
+  kirche: { name: "Kirche nebenan", gruppe: "gemeinsam", frage: true, wirkung: "Beide Karawanen bekommen 1 Ware. Ihr zieht dazu 1 Karte.",
+    album: ["In vielen Städten stehen Kirche und Moschee nah beieinander. In beiden wird gebetet, gepredigt und für andere gesammelt. Christen treffen sich vor allem am Sonntag, weil Jesus nach ihrem Glauben an diesem Tag auferstand, Muslime am Freitagmittag.",
+      "Manches sieht ähnlich aus und bedeutet Verschiedenes. Mit Wasser wird in der Kirche getauft, und das nur einmal. In der Moschee gehört die Waschung zu jedem Pflichtgebet. In vielen Orten besuchen sich die Gemeinden gegenseitig."],
+    fragen: [
+      ["Warum ist für Christen der Sonntag besonders?", "Sie erinnern sich an die Auferstehung Jesu.", "An diesem Tag wurde die Bibel fertig.", "An diesem Tag endet die Fastenzeit."],
+      ["Wasser gibt es in Kirche und Moschee. Was ist der Unterschied?", "Getauft wird man einmal, gewaschen wird vor dem Gebet.", "In der Kirche wäscht man sich die Füße, in der Moschee tauft man.", "In der Moschee ist das Wasser nur zum Trinken da."],
+      ["Was haben Imam und Pastorin gemeinsam?", "Beide predigen in ihrer Gemeinde.", "Beide taufen Kinder.", "Beide rufen vom Minarett."]] },
+
   /* ---------- Orte ---------- */
   mekka: { name: "Mekka", gruppe: "orte", start: true, ort: true, wirkung: "Legt gleich noch eine Karte. Mekka bleibt liegen: Jede richtige Antwort bringt euch 1 Karte.",
     album: ["Mekka liegt in einem trockenen Tal im heutigen Saudi-Arabien. Schon vor Mohammed war es eine reiche Handelsstadt. In der Kaaba standen Figuren vieler Götter, und die Pilger brachten Geld.",
@@ -161,10 +220,10 @@ export const KARTEN = {
       "In Kairo verschenkte er so viel Gold, dass es dort jahrelang weniger wert war. Zurück in Mali ließ er Moscheen bauen und holte Gelehrte ins Land. Timbuktu wurde dadurch weit bekannt."] },
 
   /* ---------- Reise und Handel ---------- */
-  duerre: { name: "Dürre", gruppe: "handel", start: true, angriff: true, wetter: true, verlust: 2, wirkung: "Angriff: Die andere Karawane verliert 2 Waren, wenn sie nicht im nächsten Zug Brunnen oder Oase legt.",
+  duerre: { name: "Dürre", gruppe: "handel", start: true, angriff: true, wetter: true, verlust: 2, wirkung: "Angriff: Die andere Karawane verliert 2 Waren, wenn sie nicht im nächsten Zug Brunnen, Oase oder Noah legt.",
     album: ["Bleibt der Regen lange aus, versiegen Brunnen und die Weiden vertrocknen. Für Karawanen war das lebensgefährlich, denn zwischen zwei Wasserstellen lagen oft mehrere Tagesreisen.",
       "Der Koran beschreibt immer wieder, wie Regen totes Land lebendig macht. In langen Dürren versammeln sich Muslime bis heute zu einem besonderen Gebet um Regen."] },
-  sandsturm: { name: "Sandsturm", gruppe: "handel", start: true, angriff: true, wetter: true, verlust: 1, wirkung: "Angriff: Die andere Karawane verliert 1 Ware und 1 Karte, wenn sie nicht im nächsten Zug Sternkundigen oder Zelt legt.",
+  sandsturm: { name: "Sandsturm", gruppe: "handel", start: true, angriff: true, wetter: true, verlust: 1, wirkung: "Angriff: Die andere Karawane verliert 1 Ware und 1 Karte, wenn sie nicht im nächsten Zug Sternkundigen, Zelt oder Noah legt.",
     album: ["Starker Wind kann Sand und Staub kilometerweit tragen. Dann sieht man kaum die eigene Hand, und Spuren verschwinden in Minuten.",
       "Karawanen hielten an, die Kamele legten sich nieder, und die Menschen schützten Mund und Nase mit Tüchern. Kamele können ihre Nasenlöcher schließen und haben lange, dichte Wimpern."] },
   raeuber: { name: "Räuber", gruppe: "handel", start: true, angriff: true, wirkung: "Angriff: Nehmt der anderen Karawane 1 Ware weg. Eine Karawanserei verhindert das.",
@@ -215,13 +274,16 @@ export const DOPPELT = art => KARTEN[art].gruppe === "handel" ? 2 : 1;   // so o
 export const DECK_GROSS = 15;
 export const FRAGEN_MIN = 6;   // so viele Karten mit Fragen gehören mindestens in jedes Deck
 export const START_WAREN = 8;
-export const START_DECK = ["schahada", "salat", "zakat", "hadsch", "hidschra", "chadidscha", "mekka", "sternkundiger", "duerre", "sandsturm", "brunnen", "zelt", "kamel", "gewuerze", "salz"];
+export const START_DECK = ["schahada", "salat", "zakat", "hadsch", "hidschra", "chadidscha", "mekka", "sternkundiger", "duerre", "sandsturm", "brunnen", "zelt", "abraham", "gewuerze", "salz"];
 
 // Wer eine Sammlung vollständig hat, bekommt einmal ein Booster Pack.
 export const SAMMLUNGEN = [
   { name: "Fünf Säulen", karten: ["schahada", "salat", "zakat", "saum", "hadsch"] },
   { name: "Ramadan", karten: ["saum", "iftar", "zuckerfest"] },
   { name: "Anfänge des Islam", karten: ["offenbarung", "chadidscha", "abessinien", "hidschra", "kalif"] },
+  { name: "Koran und Bibel", karten: ["abraham", "noah", "mose", "maria", "jesus"] },
+  { name: "Gute Nachbarn", karten: ["moschee", "kirche", "gott"] },
+  { name: "Feste", karten: ["zuckerfest", "opferfest"] },
   { name: "Drei heilige Städte", karten: ["mekka", "medina", "jerusalem"] },
   { name: "Wissen in Bagdad", karten: ["bagdad", "chwarizmi", "sternkundiger", "papier"] }
 ];

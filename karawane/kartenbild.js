@@ -2,7 +2,7 @@
 import { KARTEN, RAENGE, rangVon } from "./karten.js";
 
 const B = 260, H = 360;
-const GRUND = { glaube: ["#4FA58C", "#0B3730"], geschichte: ["#D08A4A", "#4A1B12"], orte: ["#D9B25E", "#4F3410"], wissen: ["#4A62B4", "#0A1133"], handel: ["#D07C5E", "#421418"] };
+const GRUND = { glaube: ["#4FA58C", "#0B3730"], geschichte: ["#D08A4A", "#4A1B12"], gemeinsam: ["#C9708C", "#3A1030"], orte: ["#D9B25E", "#4F3410"], wissen: ["#4A62B4", "#0A1133"], handel: ["#D07C5E", "#421418"] };
 const EIGEN = { duerre: ["#F3A23C", "#6E1E0C"], sandsturm: ["#C98A45", "#3A1F0C"], brunnen: ["#3F9E9C", "#0A2B33"], oase: ["#3F9E9C", "#0A2B33"], raeuber: ["#A85C50", "#2A0C10"] };
 export const ZEICHEN = art => { const k = KARTEN[art]; return k.angriff ? "angriff" : k.wissen || k.frage ? "frage" : k.ort ? "ort" : k.ware ? "ware" : "hilfe"; };
 const ZFARBE = { angriff: "#9C3B22", frage: "#1F5D66", ort: "#7A5416", ware: "#A86A12", hilfe: "#2E6B3C" };

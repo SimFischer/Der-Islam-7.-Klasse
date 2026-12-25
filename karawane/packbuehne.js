@@ -71,7 +71,7 @@ export function packBuehne({ szene, kamera, lager, lauf, warte, fahre, freiePose
     async loesen() {
       if (phase !== "zu") return false; phase = "loest"; const k = knoten[geloest++], p = k.position.clone(), s = geloest === 2 ? -1 : 1; bebt = geloest / 3;
       lauf(.8, t => { k.position.set(p.x + s * t * 2.6, p.y + Math.sin(t * PI * .8) * 1.5 - t * 1.6, p.z + t * 1.6); k.rotation.x += .16; k.rotation.z += .13 * s; k.scale.setScalar(Math.max(.001, 1 + t * .6 - stufe(.6, 1, t) * 1.6)); }, gleich).then(() => { k.visible = false; });
-      await lauf(.45, t => { const q = Math.sin(t * PI * 4) * (1 - t); ballen.rotation.z = q * .13; ballen.scale.set(1 - q * .08, 1 + q * .1, 1 - q * .08); spot.intensity = 2.4 + bebt * 3 * Math.sin(t * PI); }, gleich); phase = "zu"; return geloest === 3;
+      await lauf(.45, t => { const q = Math.sin(t * PI * 4) * (1 - t); ballen.rotation.z = q * .13; ballen.scale.set(1 - q * .08, 1 + q * .1, 1 - q * .08); spot.intensity = 2.4 + bebt * 3 * Math.sin(t * PI); }, gleich); phase = geloest === 3 ? "auf" : "zu"; return geloest === 3;
     },
     // Das Tuch fällt auf, Licht bricht heraus, die Karten fliegen auf ihre Plätze
     async oeffnen(neue) {

@@ -4,7 +4,7 @@ import { KARTEN } from "./karten.js";
 
 const HAND = 5, HAND_MAX = 8, TAGE = 10;
 export { HAND, HAND_MAX, TAGE };
-export const WETTER = { duerre: { waren: 2, hilft: ["brunnen", "oase"] }, sandsturm: { waren: 1, karte: true, hilft: ["sternkundiger", "zelt"] } };
+export const WETTER = { duerre: { waren: 2, hilft: ["brunnen", "oase", "noah"] }, sandsturm: { waren: 1, karte: true, hilft: ["sternkundiger", "zelt", "noah"] } };
 
 const mischen = (a, z) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(z() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
@@ -72,6 +72,10 @@ const TUN = {
   hidschra(st, wer, f) { const s = st.seiten[wer], n = s.hand.length; s.stapel.push(...s.hand.splice(0)); mischen(s.stapel, st.zufall); s.hand.push(...s.stapel.splice(0, n)); f.push({ typ: "neuanfang", wer }); st.nochmal = "alles"; },
   kalif(st, wer, f) { ziehen(st, wer, 1, f); st.nochmal = "alles"; },
   indonesien(st, wer, f) { waren(st, wer, 2, f); ziehen(st, wer, 1, f); },
+  opferfest(st, wer, f) { waren(st, wer, 2, f); waren(st, 1 - wer, 1, f); },
+  noah(st, wer, f) { if (!helfen(st, wer, "noah", f)) schuetzen(st, wer, f); },
+  mose(st, wer, f) { ziehen(st, wer, 2, f); },
+  kirche(st, wer, f) { waren(st, wer, 1, f); waren(st, 1 - wer, 1, f); ziehen(st, wer, 1, f); },
   sternkundiger(st, wer, f) { if (!helfen(st, wer, "sternkundiger", f)) { st.seiten[1 - wer].offen = true; f.push({ typ: "sicht", wer }); } },
   zelt(st, wer, f) { if (!helfen(st, wer, "zelt", f)) schuetzen(st, wer, f); },
   brunnen(st, wer, f) { if (!helfen(st, wer, "brunnen", f)) { f.push({ typ: "quelle", wer }); waren(st, wer, 1, f); } },

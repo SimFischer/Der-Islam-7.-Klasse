@@ -12,6 +12,7 @@ export function laden() {
     const s = JSON.parse(localStorage.getItem(FACH)); if (s && s.karten) stand = { ...frisch(), ...s };
     // Karten, die es nicht mehr gibt, still weglassen
     for (const a in stand.karten) if (!KARTEN[a]) delete stand.karten[a];
+    for (const a of START) stand.karten[a] ||= 1;      // später dazugekommene Startkarten
     stand.deck = stand.deck.filter((a, i, d) => KARTEN[a] && d.slice(0, i + 1).filter(x => x === a).length <= imDeckErlaubt(a));
   } catch { stand = frisch(); }
 }
@@ -74,7 +75,7 @@ export function naechsteFrage(art) { const n = stand.fragen[art] || 0; stand.fra
 // Füllt ein Deck sinnvoll auf: erst Hilfen, Waren und Fragen gemischt
 // Reihenfolge aus vielen durchgerechneten Partien. Drei Wissenskarten, insgesamt sechs Karten mit Fragen und höchstens ein Ort sind dabei.
 export function deckVorschlag() {
-  const gut = ["musa","battuta","bagdad","chwarizmi","seide","karawanserei","indonesien","gewuerze","raeuber","salz","brunnen","papier","duerre","medina","chadidscha","oase","zelt","sandsturm","schahada","abessinien","namen","koran","offenbarung","salat","saum","sternkundiger","hadsch","moschee","zakat","kalif","zuckerfest","kamel","hidschra","iftar","jerusalem","mekka"].filter(hat);
+  const gut = ["musa","battuta","bagdad","chwarizmi","seide","karawanserei","indonesien","gewuerze","raeuber","salz","brunnen","papier","duerre","medina","chadidscha","opferfest","oase","noah","zelt","sandsturm","abraham","jesus","schahada","mose","maria","gott","kirche","abessinien","namen","koran","offenbarung","salat","saum","sternkundiger","hadsch","moschee","zakat","kalif","zuckerfest","kamel","hidschra","iftar","jerusalem","mekka"].filter(hat);
   const d = gut.filter(a => KARTEN[a].wissen).slice(0, 3), zweimal = ["raeuber", "gewuerze", "seide", "salz", "papier"];
   for (const a of gut) if (KARTEN[a].fragen && d.length < FRAGEN_MIN && !d.includes(a)) d.push(a);
   for (const a of gut) {
