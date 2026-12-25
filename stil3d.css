@@ -97,16 +97,36 @@
 .tafel.unten .marke-knopf { min-height: 54px; padding: 3px 14px; font-size: 20px; }
 
 /* Plan */
-.plan-seite { display: grid; gap: 18px; justify-items: center; }
-.plan { position: relative; width: min(92vw, 128vh); aspect-ratio: 28.8 / 16; }
-.plan > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.knopf.plan-stern { position: absolute; transform: translate(-50%, -28px); min-height: 0; width: 168px; padding: 0; background: none; box-shadow: none; border: 0; display: grid; justify-items: center; color: var(--tinte); font-size: 20px; font-weight: 700; line-height: 1.1; text-align: center; }
-.plan-stern svg { width: 56px; height: 56px; display: block; }
-.plan-stern path { fill: #cdbfa6; stroke: var(--holz); stroke-width: 6; }
-.plan-stern.da path { fill: var(--gold); }
-.plan-stern:disabled { opacity: .45; }
-.plan-zeile { display: flex; align-items: center; gap: 36px; font-size: 24px; color: var(--creme); }
-.plan-ort::before { content: ""; display: inline-block; width: 18px; height: 18px; margin-right: 10px; border-radius: 50%; background: var(--terra); border: 3px solid var(--creme); vertical-align: -3px; }
+.plan-seite { display: grid; gap: 18px; width: min(100%, 1240px); }
+#darueber-inhalt:has(.plan-seite) { padding: 16px 32px; }
+.plan-kopf { display: flex; align-items: center; justify-content: space-between; gap: 24px; font-size: 26px; line-height: 1.25; color: var(--creme); }
+.plan-kopf .knopf { flex: none; }
+.plan { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: min(620px, calc(100vh - 126px)); border: 8px solid var(--holz); background: var(--holz); }
+.plan-raum { position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr); min-width: 0; min-height: 0; background: var(--creme); color: var(--tinte); }
+.plan-raum.hof { border-right: 4px solid var(--holz); }
+.plan-raum.gebetsraum { border-left: 4px solid var(--holz); background: #f3d3bd; }
+.plan-raum h2 { padding: 12px 20px 0; font-size: 30px; text-align: center; color: var(--holz); }
+.plan-felder { display: grid; grid-template: minmax(0, 1fr) minmax(0, 1fr) / 1fr 1fr; row-gap: 52px; padding: 4px 12px 12px; min-height: 0; }
+.knopf.plan-stern { min-width: 0; min-height: 0; padding: 0 6px; background: none; box-shadow: none; display: flex; flex-direction: column; justify-content: center; gap: 4px; color: var(--tinte); font-size: 22px; font-weight: 700; line-height: 1.1; text-align: center; }
+.knopf.plan-stern:active { background: rgba(122, 69, 38, .14); }
+.plan-stern svg { width: min(124px, 15.5vh); height: min(124px, 15.5vh); display: block; }
+.plan-stern span { min-height: 2.2em; }
+.plan-stern .form { fill: #fffaf0; stroke: var(--holz); stroke-width: 4; }
+.plan-stern .bild { fill: none; stroke: var(--holz); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round; transform: scale(.84); }
+.plan-stern.da .form { fill: var(--gold); }
+.plan-stern .haken circle { fill: var(--petrol); }
+.plan-stern .haken path { fill: none; stroke: var(--creme); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.knopf.plan-stern[disabled] { opacity: 1; cursor: default; }
+.plan-raum.zu { background: #cdbfa6; }
+.plan-raum.zu .plan-stern { opacity: .5; }
+/* Die Mitte des Weges liegt genau zwischen den beiden Reihen: halbe Überschrift tiefer als die Mitte des Raums */
+.plan-zu, .plan-ort, .plan-tuer { position: absolute; top: calc(50% + 19px); }
+.plan-zu { left: 0; right: 0; transform: translateY(-50%); text-align: center; font-size: 24px; font-weight: 700; line-height: 1.2; }
+.plan-tuer { left: 50%; width: 16px; height: 72px; transform: translate(-50%, -50%); background: var(--gold); border: solid var(--holz); border-width: 4px 0; }
+.plan-ort { width: 0; height: 0; font-size: 22px; font-weight: 700; line-height: 1; color: #97402a; white-space: nowrap; }
+.plan-ort::before { content: ""; box-sizing: border-box; position: absolute; left: -14px; top: -14px; width: 28px; height: 28px; border-radius: 50%; background: var(--terra); border: 4px solid #fffaf0; box-shadow: 0 0 0 3px var(--terra); }
+.plan-ort span { position: absolute; left: 26px; top: -11px; }
+.plan-ort.links span { left: auto; right: 26px; }
 
 #hand { position: absolute; right: 24px; bottom: calc(var(--karte, 0px) + 20px); min-height: 52px; font-size: 21px; padding: 6px 22px; }
 #zeile { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); width: max-content; max-width: 84%; padding: 14px 28px; font-size: 25px; line-height: 1.3; text-align: center; background: var(--creme); color: var(--tinte); border: 4px solid var(--holz); pointer-events: none; }

@@ -514,19 +514,38 @@
     $("finale").hidden = true;
   }
 
-  /* ---------------- Plan: von oben gesehen, links der Hof, rechts der Gebetsraum ---------------- */
+  /* ---------------- Plan: links der Hof, rechts der Gebetsraum, dazwischen die Tür. Jede Station hat ihr eigenes Feld, der Weg läuft in der Mitte. ---------------- */
+  const PLAN_BILDER = {
+    1: `<path d="M-17 24V-6Q-17 -17 0 -28Q17 -17 17 -6V24Z"/><path d="M0 -28V24M-5 2V8M5 2V8"/>`,
+    2: `<path d="M0 -28Q20 -3 20 7A20 20 0 0 1 -20 7Q-20 -3 0 -28Z"/><path d="M-10 9Q-9 16 -2 18"/>`,
+    3: `<circle cx="0" cy="-17" r="9"/><path d="M-22 -2H22V24H-22Z"/><path d="M-10 6H10"/>`,
+    4: `<path d="M6 -25A25 25 0 1 0 25 9A20 20 0 0 1 6 -25Z"/>`,
+    5: `<path d="M-16 -23H16V23H-16Z"/><path d="M-8 16V-5Q-8 -10 0 -16Q8 -10 8 -5V16Z"/><path d="M-12 23V29M-4 23V29M4 23V29M12 23V29M-12 -23V-29M-4 -23V-29M4 -23V-29M12 -23V-29"/>`,
+    6: `<path d="M-23 -23H23V23H-23Z"/><path d="M0 -17L17 0L0 17L-17 0Z"/><path d="M-12 -12H12V12H-12Z"/>`,
+    7: `<path d="M-24 24V13H-12V2H0V-9H22V24Z"/><path d="M3 -9V-20L12.500 -30L22 -20V-9"/>`,
+    8: `<path d="M-15 27L11 7M15 27L-11 7"/><path d="M0 -13Q-12 -21 -27 -15V7Q-12 1 0 9Q12 1 27 7V-15Q12 -21 0 -13Z"/><path d="M0 -13V9"/>`
+  };
+  /* Reihenfolge der Felder: oben links, oben rechts, unten links, unten rechts */
+  const PLAN_FELDER = { hof: [2, 1, 4, 3], gebetsraum: [6, 8, 5, 7] };
   function plan() {
-    const X = z => 14.4 - z, Y = x => x + 8, zu = async n => { await darueberZu(); spiel3d.springen(n); };
-    const p = stand.punkt && WEGPUNKTE[stand.punkt].ort, wand = `<rect x=".4" y=".4" width="14" height="15.2"/><rect x="14.4" y="1" width="14" height="14"/>`;
-    const karte = bau("div", { class: "plan", "data-frei": true, html: `<svg viewBox="0 0 28.8 16" aria-hidden="true"><g fill="#fbf0da" stroke="#7a4526" stroke-width=".22">${wand}</g><rect x="14.5" y="1.1" width="13.8" height="13.8" fill="#d98a6a" opacity=".45"/><path d="M14.4 7V9" stroke="#f4b557" stroke-width=".7"/><path d="M28.4 6.900Q29.600 8 28.4 9.100" fill="#fbf0da" stroke="#7a4526" stroke-width=".22"/><circle cx="${X(p[1])}" cy="${Y(p[0])}" r=".42" fill="#b4573a" stroke="#fbf0da" stroke-width=".14"/></svg>` },
-      ...NUMMERN.map(n => {
-        const l = ORTE[n].leuchten, da = stand.geloest.includes(n), offen = spiel3d.offen(n);
-        const k = knopf("", () => zu(n), "plan-stern" + (da ? " da" : ""));
-        k.style.left = (X(l[2]) < 14.4 ? Math.min(X(l[2]), 11.6) : X(l[2])) / 28.8 * 100 + "%"; k.style.top = Math.max(1.5, Math.min(14.2, Y(l[0]))) / 16 * 100 + "%"; k.disabled = !offen;
-        k.replaceChildren(bau("i", { html: `<svg viewBox="-52 -52 104 104" aria-hidden="true"><path d="${sternform(0, 0, 48)}"/></svg>` }), bau("span", {}, T.stationen[n].name));
-        return k;
-      }));
-    return darueber([bau("div", { class: "plan-seite" }, karte, bau("div", { class: "plan-zeile", "data-frei": true }, bau("p", {}, D.planText), bau("p", { class: "plan-ort" }, D.planOrt), knopf(T.stern.schliessen, darueberZu, "leise")))]);
+    const zu = async n => { await darueberZu(); spiel3d.springen(n); };
+    const stern = n => {
+      const da = stand.geloest.includes(n), k = knopf("", () => zu(n), "plan-stern" + (da ? " da" : ""));
+      k.disabled = !spiel3d.offen(n);
+      k.replaceChildren(bau("i", { html: `<svg viewBox="-52 -52 104 104" aria-hidden="true"><path class="form" d="${sternform(0, 0, 48)}"/><g class="bild">${PLAN_BILDER[n]}</g>${da ? `<g class="haken"><circle cx="35" cy="-35" r="15"/><path d="M28 -35L33 -29L42 -41"/></g>` : ""}</svg>` }), bau("span", {}, T.stationen[n].name));
+      if (da) k.setAttribute("aria-label", `${T.stationen[n].name}, ${D.planGeloest}`);
+      return k;
+    };
+    const raum = r => {
+      const zuNoch = !spiel3d.offen(PLAN_FELDER[r][0]);
+      return bau("div", { class: `plan-raum ${r}` + (zuNoch ? " zu" : "") }, bau("h2", {}, D.planRaeume[r]),
+        bau("div", { class: "plan-felder" }, ...PLAN_FELDER[r].map(stern)), zuNoch ? bau("p", { class: "plan-zu" }, D.planZu) : null);
+    };
+    const weg = (14.4 - WEGPUNKTE[stand.punkt].ort[1]) / 28.8 * 100, ort = bau("p", { class: "plan-ort" + (weg > 25 && weg < 50 || weg > 75 ? " links" : "") }, bau("span", {}, D.planOrt));
+    ort.style.left = Math.max(3, Math.min(97, weg)) + "%";
+    return darueber([bau("div", { class: "plan-seite", "data-frei": true },
+      bau("div", { class: "plan-kopf" }, bau("p", {}, D.planText), knopf(T.stern.schliessen, darueberZu, "leise")),
+      bau("div", { class: "plan" }, raum("hof"), raum("gebetsraum"), bau("i", { class: "plan-tuer" }), ort))]);
   }
 
   /* ---------------- Pause, großer Stern ---------------- */
