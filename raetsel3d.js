@@ -65,7 +65,7 @@ export function raetselBauen(k3) {
         welt.sperren(false);
         if (drin === noetig) fertig();
       } else {
-        falsch(); await warte(langsam(650)); await heim(t);
+        falsch(t, t.hilfe); await warte(langsam(650)); await heim(t);
         welt.sperren(false);
       }
     } });
@@ -76,7 +76,12 @@ export function raetselBauen(k3) {
       fertig: false,
       voll: () => teile.every(t => t.platz >= 0),
       folge: () => plaetze.map((_, i) => teile.findIndex(t => t.platz === i)),
-      zurueck: () => teile.forEach(t => { t.platz = -1; heim(t); })
+      /* Verrät nur das erste Teil, das falsch liegt, und legt es zurück. Alles andere bleibt. */
+      verraten(marke) {
+        const t = teile.filter(a => a.platz !== a.nr).sort((a, b) => a.nr - b.nr).sort((a, b) => !!a.marke - !!b.marke)[0];
+        if (t) { t.platz = -1; heim(t); if (!t.marke) t.marke = marke(t); }
+        return true;
+      }
     };
     for (const t of teile) {
       heimMerken(t); t.platz = -1;
@@ -113,9 +118,9 @@ export function raetselBauen(k3) {
     const teile = daten.karten.map((k, i) => {
       const netz = buch ? brettMit(tafelBild(k.text, b - .04, h, { grund: farben[i % 6], tinte: "#fff3d8", rand: "#f4b557", holz: false, schrift: .11 }), b - .04, h, tief) : tafel(k.text, b, h, { schrift: eng ? .15 : .115 });
       stelle(netz, szene, punkt(xV(i), yVorne(vorne - 1 - Math.floor(i / jeReihe)), buch ? .3 : .22).toArray(), q);
-      return { netz, spalte: k.spalte, gross: .34, seite: .5 };
+      return { netz, spalte: k.spalte, hoch: h * .5, hilfe: { name: k.text, tipp: k.tipp }, gross: .34, seite: .5 };
     });
-    const falsch = app.hilfe(daten, spiel, () => teile.forEach(t => { if (!t.fest) t.marke = schild(daten.spalten[t.spalte].split(":")[0], ueber(t.netz, h * .5), "ding-name zeigen"); }));
+    const falsch = app.hilfeEinzeln(daten, spiel, t => { if (!t.marke) t.marke = schild(daten.spalten[t.spalte].split(":")[0], ueber(t.netz, t.hoch), "ding-name zeigen"); });
     const plaetze = daten.spalten.map((_, i) => {
       const e = [punkt(xS(i) - b / 2, yPlatz(reihen - 1) - h / 2, -.1), punkt(xS(i) + b / 2, yKopf + kopfH / 2, .2)], box = new T.Box3().setFromPoints(e);
       return { spalte: i, box: [box.min.toArray(), box.max.toArray()], wo() { return { ort: punkt(xS(i), yPlatz(Math.min(reihen - 1, this.menge || 0)), buch ? .03 : 0), q }; } };
@@ -145,13 +150,13 @@ export function raetselBauen(k3) {
     k3.sortiertGerade(true); weg(() => k3.sortiertGerade(false));
     const mehr = { ball: { gross: .8 }, kette: { gross: 1 }, rolle: { gross: .55 } };
     const teile = daten.antworten.map(a => {
-      const t = { netz: k3.DINGE[a.ding].netz, ding: k3.DINGE[a.ding], richtig: !!a.richtig, gross: .75, schraeg: .5, ...mehr[a.ding] };
+      const t = { netz: k3.DINGE[a.ding].netz, ding: k3.DINGE[a.ding], richtig: !!a.richtig, hilfe: { name: a.text, tipp: a.tipp }, gross: .75, schraeg: .5, ...mehr[a.ding] };
       t.netz.position.copy(t.ding.anfang.ort); t.netz.quaternion.copy(t.ding.anfang.q);
       t.schrift = schild(a.text, ueber(t.netz, a.ding === "kette" ? -.12 : a.ding === "rolle" ? .17 : a.ding === "ball" ? -.3 : -.22));
       return t;
     });
     schild(daten.ziele[0], V(-2.5, 1.55, .6), "schild platz"); schild(daten.ziele[1], V(1.74, .74, .5), "schild platz");
-    const falsch = app.hilfe(daten, spiel, () => teile.forEach(t => { if (!t.fest) { t.schrift.textContent = daten.ziele[t.richtig ? 0 : 1]; t.schrift.classList.add("zeigen"); } }));
+    const falsch = app.hilfeEinzeln(daten, spiel, t => { t.schrift.textContent = daten.ziele[t.richtig ? 0 : 1]; t.schrift.classList.add("zeigen"); });
     ablegen({ teile, falsch, passt: (t, p) => t.richtig === p.draussen, beiPassend: t => { t.schrift.hidden = true; },
       plaetze: [
         { draussen: true, box: [[-3.3, 0, .3], [-1.7, 1.45, 1]], wo: t => t.richtig ? t.ding.ende : { ort: V(-2.5, 1.2, .8), q: lage() } },
@@ -187,7 +192,7 @@ export function raetselBauen(k3) {
     const ordnung = ordnen({ teile, plaetze }), mat = () => farbig("#a9dbe6", { transparent: true, opacity: .85 });
     const strahl = [0, 1, 2, 3].map(i => { const g = new T.CylinderGeometry(.018, .026, .26, 8); g.translate(0, -.13, 0); const n = stelle(new T.Mesh(g, mat()), hof.szene, [-7.5, .93, hahnZ(i)]); n.visible = false; return n; });
     const kreis = [0, 1, 2, 3].map(i => { const n = stelle(new T.Mesh(new T.CircleGeometry(.14, 18), mat()), hof.szene, [-7.46, .682, hahnZ(i)], lage(-W, 0)); n.visible = false; return n; });
-    const falsch = app.hilfe(daten, spiel, () => { ordnung.zurueck(); teile.forEach(t => { if (!t.marke) t.marke = schild(`${daten.platz} ${t.nr + 1}`, ueber(t.netz, -.33), "ding-name zeigen"); }); });
+    const falsch = app.hilfe(daten, spiel, () => ordnung.verraten(t => schild(`${daten.platz} ${t.nr + 1}`, ueber(t.netz, -.33), "ding-name zeigen")));
     spiel.knopf(daten.pruefen3d, async () => {
       if (welt.gesperrt || ordnung.fertig) return;
       if (!ordnung.voll()) return spiel.hinweis([["", D.fehltNoch]]);
@@ -241,8 +246,8 @@ export function raetselBauen(k3) {
       const m = new T.MeshLambertMaterial({ color: "#b9ab94" }); m.userData.eigen = true;
       const n = stelle(new T.Mesh(new T.CylinderGeometry(.13, .15, 1.44, 14), m), szene, [X(i), .92, z - .05]); n.scale.set(.75, .93, .75); return n;
     });
-    const teile = daten.antworten.map((a, i) => { const oben = i < 4, k = oben ? i - 1.5 : i - 5; return { netz: stelle(tafel(a.text.replace(": ", ": | "), .9, .24, { schrift: .105 }), szene, [ort[0] + k * .92, oben ? .57 : .3, z + .53]), richtig: !!a.richtig, gross: .4, seite: .5 }; });
-    const falsch = app.hilfe(daten, spiel, () => teile.forEach(t => { if (!t.fest && t.richtig) t.marke = schild(I.hilfe.loesung, ueber(t.netz, .13), "ding-name zeigen"); }));
+    const teile = daten.antworten.map((a, i) => { const oben = i < 4, k = oben ? i - 1.5 : i - 5; return { netz: stelle(tafel(a.text.replace(": ", ": | "), .9, .24, { schrift: .105 }), szene, [ort[0] + k * .92, oben ? .57 : .3, z + .53]), richtig: !!a.richtig, hilfe: { name: a.text, tipp: a.tipp }, gross: .4, seite: .5 }; });
+    const falsch = app.hilfeEinzeln(daten, spiel, t => { if (!t.marke) t.marke = schild(daten.urteilFalsch, ueber(t.netz, .13), "ding-name zeigen"); });
     ablegen({ teile, noetig: 5, passt: t => t.richtig, falsch,
       plaetze: saeule.map((n, i) => ({ einzeln: true, i, box: [[X(i) - .42, .7, z - .2], [X(i) + .42, 1.85, z + .2]], wo: () => ({ ort: V(X(i), 1.25, z + .14), q: lage() }) })),
       beiPassend: async (t, p, menge) => {
@@ -289,7 +294,11 @@ export function raetselBauen(k3) {
       return { k, wo };
     });
     const feld = bau("div", { class: "sonnenweg" }, name, bau("div", { class: "marken" }, ...marken.map(m => m.k)), bahn), spiel = aufgabe(daten, weiter, { feld });
-    const falsch = app.hilfe(daten, spiel, () => daten.marken.forEach((m, i) => { gesetzt[i] = null; fahnen[i].hidden = true; marken[i].wo.textContent = "→ " + daten.zeiten[m.richtig]; }));
+    const falsch = app.hilfe(daten, spiel, () => {
+      const i = daten.marken.findIndex((m, j) => gesetzt[j] !== daten.zeiten[m.richtig]);
+      if (i >= 0) { gesetzt[i] = null; fahnen[i].hidden = true; marken[i].wo.textContent = "→ " + daten.zeiten[daten.marken[i].richtig]; }
+      return true;
+    });
     spiel.knopf(I.hilfe.pruefen, () => {
       if (gesetzt.includes(null)) return spiel.hinweis([["", I.hilfe.unvollstaendig]]);
       if (gesetzt.every((g, i) => g === daten.zeiten[daten.marken[i].richtig])) { fertig = true; spiel.geloest(daten.erklaerung); } else falsch();
@@ -315,10 +324,10 @@ export function raetselBauen(k3) {
       ziel({ art: "knopf", box: [[x - .47, .75, z - .06], [x + .47, 1, z + .46]], aktiv: () => !fertig, tun: () => { an[i] = !an[i]; welt.gleiten(teller, an[i] ? platz : heimat, lage()); } });
       return { karte, teller, heimat, i };
     });
-    let gezeigt = false;
     const falsch = app.hilfe(daten, spiel, () => {
-      gegen.forEach(g => { an[g.i] = false; welt.gleiten(g.teller, g.heimat, lage()); if (!gezeigt && daten.antworten[g.i].richtig) schild(I.hilfe.loesung, ueber(g.karte, .16), "ding-name zeigen"); });
-      gezeigt = true;
+      const g = gegen.filter(x => an[x.i] !== !!daten.antworten[x.i].richtig).sort((a, b) => !!a.el - !!b.el)[0], r = !!daten.antworten[g.i].richtig;
+      if (!g.el) g.el = schild(r ? daten.urteilRichtig : daten.urteilFalsch, ueber(g.karte, .16), "ding-name zeigen");
+      return true;
     });
     spiel.knopf(I.hilfe.pruefen, () => { if (an.every((w, i) => w === !!daten.antworten[i].richtig)) { fertig = true; spiel.geloest(daten.erklaerung); } else falsch(); });
     fahre("tisch");
@@ -444,8 +453,8 @@ export function raetselBauen(k3) {
       for (const w of [-.24, 0, .24]) s.kasten(.1, .3, .07, "farbe", [X(4) + w, y + .15, z], { farbe: F.stein, kante: true });
     });
     daten.paare.forEach((p, i) => stelle(tafel(`${i + 1}. ${p[0]}`, b, .21, { grund: "#1f5d66", tinte: "#fbf0da", rand: "#f4b557", holz: false, schrift: .1 }), szene, punkt(X(i), Y.name, .1).toArray(), q));
-    const teile = daten.rechtsAnfang.map((nr, j) => ({ nr, netz: stelle(tafel(daten.paare[nr][1], b, h, { schrift: .1 }), szene, punkt(X(j), Y.vorrat, .22).toArray(), q), gross: .4, seite: .5 }));
-    const falsch = app.hilfe(daten, spiel, () => teile.forEach(t => { if (!t.fest) t.marke = schild(String(t.nr + 1), ueber(t.netz, h * .5), "ding-name zeigen"); }));
+    const teile = daten.rechtsAnfang.map((nr, j) => ({ nr, netz: stelle(tafel(daten.paare[nr][1], b, h, { schrift: .1 }), szene, punkt(X(j), Y.vorrat, .22).toArray(), q), hilfe: { name: daten.paare[nr][1], tipp: daten.tippsEinzeln[nr] }, gross: .4, seite: .5 }));
+    const falsch = app.hilfeEinzeln(daten, spiel, t => { if (!t.marke) t.marke = schild(`${t.nr + 1}. ${daten.paare[t.nr][0]}`, ueber(t.netz, h * .5), "ding-name zeigen"); });
     const plaetze = daten.paare.map((_, i) => {
       const box = new T.Box3().setFromPoints([punkt(X(i) - b / 2, Y.platz - h / 2, -.6), punkt(X(i) + b / 2, oben + .4, .2)]);
       return { i, einzeln: true, box: [box.min.toArray(), box.max.toArray()], wo: () => ({ ort: punkt(X(i), Y.platz, .13), q }) };
@@ -467,7 +476,7 @@ export function raetselBauen(k3) {
     const plaetze = daten.teile.map((_, i) => { const y = .2 + i * .237, z = -11.13 - i * .36; return { ort: V(X, y, z), q, box: [[X - .05, y - .11, z - .49], [X + .1, y + .11, z + .49]] }; });
     moebel(szene, [0, 0, 0], 0, s => plaetze.forEach(p => s.dazu(new T.BoxGeometry(.02, h - .01, .98), "farbe", { farbe: "#e9c48a", kante: true, ort: [X + .035, p.ort.y, p.ort.z] })));
     const ordnung = ordnen({ teile, plaetze });
-    const falsch = app.hilfe(daten, spiel, () => { ordnung.zurueck(); teile.forEach(t => { if (!t.marke) t.marke = schild(`${daten.platz} ${t.nr + 1}`, () => V(t.netz.position.x, t.netz.position.y, t.netz.position.z + .5), "ding-name zeigen"); }); });
+    const falsch = app.hilfe(daten, spiel, () => ordnung.verraten(t => schild(`${daten.platz} ${t.nr + 1}`, () => V(t.netz.position.x, t.netz.position.y, t.netz.position.z + .5), "ding-name zeigen")));
     spiel.knopf(I.hilfe.pruefen, async () => {
       if (welt.gesperrt || ordnung.fertig) return;
       if (!ordnung.voll()) return spiel.hinweis([["", D.fehltNoch]]);
@@ -496,11 +505,11 @@ export function raetselBauen(k3) {
     alle.forEach(a => { a.el = schild(daten.paare[a.nr][a.seite], a.p, "ding-name band" + (a.seite ? "" : " unten-band")); });
     let gewaehlt = null, offen = 6;
     const waehle = a => { gewaehlt = a; alle.forEach(x => x.el.classList.toggle("gewaehlt", x === a)); };
-    const falsch = app.hilfe(daten, spiel, () => alle.forEach(a => { if (!a.fest) a.el.textContent = `${a.nr + 1} ${daten.paare[a.nr][a.seite]}`; }));
+    const falsch = app.hilfeEinzeln(daten, spiel, nr => alle.forEach(a => { if (a.nr === nr && !a.fest) a.el.textContent = `${nr + 1} ${daten.paare[nr][a.seite]}`; }));
     alle.forEach(a => ziel({ art: "knopf", radius: .16, punkt: () => a.p, aktiv: () => !a.fest, tun: async () => {
       if (!gewaehlt || gewaehlt.seite === a.seite) return waehle(gewaehlt === a ? null : a);
       const g = gewaehlt; waehle(null);
-      if (g.nr !== a.nr) return falsch();
+      if (g.nr !== a.nr) { const nr = (g.seite ? a : g).nr; return falsch(nr, { name: daten.paare[nr][0], tipp: daten.tippsEinzeln[nr] }); }
       for (const x of [g, a]) { x.fest = true; x.el.textContent = daten.paare[x.nr][x.seite]; x.el.classList.add("fest"); }
       const u = g.seite ? a : g, o = g.seite ? g : a, d = o.p.clone().sub(u.p), geo = new T.CylinderGeometry(.009, .009, d.length(), 5); geo.translate(0, d.length() / 2, 0);
       const f = stelle(new T.Mesh(geo, farbig("#f7bd52")), szene, u.p.toArray(), new T.Quaternion().setFromUnitVectors(V(0, 1, 0), d.normalize()));
@@ -525,7 +534,7 @@ export function raetselBauen(k3) {
     moebel(innen.szene, [0, 0, -5.63], 0, s => { s.brett(4.4, .05, .16, [0, .7, 0]); s.brett(4.4, .56, .03, [0, .98, -.06], { farbe: F.brettDunkel }); for (const w of [-2.1, 2.1]) s.brett(.09, .7, .16, [w, .35, 0], { farbe: F.brettDunkel }); s.matte(4.9, .8, "fleck", [0, .02, 0]); });
     const teile = NUMMERN.map((n, i) => heimMerken({ netz: buchstabe(i), text: I.stationen[n].buchstabe, feld: -1 }));
     let fertig = false; const soll = [];
-    const falsch = app.hilfe(daten, spiel, () => { if (!soll.length) loesung.forEach((b, f) => soll.push(schild(b, platz(f).add(V(0, .42, 0)), "ding-name zeigen"))); });
+    const falsch = app.hilfe(daten, spiel, () => { const f = soll.length; if (f < loesung.length) soll.push(schild(loesung[f], platz(f).add(V(0, .42, 0)), "ding-name zeigen")); return true; });
     teile.forEach(t => ziel({ art: "knopf", get box() { return kasten(t.netz); }, aktiv: () => !fertig, tun: async () => {
       if (t.feld >= 0) { t.feld = -1; return heim(t); }
       const frei = loesung.findIndex((_, f) => !teile.some(x => x.feld === f)); if (frei < 0) return;

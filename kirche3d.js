@@ -70,7 +70,9 @@ export function kircheBauen(mat) {
   s.kasten(.7, .8, .02, "farbe", [0, .74, -15.04], { farbe: F.petrol });
   s.brett(.09, .85, .06, [0, 1.6, -15.8], { farbe: F.brettDunkel }); s.brett(.46, .09, .06, [0, 1.76, -15.8], { farbe: F.brettDunkel });
   for (const x of [-.85, .85]) { s.saeule(.05, .08, .1, "farbe", [x, 1.2, -15.6], { farbe: F.messing }); s.saeule(.035, .035, .3, "farbe", [x, 1.4, -15.6], { farbe: "#fffaf0" }); s.kugel(.03, "hell", [x, 1.59, -15.6], { farbe: "#ffd36e" }); }
-  s.kasten(.42, .06, .3, "farbe", [0, 1.18, -15.4], { farbe: F.petrol }); s.kasten(.4, .03, .28, "farbe", [0, 1.22, -15.4], { farbe: "#fffaf0" });
+  s.kasten(.42, .06, .3, "farbe", [0, 1.18, -15.4], { farbe: F.petrol }); s.kasten(.4, .03, .28, "farbe", [0, 1.22, -15.4], { farbe: "#ecd6a6", kante: true });
+  s.kasten(.012, .034, .28, "farbe", [0, 1.222, -15.4], { farbe: "#8f6430" });
+  for (const w of [-1, 1]) for (let i = 0; i < 6; i++) s.kasten(.13, .002, .009, "farbe", [w * .1, 1.237, -15.5 + i * .038], { farbe: "#7a4526" });
   s.dazu(aufMass(flach(bogenForm(0, 1.9, 4.4, 5.9, 2.4))), "glas", { uv: "eigen", ort: [0, 0, -L - .1] });
   s.dazu(tief(rahmenForm(0, 1.9, 4.4, 5.9, .28, 2.4), .08), "backstein", { ort: [0, 0, -L] });
   /* Taufbecken links, Kanzel rechts */

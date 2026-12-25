@@ -152,6 +152,11 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     if (w.griff) { w.griff.ziehen(...p); neu(); return; }
     if (!gesperrt) {
       const proPunkt = SICHT * Math.PI / 180 / hoehe;
+      if (wo === "beide") {
+        const h = haelften[w.sx < breite / 2 ? 0 : 1], halt = (x, m, r) => Math.max(m - r, Math.min(m + r, x));
+        h.gier = halt(h.gier + (p[0] - w.x) * proPunkt, h.mitte.gier, .8); h.nick = halt(h.nick + (p[1] - w.y) * proPunkt, h.mitte.nick, .35);
+        neu(); w.x = p[0]; w.y = p[1]; return;
+      }
       k.gier += (p[0] - w.x) * proPunkt; k.nick = Math.max(-.75, Math.min(.85, k.nick + (p[1] - w.y) * proPunkt));
       w.weit = (w.weit || 0) + Math.abs(p[0] - w.x); if (w.weit > 60) beiWischen();
       neu();
@@ -182,7 +187,7 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
   }
   function schilderStellen() {
     for (const s of schilder) {
-      const p = s.punkt(), q = aufSchirm(p.x, p.y, p.z), da = !!q && laeuft;
+      const p = wo === "beide" ? null : s.punkt(), q = p && aufSchirm(p.x, p.y, p.z), da = !!q && laeuft;
       s.el.style.visibility = da ? "" : "hidden";
       if (da) s.el.style.transform = `translate(${q[0].toFixed(1)}px, ${q[1].toFixed(1)}px) translate(-50%, -50%)`;
     }
@@ -205,7 +210,24 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
 
   /* ---------------- Zeichnen ---------------- */
   const kegel = new T.Frustum(), pm = new T.Matrix4(), tuerKasten = new T.Box3(new T.Vector3(-1, 0, -.4), new T.Vector3(1, 3.2, .1));
+  /* Moschee und Kirche nebeneinander: jede Hälfte hat ihren eigenen Blick */
+  let haelften = [];
+  function nebeneinander(liste) { haelften = liste.map(h => { const b = blickAuf(h.kamera, h.blick); return { ...h, ...b, mitte: { ...b } }; }); wo = "beide"; neu(); }
+  function beideZeichnen() {
+    const b = Math.floor(breite / 2), ort = new T.Vector3();
+    renderer.info.reset(); renderer.clear(); renderer.setScissorTest(true);
+    haelften.forEach((h, i) => {
+      renderer.setViewport(i * b, 0, b, hoehe); renderer.setScissor(i * b, 0, b, hoehe);
+      kamera.position.copy(ort.set(...h.kamera)); kamera.rotation.set(h.nick, h.gier, 0);
+      kamera.setViewOffset(b, hoehe, 0, k.unten / 2, b, hoehe); kamera.updateMatrixWorld();
+      if (h.raum === "kirche") return renderer.render(kirche.szene, kamera);
+      if (h.raum === "hof") { himmel.mitnehmen(ort); renderer.render(hof.szene, kamera); if (!tuerOffen) return; }
+      renderer.render(innen.szene, kamera);
+    });
+    renderer.setScissorTest(false); renderer.setViewport(0, 0, breite, hoehe);
+  }
   function zeichnen() {
+    if (wo === "beide") { beideZeichnen(); schilderStellen(); if (beiBild) beiBild(); return; }
     kamera.position.copy(k.ort); kamera.rotation.set(k.nick, k.gier, 0);
     kamera.setViewOffset(breite, hoehe, 0, k.unten / 2, breite, hoehe);
     kamera.updateMatrixWorld();
@@ -239,7 +261,7 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
       const a = ruhig.matches ? .5 : .5 + .5 * Math.sin(t / 900);
       wegMat.opacity = .72 + .28 * a;
       for (const s of Object.values(scheine)) s.material.opacity = .1 + .26 * a;
-      if (wo === "moschee") neu();
+      if (wo !== "beide") neu();
     }
     if (schmutzig || leistung) { schmutzig = false; zeichnen(); if ((bewegt || leistung) && gezeichnet === vorher) messen(dt, t); gezeichnet = t; }
   }
@@ -261,7 +283,7 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
   document.addEventListener("visibilitychange", () => { letzte = 0; bilder = []; if (wischen && wischen.traegt) zuruecklegen(); wischen = null; neu(); });
 
   const welt = {
-    T, k, hof, innen, kirche, renderer, fahren, stellen, ablauf, haften, nehmen, loslassen, ablegenBei, zuruecklegen, wege, scheine, neu, groesse, aufSchirm,
+    T, k, hof, innen, kirche, renderer, nebeneinander, fahren, stellen, ablauf, haften, nehmen, loslassen, ablegenBei, zuruecklegen, wege, scheine, neu, groesse, aufSchirm,
     set ziele(z) { ziele = z; }, get ziele() { return ziele; },
     get hand() { return hand && hand.teil; }, set beiHand(f) { beiHand = f; }, set beiWischen(f) { beiWischen = f; },
     get gesperrt() { return gesperrt > 0; }, sperren(an) { gesperrt += an ? 1 : -1; },

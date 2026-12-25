@@ -17,8 +17,6 @@ function bau(art, eigenschaften, ...kinder) {
 const BOGEN = `<svg class="bogen" viewBox="0 0 34 45" aria-hidden="true">
   <path class="form" d="M3 43V16C3 11 11 8 17 2C23 8 31 11 31 16V43Z"/>
   <path class="zeichen haken" d="M10 26l5 6 9-12"/><path class="zeichen kreuz" d="M11 20l12 12M23 20l-12 12"/></svg>`;
-const MOSCHEE = `<svg viewBox="0 0 56 62" aria-hidden="true"><path d="M4 62V38H38V62ZM5 36C5 25 14 21 21 14C28 21 37 25 37 36ZM43 62V20H52V62ZM42 18L47.500 7L53 18Z"/></svg>`;
-const KIRCHE = `<svg viewBox="0 0 56 62" aria-hidden="true"><path d="M4 62V28L14 10L24 28V62ZM26 62V44L31 36H52V62ZM12.700 0H15.300V3H18V5.500H15.300V11H12.700V5.500H10V3H12.700Z"/></svg>`;
 
 /* Ziehen mit dem Finger. Kommt der Finger über einem Element "ziel" hoch,
    wird ablegen(ziel) gerufen. Kurzes Antippen bleibt ein normaler Klick. */
@@ -80,7 +78,8 @@ const BILDCHEN = {
   fuss: strich(`<path d="M24 6v28c0 8-6 10-6 18 0 7 5 9 12 9h36c8 0 9-9 2-12-12-4-22-9-22-19V6" fill="#FBE6BE"/><path d="M58 61v-5M66 60v-4"/>` + tropfen(60, 12) + tropfen(70, 24))
 };
 
-/* Zählt Fehler: Tipp 1, Tipp 2, dann die Lösung zum Nachstellen. */
+/* Zählt Fehler: Tipp 1, Tipp 2, dann die Lösung zum Nachstellen.
+   Gibt loesungZeigen true zurück, wurde nur ein einzelnes Teil verraten. */
 function hilfe(daten, spiel, loesungZeigen) {
   let fehler = 0;
   const T = INHALTE.hilfe;
@@ -89,9 +88,22 @@ function hilfe(daten, spiel, loesungZeigen) {
     if (fehler < 3) {
       spiel.hinweis([["", T.falsch], ...daten.tipps.slice(0, fehler).map((t, i) => [`${T.tipp} ${i + 1}`, t])]);
     } else {
-      loesungZeigen();
+      if (loesungZeigen() === true) return spiel.hinweis([["", T.falsch], ["", T.einzeln]]);
       spiel.hinweis([[T.loesung, daten.loesung && daten.art !== "schloss" ? daten.loesung : daten.erklaerung], ["", T.selbst]]);
     }
+  };
+}
+
+/* Für Rätsel mit vielen Teilen: Jedes Teil hat seine eigenen Tipps. Nach drei
+   Fehlern mit demselben Teil wird nur dieses eine Teil verraten. */
+function hilfeEinzeln(daten, spiel, zeigen) {
+  const fehler = new Map(), T = INHALTE.hilfe;
+  return function falsch(teil, { name, tipp } = {}) {
+    const n = (fehler.get(teil) || 0) + 1, kopf = [name ? `„${name}“` : "", T.falsch];
+    fehler.set(teil, n);
+    if (n > 2) { zeigen(teil); return spiel.hinweis([kopf, ["", T.einzeln]]); }
+    const tipps = tipp ? [tipp, daten.tipps[0]] : daten.tipps;
+    spiel.hinweis([kopf, ...tipps.slice(0, n).map((t, i) => [`${T.tipp} ${i + 1}`, t])]);
   };
 }
 
@@ -165,7 +177,8 @@ const RAETSEL = {
 
   /* Teile durch Tauschen ordnen. form: "reihe" (nebeneinander) oder "stufen" (von unten nach oben) */
   reihenfolge(daten, feld, spiel, form) {
-    let folge = daten.anfang.slice(), gewaehlt = -1, fertig = false, zeigen = false;
+    let folge = daten.anfang.slice(), gewaehlt = -1, fertig = false;
+    const zeigen = new Set();
     const plaetze = folge.map((_, i) => {
       const k = bau("button", { class: "teil-platz", "data-platz": i, klick: () => {
         if (fertig) return;
@@ -189,10 +202,10 @@ const RAETSEL = {
           ...(teil.bild ? [bau("span", { class: "bildchen", html: BILDCHEN[teil.bild] })] : []),
           bau("span", { class: "text" }, teil.text),
           ...(fertig && teil.danach ? [bau("span", { class: "danach" }, teil.danach)] : []),
-          ...(zeigen && !fertig ? [bau("span", { class: "danach" }, daten.platz + " " + (folge[i] + 1))] : []));
+          ...(zeigen.has(folge[i]) && !fertig ? [bau("span", { class: "danach" }, daten.platz + " " + (folge[i] + 1))] : []));
       });
     }
-    const falsch = hilfe(daten, spiel, () => { zeigen = true; folge = daten.anfang.slice(); });
+    const falsch = hilfe(daten, spiel, () => { const f = folge.findIndex((t, i) => t !== i && !zeigen.has(i)); if (f >= 0) zeigen.add(f); return true; });
     malen();
     feld.append(bau("div", { class: form }, ...plaetze));
     spiel.knopf(INHALTE.hilfe.pruefen, () => {
@@ -251,20 +264,20 @@ const RAETSEL = {
       ziehbar(k, ".zeit", z => { if (!fertig && z) setze(i, Number(z.dataset.zeit)); });
       return { k, wo };
     });
-    let zeigen = false;
+    const zeigen = daten.marken.map(() => false);
     function setze(m, i) { ort[m] = i; const frei = ort.indexOf(-1); gewaehlt = frei >= 0 ? frei : m; malen(); }
     function malen() {
       marken.forEach((m, i) => {
         m.k.classList.toggle("gewaehlt", !fertig && i === gewaehlt);
         m.k.setAttribute("aria-pressed", i === gewaehlt);
-        m.wo.textContent = ort[i] >= 0 ? daten.zeiten[ort[i]] : zeigen ? "→ " + daten.zeiten[daten.marken[i].richtig] : "noch nicht gesetzt";
+        m.wo.textContent = ort[i] >= 0 ? daten.zeiten[ort[i]] : zeigen[i] ? "→ " + daten.zeiten[daten.marken[i].richtig] : "noch nicht gesetzt";
         fahnen[i].hidden = ort[i] < 0;
         fahnen[i].style.left = (ort[i] + .5) / n * 100 + "%";
         fahnen[i].style.top = i && ort[0] === ort[1] ? "40px" : "6px";
       });
-      spalten.forEach((s, i) => s.classList.toggle("soll-hier", zeigen && !fertig && daten.marken.some(m => m.richtig === i)));
+      spalten.forEach((s, i) => s.classList.toggle("soll-hier", !fertig && daten.marken.some((m, j) => zeigen[j] && m.richtig === i)));
     }
-    const falsch = hilfe(daten, spiel, () => { zeigen = true; ort.fill(-1); gewaehlt = 0; });
+    const falsch = hilfe(daten, spiel, () => { const j = ort.findIndex((o, m) => o !== daten.marken[m].richtig); if (j >= 0) { zeigen[j] = true; ort[j] = -1; gewaehlt = j; } return true; });
     malen();
     feld.append(bau("div", { class: "himmel" }, bau("div", { class: "himmel-bild", html: `<svg viewBox="0 0 ${n * B} ${H}" preserveAspectRatio="none" aria-hidden="true">${bild}</svg>` }), bau("div", { class: "zeiten" }, ...spalten), ...fahnen),
       bau("div", { class: "marken" }, ...marken.map(m => m.k)));
@@ -283,7 +296,11 @@ const RAETSEL = {
     const knoepfe = daten.antworten.map((a, i) => bau("button", { class: "wahl", html: BOGEN, klick: () => { if (!fertig) { an[i] = !an[i]; malen(); } } }));
     knoepfe.forEach((k, i) => k.append(bau("span", { class: "text" }, daten.antworten[i].text)));
     const malen = () => knoepfe.forEach((k, i) => { k.setAttribute("aria-pressed", an[i]); k.classList.toggle("richtig", an[i]); });
-    const falsch = hilfe(daten, spiel, () => { an.fill(false); knoepfe.forEach((k, i) => k.classList.toggle("zeigen", !!daten.antworten[i].richtig)); });
+    const falsch = hilfe(daten, spiel, () => {
+      const i = an.findIndex((w, j) => w !== !!daten.antworten[j].richtig), k = knoepfe[i];
+      an[i] = false; if (daten.antworten[i].richtig) k.classList.add("zeigen"); else k.style.opacity = .5;
+      return true;
+    });
     malen();
     feld.append(bau("div", { class: "wahlen" }, ...knoepfe));
     spiel.knopf(INHALTE.hilfe.pruefen, () => {
@@ -363,13 +380,13 @@ const RAETSEL = {
     const faden = linie();
     const rand = p => { const k = p.k, kasten = svg.parentNode.getBoundingClientRect(), r = k.getBoundingClientRect(); return [(p.seite ? r.left : r.right) - kasten.left, r.top + r.height / 2 - kasten.top]; };
     function waehle(p) { gewaehlt = p; alle.forEach(a => { a.k.classList.toggle("gewaehlt", a === p); a.k.setAttribute("aria-pressed", a === p); }); }
-    const falsch = hilfe(daten, spiel, () => { alle.forEach(a => { if (!a.fest) a.k.querySelector(".zahl").textContent = a.nr + 1; }); });
+    const falsch = hilfeEinzeln(daten, spiel, nr => { alle.forEach(a => { if (a.nr === nr) a.k.querySelector(".zahl").textContent = nr + 1; }); });
     function tippen(p) {
       if (p.fest) return;
       if (!gewaehlt || gewaehlt.seite === p.seite) return waehle(p === gewaehlt ? null : p);
       const g = gewaehlt;
       waehle(null);
-      if (g.nr !== p.nr) return falsch();
+      if (g.nr !== p.nr) { const nr = (g.seite ? p : g).nr; return falsch(nr, { name: daten.paare[nr][0], tipp: daten.tippsEinzeln && daten.tippsEinzeln[nr] }); }
       verbunden.push([linie(), g, p]);
 
       for (const x of [g, p]) { x.fest = true; x.k.classList.add("fest"); x.k.querySelector(".zahl").innerHTML = '<svg viewBox="0 0 24 24" aria-label="verbunden"><path d="M4 13l5 6L20 5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
@@ -393,11 +410,11 @@ const RAETSEL = {
       return el;
     });
     const faecher = daten.spalten.map((s, i) => bau("div", { class: "fach", "data-fach": i, role: "button", tabindex: "0", klick: () => { if (gewaehlt >= 0) legen(gewaehlt, i); } }, bau("b", {}, s)));
-    const falsch = hilfe(daten, spiel, () => { karten.forEach((k, i) => { if (!k.disabled) k.textContent = `${daten.karten[i].text} (${daten.spalten[daten.karten[i].spalte].split(":")[0]})`; }); });
+    const falsch = hilfeEinzeln(daten, spiel, i => { karten[i].textContent = `${daten.karten[i].text} (${daten.spalten[daten.karten[i].spalte].split(":")[0]})`; });
     function legen(i, f) {
       gewaehlt = -1; malen();
       if (karten[i].disabled) return;
-      if (daten.karten[i].spalte !== f) return falsch();
+      if (daten.karten[i].spalte !== f) return falsch(i, { name: daten.karten[i].text, tipp: daten.karten[i].tipp });
       karten[i].disabled = true; karten[i].textContent = daten.karten[i].text; faecher[f].append(karten[i]);
       if (--offen === 0) spiel.geloest(daten.erklaerung);
     }
@@ -432,7 +449,7 @@ const RAETSEL = {
   /* Lösungswort legen: Antippen legt auf das nächste freie Feld, Ziehen auf ein bestimmtes */
   wort(daten, feld, spiel) {
     const ziel = [...daten.loesungswort], liegt = ziel.map(() => -1);
-    let fertig = false, zeigen = false;
+    let fertig = false, zeigen = 0;                 // so viele Buchstaben sind schon verraten
     const steine = daten.buchstaben.map((b, i) => {
       const k = bau("button", { class: "letter", klick: () => { const f = liegt.indexOf(-1); if (f >= 0) legen(i, f); } }, b);
       ziehbar(k, ".feld", z => { if (z) legen(i, Number(z.dataset.feld)); });
@@ -454,13 +471,13 @@ const RAETSEL = {
       steine.forEach((k, i) => { k.disabled = fertig || liegt.includes(i); });
       felder.forEach((k, f) => {
         const voll = liegt[f] >= 0;
-        k.textContent = voll ? daten.buchstaben[liegt[f]] : zeigen ? ziel[f] : "";
+        k.textContent = voll ? daten.buchstaben[liegt[f]] : f < zeigen ? ziel[f] : "";
         k.classList.toggle("voll", voll);
-        k.classList.toggle("soll", !voll && zeigen);
+        k.classList.toggle("soll", !voll && f < zeigen);
         k.setAttribute("aria-label", "Feld " + (f + 1) + (voll ? ": " + k.textContent : ", leer"));
       });
     }
-    const falsch = hilfe(daten, spiel, () => { zeigen = true; liegt.fill(-1); });
+    const falsch = hilfe(daten, spiel, () => { zeigen++; liegt.fill(-1); return true; });
     const reihe = bau("div", { class: "legen" }, ...felder), vorrat = bau("div", { class: "legen", style: "margin-top:16px" }, ...steine);
     malen();
     feld.append(reihe, vorrat);

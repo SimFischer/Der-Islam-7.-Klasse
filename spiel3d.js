@@ -2,6 +2,7 @@
    Die einzelnen Rätsel stehen in raetsel3d.js. */
 import { weltBauen } from "./welt.js";
 import { raetselBauen } from "./raetsel3d.js";
+import { kirchgangBauen } from "./kirchgang.js";
 export { phase } from "./himmel.js";
 
 export function spielBauen(app) {
@@ -147,7 +148,7 @@ export function spielBauen(app) {
       return welt.fahren(augen(punkt()), ORTE[nr].raum === "hof" ? (z < 5 ? [0, 1, 13] : [0, 1, 0]) : [x < 0 ? 6.9 : -6.9, 1.9, -7]);
     }
   };
-  const r3 = raetselBauen(k3);
+  const r3 = raetselBauen(k3), kirchgang = kirchgangBauen(k3);
 
   /* ---------------- Stationen ---------------- */
   const blickNach = () => { const c = Math.cos(k.nick); return [k.ort.x - Math.sin(k.gier) * c, k.ort.y + Math.sin(k.nick), k.ort.z - Math.cos(k.gier) * c]; };
@@ -215,8 +216,19 @@ export function spielBauen(app) {
   async function zurKirche() {
     schritt = "kirche"; drueben = null; zeigen(); unten(null);
     await wechseln("kirche");
-    const frage = () => unten(app.kirchenFrage(nr, () => zacke()).fragen, "breit");
-    if (nr === 6) r3.kachelInKirche(frage); else await frage();
+    const suchen = () => kirchgang.suchen(nr, vergleich);
+    if (nr === 6) r3.kachelInKirche(suchen); else suchen();
+  }
+  /* Beide Räume nebeneinander, dazu eine Frage */
+  async function vergleich() {
+    schritt = "vergleich"; unten(null); app.leiste();
+    await app.laeden(true);
+    if (welt.wo === "moschee") drueben = { ort: k.ort.toArray(), blick: blickNach() };
+    if (nr === 4) r3.uhr(18, false, 300);           // am Ende eines Fastentages
+    const frage = kirchgang.vergleichen(nr, () => zacke());
+    await warte(120);
+    await app.laeden(false);
+    await frage();
   }
 
   /* ---- Die Zacke fliegt zum Stern ---- */
@@ -224,8 +236,11 @@ export function spielBauen(app) {
   async function zacke() {
     const n = nr, neu = !geloest(n);
     schritt = "zacke"; unten(null);
-    if (welt.wo === "kirche") await wechseln("moschee");
+    await app.laeden(true);
+    welt.wo = "moschee"; if (drueben) welt.stellen(drueben.ort, drueben.blick);
     aufraeumen(); app.leiste();
+    await warte(120);
+    await app.laeden(false);
     welt.sperren(true);
     if (drinnen(n)) await welt.fahren(AN_DER_TUER, [0, 1.55, 6]);
     await welt.fahren([0, 1.55, 5.2], [0, 3.1, 0]);
@@ -279,10 +294,12 @@ export function spielBauen(app) {
     welt, finale, NAHE,
     get station() { return nr; },
     get unterwegs() { return modus === "gehen" && !welt.gesperrt; },
-    get imWechsel() { return ["kirche", "zacke", "tuer"].includes(schritt) || modus === "zurueck"; },
+    get imWechsel() { return ["kirche", "vergleich", "zacke", "tuer"].includes(schritt) || modus === "zurueck"; },
     get kirche() { return schritt === "kirche" ? welt.wo : null; },
     wechseln: () => wechseln(welt.wo === "kirche" ? "moschee" : "kirche"),
     verlassen,
+    /* Zum Ausprobieren mit ?leistung&alles: moschee3d.probe(3) springt in die Kirche, moschee3d.probe(3, 1) zum zweiten Rätsel */
+    probe(n, i) { aufraeumen(); welt.wo = "moschee"; betreten(n); return i === undefined ? zurKirche() : starten(i); },
     /* Vom Plan aus zu einer Station springen */
     springen(n) {
       const p = NAHE[n];

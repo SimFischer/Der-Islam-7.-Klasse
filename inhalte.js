@@ -63,6 +63,7 @@ const INHALTE = {
     tipp: `Tipp`,
     loesung: `Lösung`,
     selbst: `Stellt die Lösung jetzt selbst ein.`,
+    einzeln: `Ein Teil ist jetzt markiert. Probiert es damit noch einmal.`,
     richtig: `Stimmt.`,
     pruefen: `Prüfen`,
     unvollstaendig: `Setzt erst beide Marken.`,
@@ -72,11 +73,46 @@ const INHALTE = {
 
   kirche: {
     titel: `Und in der Kirche?`,
-    frage: `Wo trifft das zu?`,
-    beide: `beide`,
-    moschee: `nur Moschee`,
-    kirche: `nur Kirche`
+    umsehen: `Seht euch in der Kirche um. Über die Sterne am Boden könnt ihr gehen. Tippt an, was ihr gefunden habt.`,
+    markiert: `Dort ist es. Geht hin und tippt es an.`,
+    hier: `In der Moschee`,
+    dort: `In der Kirche`,
+    // So heißen die Dinge in der Kirche
+    namen: {
+      garderobe: `Haken für Hüte`, bank: `Bank`, korb: `Korb für die Kollekte`, tuer: `Kirchentür`, baenke: `Bänke`, taufbecken: `Taufbecken`,
+      kanzel: `Kanzel`, altar: `Altar`, kreuz: `Kreuz`, bibel: `Bibel`, kerzen: `Kerzen`, ostfenster: `Fenster im Osten`, fenster: `buntes Fenster`,
+      tuch: `violettes Tuch`, stab: `Hirtenstab`, burg: `Burg`, licht: `Licht`
+    },
+    // Das steht da, wenn man etwas antippt, das gerade nicht gesucht ist
+    dinge: {
+      garderobe: `Das sind Haken für Hüte und Mützen.`,
+      bank: `Das ist eine kleine Bank am Eingang.`,
+      korb: `Das ist der Korb für die Kollekte. Hier wird Geld gesammelt.`,
+      tuer: `Das ist die Kirchentür.`,
+      baenke: `Das sind die Bänke für die Gemeinde.`,
+      taufbecken: `Das ist das Taufbecken.`,
+      kanzel: `Das ist die Kanzel. Von hier wird gepredigt.`,
+      altar: `Das ist der Altar.`,
+      kreuz: `Das ist das Kreuz. Es erinnert an Jesus.`,
+      bibel: `Das ist die Bibel.`,
+      kerzen: `Das sind die Kerzen auf dem Altar.`,
+      ostfenster: `Das ist das Fenster über dem Altar.`,
+      fenster: `Das ist ein buntes Fenster.`,
+      tuch: `Das ist ein violettes Tuch.`,
+      stab: `Das ist ein Hirtenstab.`,
+      burg: `Das ist eine Burg.`,
+      licht: `Das ist ein Licht.`
+    }
   },
+
+  /* So ist "kirche" bei jeder Station aufgebaut:
+     suche      Aufgabe in der 3D-Kirche
+     finden     diese Dinge sind richtig (Namen wie oben), "menge" sagt, wie viele man braucht
+     wo         Tipps zum Suchen
+     anders     eigener Satz für ein falsches Ding (kann fehlen)
+     gefunden   das erfährt man danach
+     links, rechts  Beschriftung, wenn Moschee und Kirche nebeneinander stehen
+     frage, antworten, tipps, erklaerung  die Frage zum Vergleich */
 
   zacke: {
     titel: `Ihr habt eine Zacke gefunden.`,
@@ -93,14 +129,14 @@ const INHALTE = {
         frage: `Was sagen Christen und Muslime über Gott?`,
         spalten: [`nur Christen`, `beide`, `nur Muslime`],
         karten: [
-          { text: `Er wird in Jesus Mensch.`, spalte: 0 },
-          { text: `Es gibt nur einen Gott.`, spalte: 1 },
-          { text: `Er offenbart den Koran.`, spalte: 2 },
-          { text: `Er hat die Welt erschaffen.`, spalte: 1 },
-          { text: `Er hat keinen Sohn.`, spalte: 2 },
-          { text: `Er ist der Gott Abrahams.`, spalte: 1 },
-          { text: `Er ist Vater, Sohn und Heiliger Geist.`, spalte: 0 },
-          { text: `Er ist barmherzig und gerecht.`, spalte: 1 }
+          { text: `Er wird in Jesus Mensch.`, spalte: 0, tipp: `Denkt an Weihnachten. Was feiern Christen da?` },
+          { text: `Es gibt nur einen Gott.`, spalte: 1, tipp: `Das steht in der Schahada. Und im Glaubensbekenntnis der Kirche?` },
+          { text: `Er offenbart den Koran.`, spalte: 2, tipp: `Für wen ist der Koran Gottes Wort?` },
+          { text: `Er hat die Welt erschaffen.`, spalte: 1, tipp: `So beginnt die Bibel. Und einer der 99 Namen heißt: Der Schöpfer.` },
+          { text: `Er hat keinen Sohn.`, spalte: 2, tipp: `Wer nennt Jesus Gottes Sohn und wer nicht?` },
+          { text: `Er ist der Gott Abrahams.`, spalte: 1, tipp: `Abraham heißt in dem einen Buch Abraham. Und in dem anderen?` },
+          { text: `Er ist Vater, Sohn und Heiliger Geist.`, spalte: 0, tipp: `Welcher Name gehörte nicht zu den 99 Namen?` },
+          { text: `Er ist barmherzig und gerecht.`, spalte: 1, tipp: `Beides sind Namen aus dem Islam. Was erzählt die Bibel über Gott?` }
         ],
         tipps: [
           `Fragt euch bei jeder Tafel: Was denken Christen über Jesus, was denken Muslime über ihn?`,
@@ -211,11 +247,11 @@ const INHALTE = {
           anleitung: `Tippt alles an, was draußen bleibt.`,
           anleitung3d: `Tippt ein Ding an und dann das Regal oder den Korb.`,
           antworten: [
-            { text: `blaue Schuhe`, ding: "schuh0", richtig: true },
-            { text: `Gebetskette`, ding: "kette" },
-            { text: `rote Schuhe`, ding: "schuh1", richtig: true },
-            { text: `Fußball`, ding: "ball", richtig: true },
-            { text: `Gebetsteppich`, ding: "rolle" }
+            { text: `blaue Schuhe`, ding: "schuh0", richtig: true, tipp: `Womit seid ihr gerade über die Straße gelaufen?` },
+            { text: `Gebetskette`, ding: "kette", tipp: `Wozu benutzt man sie? Der Name verrät es.` },
+            { text: `rote Schuhe`, ding: "schuh1", richtig: true, tipp: `Womit läuft man über die Straße?` },
+            { text: `Fußball`, ding: "ball", richtig: true, tipp: `Wo hat er wohl zuletzt gelegen?` },
+            { text: `Gebetsteppich`, ding: "rolle", tipp: `Wozu benutzt man ihn? Der Name verrät es.` }
           ],
           ziele: [`bleibt draußen`, `darf hinein`],
           tipps: [
@@ -226,12 +262,20 @@ const INHALTE = {
         }
       ],
       kirche: {
-        text: `In der Kirche behält man die Schuhe an. Männer nehmen aber oft Mütze oder Hut ab.`,
-        aussage: `Am Eingang zeigt man Respekt vor dem Ort.`,
-        loesung: "beide",               // "beide", "moschee" oder "kirche"
+        suche: `Was legen viele Männer ab, wenn sie in die Kirche kommen? Findet den Platz dafür.`,
+        finden: ["garderobe"],
+        wo: [`Man legt es gleich am Eingang ab. Dreht euch um.`, `Es sitzt auf dem Kopf.`],
+        gefunden: `In der Kirche behält man die Schuhe an. Männer nehmen aber oft Mütze oder Hut ab.`,
+        links: `Schuhe ausziehen`, rechts: `Hut oder Mütze abnehmen`,
+        frage: `Schuhe aus, Hut ab. Was ist an beiden Orten gleich?`,
+        antworten: [
+          { text: `Man macht es sich bequem.` },
+          { text: `Man zeigt Respekt vor dem Ort.`, richtig: true },
+          { text: `Man schützt sich vor Regen.` }
+        ],
         tipps: [
-          `Überlegt, warum man die Schuhe auszieht oder die Mütze abnimmt.`,
-          `An beiden Orten tut man am Eingang etwas Besonderes.`
+          `Überlegt, warum man die Schuhe auszieht oder den Hut abnimmt.`,
+          `An beiden Orten geht es um Gott.`
         ],
         erklaerung: `In der Moschee zieht man die Schuhe aus, in der Kirche nimmt man oft die Mütze ab. Beides zeigt Respekt.`
       }
@@ -268,14 +312,22 @@ const INHALTE = {
         }
       ],
       kirche: {
-        text: `In der Kirche steht ein Taufbecken. Getauft wird man nur einmal im Leben, gewaschen wird vor jedem Gebet.`,
-        aussage: `Wasser hat eine religiöse Bedeutung.`,
-        loesung: "beide",
-        tipps: [
-          `Denkt an den Waschplatz und an das Taufbecken.`,
-          `Geht es dort nur um Sauberkeit?`
+        suche: `Auch in der Kirche gibt es einen besonderen Platz mit Wasser. Findet ihn.`,
+        finden: ["taufbecken"],
+        wo: [`Geht nach vorn zum Altar.`, `Das Wasser steht in einem Becken aus Stein, links vom Altar.`],
+        gefunden: `Das ist das Taufbecken. Mit der Taufe gehört ein Mensch zur christlichen Gemeinschaft.`,
+        links: `Waschen vor dem Gebet`, rechts: `Wasser bei der Taufe`,
+        frage: `Muslime waschen sich vor jedem Gebet. Wie oft wird ein Christ getauft?`,
+        antworten: [
+          { text: `einmal im Leben`, richtig: true },
+          { text: `jeden Sonntag` },
+          { text: `jedes Jahr zu Ostern` }
         ],
-        erklaerung: `In der Moschee bereitet das Waschen auf das Gebet vor, in der Kirche gehört Wasser zur Taufe.`
+        tipps: [
+          `Viele Christen werden als Baby getauft.`,
+          `Die Taufe gilt für immer.`
+        ],
+        erklaerung: `Getauft wird man nur einmal. In der Moschee bereitet das Waschen auf das Gebet vor, in der Kirche gehört Wasser zur Taufe.`
       }
     },
 
@@ -306,13 +358,14 @@ const INHALTE = {
           anleitung3d: `Tippt ein Brett an und dann eine Säule.`,
           antworten: [
             { text: `Salat: Gebet`, richtig: true },
-            { text: `Hidschab: Kopftuch` },
+            { text: `Hidschab: Kopftuch`, tipp: `Ist das etwas, das man tut, oder ein Kleidungsstück?` },
             { text: `Hadsch: Pilgerfahrt`, richtig: true },
             { text: `Zakat: Abgabe`, richtig: true },
             { text: `Schahada: Bekenntnis`, richtig: true },
-            { text: `Minarett: Turm` },
+            { text: `Minarett: Turm`, tipp: `Ist das etwas, das man tut, oder ein Bauwerk?` },
             { text: `Saum: Fasten`, richtig: true }
           ],
+          urteilFalsch: `keine der fünf Säulen`,
           tipps: [
             `Die Säulen sind Dinge, die Muslime tun, keine Kleidung und kein Bauwerk.`,
             `Bekennen, beten, geben, fasten und reisen gehören dazu.`
@@ -321,12 +374,20 @@ const INHALTE = {
         }
       ],
       kirche: {
-        text: `Im Gottesdienst wird Geld gesammelt, die Kollekte. Wie viel man gibt, entscheidet jeder selbst.`,
-        aussage: `Der Anteil ist genau festgelegt.`,
-        loesung: "moschee",
+        suche: `Auch in der Kirche wird für andere gesammelt. Wo kommt das Geld hinein?`,
+        finden: ["korb"],
+        wo: [`Viele geben etwas, wenn sie die Kirche verlassen.`, `Schaut auf den kleinen Tisch neben der Tür.`],
+        gefunden: `In den Korb kommt die Kollekte. So heißt das Geld, das im Gottesdienst gesammelt wird.`,
+        links: `Zakat, einmal im Jahr`, rechts: `Kollekte im Gottesdienst`,
+        frage: `Frau Yıldız gibt 100 Euro Zakat. Wie viel muss Herr Petersen in die Kollekte geben?`,
+        antworten: [
+          { text: `auch 100 Euro` },
+          { text: `2,5 Prozent vom Ersparten` },
+          { text: `Das entscheidet er selbst.`, richtig: true }
+        ],
         tipps: [
-          `Lest noch einmal, wie viel man bei der Kollekte gibt.`,
-          `Wo habt ihr gerade mit Prozent gerechnet?`
+          `Neben dem Korb steht kein Preis.`,
+          `Bei der Kollekte rechnet niemand nach.`
         ],
         erklaerung: `Zakat ist ein fester Teil, meist 2,5 Prozent. Bei der Kollekte entscheidet jeder selbst.`
       }
@@ -367,6 +428,8 @@ const INHALTE = {
             { text: `eine gesunde Studentin` },
             { text: `ein Kranker`, richtig: true }
           ],
+          urteilRichtig: `muss nicht fasten`,
+          urteilFalsch: `fastet`,
           tipps: [
             `Fasten soll niemanden krank machen.`,
             `Es sind vier. Auch wer unterwegs ist, gehört dazu.`
@@ -375,14 +438,23 @@ const INHALTE = {
         }
       ],
       kirche: {
-        text: `Auch Christen kennen eine Fastenzeit, die Wochen vor Ostern. Viele verzichten dann auf etwas Bestimmtes, zum Beispiel Süßes.`,
-        aussage: `Man isst und trinkt tagsüber gar nichts.`,
-        loesung: "moschee",
-        tipps: [
-          `Worauf verzichten viele Christen vor Ostern?`,
-          `Wer nur Süßes weglässt, isst trotzdem.`
+        suche: `Auch Christen kennen eine Fastenzeit. Dann ist etwas in der Kirche violett. Findet es.`,
+        finden: ["tuch"],
+        anders: { altar: `Das ist der Altar. Seht euch genau an, was an ihm hängt.` },
+        wo: [`Geht nach vorn.`, `Es hängt am Altar und ist aus Stoff.`],
+        gefunden: `Violett steht für die Wochen vor Ostern. Viele Christen verzichten dann auf etwas Bestimmtes, zum Beispiel Süßes.`,
+        links: `Fasten im Ramadan`, rechts: `Fastenzeit vor Ostern`,
+        frage: `Lea isst bis Ostern keine Süßigkeiten, Emir fastet im Ramadan. Beide sitzen mittags in der Mensa. Was passiert?`,
+        antworten: [
+          { text: `Beide essen nichts.` },
+          { text: `Lea isst zu Mittag, Emir wartet bis zum Abend.`, richtig: true },
+          { text: `Emir isst zu Mittag, Lea wartet bis Ostern.` }
         ],
-        erklaerung: `Wer im Ramadan fastet, isst und trinkt tagsüber nichts. Christen verzichten oft nur auf etwas Bestimmtes.`
+        tipps: [
+          `Worauf verzichtet Lea genau?`,
+          `Im Ramadan wird erst nach Sonnenuntergang gegessen.`
+        ],
+        erklaerung: `Wer im Ramadan fastet, isst und trinkt tagsüber nichts. Christen verzichten vor Ostern oft nur auf etwas Bestimmtes.`
       }
     },
 
@@ -424,9 +496,17 @@ const INHALTE = {
             [`Mina`, `Steine auf Säulen werfen`]
           ],
           rechtsAnfang: [3, 1, 4, 0, 2],
+          // Ein eigener Tipp für jedes Paar, in derselben Reihenfolge wie oben
+          tippsEinzeln: [
+            `Das macht man, bevor die Pilgerfahrt richtig losgeht.`,
+            `Dafür braucht man ein Gebäude, um das man im Kreis gehen kann.`,
+            `Dafür braucht man zwei Orte. Achtet auf das kleine Wort „und“.`,
+            `Dafür braucht man viel Platz und bleibt lange dort.`,
+            `Achtet auf das Modell: Wo stehen Säulen?`
+          ],
           tipps: [
-            `Am Anfang ziehen sich alle gleich an. Die Kaaba ist ein großer Würfel, um den man herumgehen kann.`,
-            `Safa und Marwa sind zwei Hügel. In Mina stehen drei Säulen, in Arafat bleibt man lange an einem Ort.`
+            `Die Kaaba ist ein großer Würfel, Safa und Marwa sind zwei Hügel, und in Mina stehen drei Säulen.`,
+            `Am Anfang ziehen sich alle gleich an. In Arafat bleibt man lange an einem Ort.`
           ],
           loesung: `Gleiche Zahlen gehören zusammen.`,
           erklaerung: `Das Gewand zeigt: Vor Gott sind alle gleich. Beim Laufen denken die Pilger an Hagar, die Wasser für ihren Sohn suchte. Die Steine gelten dem Teufel. Danach ist Opferfest.`
@@ -437,10 +517,10 @@ const INHALTE = {
           frage: `Vier Wörter für Gott. Welches gehört zu welcher Sprache?`,
           spalten: [`Arabisch: Christen und Muslime`, `Maltesisch: Katholiken auf Malta`, `Hebräisch: Altes Testament`, `Aramäisch: Sprache Jesu`],
           karten: [
-            { text: `Elohim`, spalte: 2 },
-            { text: `Alla`, spalte: 1 },
-            { text: `Elaha`, spalte: 3 },
-            { text: `Allah`, spalte: 0 }
+            { text: `Elohim`, spalte: 2, tipp: `So wird Gott schon auf den ersten Seiten der Bibel genannt.` },
+            { text: `Alla`, spalte: 1, tipp: `Es klingt wie Allah, hat am Ende aber kein h. Die Sprache ist nah verwandt.` },
+            { text: `Elaha`, spalte: 3, tipp: `So ähnlich könnte Jesus Gott genannt haben.` },
+            { text: `Allah`, spalte: 0, tipp: `In welcher Sprache ist der Koran geschrieben?` }
           ],
           tipps: [
             `Maltesisch stammt vom Arabischen ab. Die beiden Wörter klingen fast gleich.`,
@@ -450,14 +530,33 @@ const INHALTE = {
         }
       ],
       kirche: {
-        text: `Viele alte Kirchen sind nach Osten gebaut, dort geht die Sonne auf. Die Gemeinde sitzt auf Bänken.`,
-        aussage: `Es gibt feste Sitzbänke.`,
-        loesung: "kirche",
-        tipps: [
-          `Worauf betet man in der Moschee?`,
-          `Für den Teppich braucht man freien Boden.`
+        suche: `Findet drei Dinge, die es im Gebetsraum der Moschee nicht gibt.`,
+        finden: ["baenke", "altar", "kreuz", "taufbecken"], menge: 3,
+        anders: {
+          kanzel: `Eine Kanzel gibt es in der Moschee auch. Dort heißt sie Minbar.`,
+          bibel: `Ein heiliges Buch gibt es in der Moschee auch, den Koran.`,
+          kerzen: `Licht gibt es in der Moschee auch. Dort hängen Lampen.`,
+          fenster: `Fenster gibt es in der Moschee auch.`,
+          ostfenster: `Fenster gibt es in der Moschee auch.`,
+          tuer: `Eine Tür hat die Moschee auch.`,
+          korb: `Gespendet wird in der Moschee auch.`,
+          garderobe: `Etwas ablegen kann man in der Moschee auch, nämlich die Schuhe.`,
+          bank: `Diese kleine Bank gehört zum Eingang. Sucht größere Dinge.`
+        },
+        wo: [`Oben links könnt ihr zwischen Kirche und Moschee wechseln.`, `Worauf sitzt die Gemeinde? Und was steht ganz vorn?`],
+        gefunden: `Bänke, Altar, Kreuz und Taufbecken gibt es im Gebetsraum der Moschee nicht. Dort ist der Boden frei zum Beten.`,
+        links: `Alle beten nach Mekka`, rechts: `Der Altar steht im Osten`,
+        frage: `Beide Räume zeigen in eine Richtung. Warum zeigen viele alte Kirchen nach Osten?`,
+        antworten: [
+          { text: `Dort geht die Sonne auf.`, richtig: true },
+          { text: `Dort liegt Rom.` },
+          { text: `Dort liegt die Kaaba.` }
         ],
-        erklaerung: `In der Kirche sitzt die Gemeinde auf Bänken. In der Moschee betet man auf dem Teppich.`
+        tipps: [
+          `Seht euch das große Fenster über dem Altar an. Was scheint morgens hindurch?`,
+          `Das Licht am Morgen erinnert Christen an die Auferstehung Jesu.`
+        ],
+        erklaerung: `Die aufgehende Sonne erinnert Christen an die Auferstehung Jesu. Muslime richten sich nach der Kaaba in Mekka.`
       }
     },
 
@@ -485,15 +584,15 @@ const INHALTE = {
           frage: `Welche Namen passen zusammen?`,
           spalten: [`Gott ist mächtig`, `Gott ist gut`, `Gott weiß alles`],
           karten: [
-            { text: `Der Allsehende`, spalte: 2 },
-            { text: `Der Starke`, spalte: 0 },
-            { text: `Der Freund`, spalte: 1 },
-            { text: `Der Barmherzige`, spalte: 1 },
-            { text: `Der Allwissende`, spalte: 2 },
-            { text: `Der König`, spalte: 0 },
-            { text: `Der Mächtige`, spalte: 0 },
-            { text: `Der Gütige`, spalte: 1 },
-            { text: `Der Allhörende`, spalte: 2 }
+            { text: `Der Allsehende`, spalte: 2, tipp: `Wer alles sieht, bekommt alles mit.` },
+            { text: `Der Starke`, spalte: 0, tipp: `Denkt an Kraft.` },
+            { text: `Der Freund`, spalte: 1, tipp: `Wie ist ein Freund zu euch?` },
+            { text: `Der Barmherzige`, spalte: 1, tipp: `Barmherzig ist, wer anderen hilft und verzeiht.` },
+            { text: `Der Allwissende`, spalte: 2, tipp: `Welches Wort steckt in dem Namen?` },
+            { text: `Der König`, spalte: 0, tipp: `Was hat ein König, was andere nicht haben?` },
+            { text: `Der Mächtige`, spalte: 0, tipp: `Welches Wort steckt in dem Namen?` },
+            { text: `Der Gütige`, spalte: 1, tipp: `Welches kurze Wort steckt in „Güte“?` },
+            { text: `Der Allhörende`, spalte: 2, tipp: `Wer alles hört, dem entgeht nichts.` }
           ],
           tipps: [
             `Fragt euch: Geht es um Kraft, um Güte oder darum, dass Gott alles mitbekommt?`,
@@ -522,14 +621,24 @@ const INHALTE = {
         }
       ],
       kirche: {
-        text: `Auch die Bibel hat viele Bilder für Gott: Hirte, Burg, Licht, Vater.`,
-        aussage: `Für Gott gibt es viele Bilder und Namen.`,
-        loesung: "beide",
-        tipps: [
-          `Denkt an die Kacheln und an die Bibel.`,
-          `99 Namen im Islam. Und in der Bibel?`
+        suche: `In Psalm 23 heißt es über Gott: „Er führt mich zum frischen Wasser.“ Welches Bild an der Wand passt?`,
+        finden: ["stab"],
+        anders: { burg: `Eine Burg schützt. Wer aber führt zum Wasser?`, licht: `Ein Licht zeigt den Weg. Hier geht aber jemand voran.` },
+        wo: [`Wer führt seine Tiere zum Trinken?`, `Ein Hirte hat immer einen Stab dabei.`],
+        gefunden: `„Der Herr ist mein Hirte“, so beginnt der Psalm. Die Bibel hat viele Bilder für Gott: Hirte, Burg, Licht, Vater.`,
+        namen: [`Der Barmherzige`, `Der Schöpfer`, `Der Vergebende`, `Der Freund`],
+        links: `99 schöne Namen`, rechts: `viele Bilder aus der Bibel`,
+        frage: `Welchen Satz können Christen und Muslime beide sagen?`,
+        antworten: [
+          { text: `Gott ist unser Vater.` },
+          { text: `Gott hat genau 99 Namen.` },
+          { text: `Kein Wort kann Gott ganz beschreiben.`, richtig: true }
         ],
-        erklaerung: `Im Islam gibt es 99 schöne Namen, in der Bibel viele Bilder wie Hirte, Burg und Licht.`
+        tipps: [
+          `Einen der Namen habt ihr vorhin in die Kirche gebracht.`,
+          `Warum gibt es so viele Namen und Bilder und nicht nur eines?`
+        ],
+        erklaerung: `Im Islam gibt es 99 schöne Namen, in der Bibel viele Bilder. Jedes zeigt nur eine Seite von Gott.`
       }
     },
 
@@ -567,12 +676,12 @@ const INHALTE = {
           frage: `In Medina ist Mohammed Prophet und Politiker. Was gehört wohin?`,
           spalten: [`als Prophet`, `als Politiker`],
           karten: [
-            { text: `schließt einen Vertrag`, spalte: 1 },
-            { text: `leitet das Gebet`, spalte: 0 },
-            { text: `führt Kriege`, spalte: 1 },
-            { text: `gibt weiter, was er als Gottes Wort versteht`, spalte: 0 },
-            { text: `schlichtet Streit zwischen Stämmen`, spalte: 1 },
-            { text: `entfernt die Götterfiguren aus der Kaaba`, spalte: 0 }
+            { text: `schließt einen Vertrag`, spalte: 1, tipp: `Wer schließt heute Verträge zwischen Städten oder Ländern?` },
+            { text: `leitet das Gebet`, spalte: 0, tipp: `Geht es hier um Gott oder um die Stadt?` },
+            { text: `führt Kriege`, spalte: 1, tipp: `Geht es hier um Gebet oder um Macht?` },
+            { text: `gibt weiter, was er als Gottes Wort versteht`, spalte: 0, tipp: `Wie nennt man jemanden, der Gottes Wort weitergibt?` },
+            { text: `schlichtet Streit zwischen Stämmen`, spalte: 1, tipp: `Wer sorgt in einer Stadt dafür, dass alle miteinander auskommen?` },
+            { text: `entfernt die Götterfiguren aus der Kaaba`, spalte: 0, tipp: `Warum stören ihn die Figuren? Denkt an die Schahada.` }
           ],
           tipps: [
             `Beim Propheten geht es um Gott, beim Politiker um die Stadt und ihre Menschen.`,
@@ -582,12 +691,21 @@ const INHALTE = {
         }
       ],
       kirche: {
-        text: `Auch in der Kirche wird von einer Kanzel gepredigt, meistens am Sonntag.`,
-        aussage: `Der wichtigste gemeinsame Gebetstag ist der Freitag.`,
-        loesung: "moschee",
+        suche: `Hier wird auch gepredigt. Von wo aus kann die ganze Gemeinde die Pastorin sehen und hören?`,
+        finden: ["kanzel"],
+        anders: { altar: `Am Altar wird gebetet und Abendmahl gefeiert. Zum Predigen geht man meist an einen höheren Platz.` },
+        wo: [`Es ist ein erhöhter Platz, wie der Minbar in der Moschee.`, `Schaut vorn rechts neben den Altar.`],
+        gefunden: `Das ist die Kanzel. Hier wird die Predigt gehalten, genau wie auf dem Minbar.`,
+        links: `Minbar`, rechts: `Kanzel`,
+        frage: `Der Imam und die Pastorin sind Nachbarn. An welchen Tagen predigen sie meistens?`,
+        antworten: [
+          { text: `beide am Sonntag` },
+          { text: `der Imam am Freitag, die Pastorin am Sonntag`, richtig: true },
+          { text: `der Imam am Samstag, die Pastorin am Freitag` }
+        ],
         tipps: [
-          `An welchem Tag wird in der Kirche meistens gepredigt?`,
-          `Für die Kirche ist es der Sonntag.`
+          `Wann treffen sich Muslime zum gemeinsamen Gebet? Das stand am Anfang der Station.`,
+          `Für Christen ist der Sonntag der wichtigste Tag der Woche.`
         ],
         erklaerung: `Muslime treffen sich freitags zum gemeinsamen Gebet, Christen meistens am Sonntag.`
       }
@@ -613,6 +731,14 @@ const INHALTE = {
             [`Dschibril`, `Gabriel`]
           ],
           rechtsAnfang: [2, 5, 1, 4, 0, 3],     // so liegt die rechte Seite gemischt
+          tippsEinzeln: [
+            `Er ist der Stammvater, auf den sich Juden, Christen und Muslime berufen.`,
+            `Er teilte das Meer und führte sein Volk aus Ägypten.`,
+            `Er ist der Sohn von Maryam.`,
+            `Sie ist die Mutter von Isa.`,
+            `Er baute ein großes Schiff.`,
+            `Er ist ein Engel. Sprecht den Namen laut aus.`
+          ],
           tipps: [
             `Sprecht die Namen laut aus.`,
             `Dschibril ist ein Engel, Isa ist der Sohn von Maryam.`
@@ -625,32 +751,41 @@ const INHALTE = {
           frage: `Bibel, Koran oder beide? Räumt das Regal ein.`,
           spalten: [`Bibel`, `beide`, `Koran`],
           karten: [
-            { text: `Noah baut ein Schiff`, spalte: 1 },
-            { text: `114 Suren auf Arabisch`, spalte: 2 },
-            { text: `Jesus stirbt am Kreuz`, spalte: 0 },
-            { text: `Josef wird in den Brunnen geworfen`, spalte: 1 },
-            { text: `Maria bringt ihr Kind unter einer Palme zur Welt`, spalte: 2 },
-            { text: `66 Bücher von vielen Menschen`, spalte: 0 },
-            { text: `Gott erschafft Adam`, spalte: 1 },
-            { text: `Paulus schreibt Briefe`, spalte: 0 },
-            { text: `Lange Suren stehen vorn, kurze hinten`, spalte: 2 }
+            { text: `Noah baut ein Schiff`, spalte: 1, tipp: `Denkt an die Lesebänder. Zu welchem Namen gehörte Nuh?` },
+            { text: `114 Suren auf Arabisch`, spalte: 2, tipp: `Welches Buch ist in Suren eingeteilt?` },
+            { text: `Jesus stirbt am Kreuz`, spalte: 0, tipp: `Welches Zeichen steht in der Kirche auf dem Altar?` },
+            { text: `Josef wird in den Brunnen geworfen`, spalte: 1, tipp: `Im anderen Buch heißt er Yusuf.` },
+            { text: `Maria bringt ihr Kind unter einer Palme zur Welt`, spalte: 2, tipp: `Und wo wird Jesus in der Weihnachtsgeschichte geboren?` },
+            { text: `66 Bücher von vielen Menschen`, spalte: 0, tipp: `Welches Buch ist wie eine kleine Bibliothek?` },
+            { text: `Gott erschafft Adam`, spalte: 1, tipp: `Wer nennt Gott den Schöpfer? Nur eine Religion?` },
+            { text: `Paulus schreibt Briefe`, spalte: 0, tipp: `Paulus war Christ und schrieb an die ersten Gemeinden.` },
+            { text: `Lange Suren stehen vorn, kurze hinten`, spalte: 2, tipp: `Welches Buch ist in Suren eingeteilt?` }
           ],
           tipps: [
-            `Noah heißt im anderen Buch Nuh, Josef heißt dort Yusuf.`,
+            `Fragt euch: Kenne ich das aus der Kirche, aus der Moschee oder aus beiden?`,
             `In jedes Fach gehören drei Bücher.`
           ],
           erklaerung: `Manche Geschichten stehen in beiden Büchern. Dass Jesus am Kreuz stirbt, steht nur in der Bibel. Die Palme kommt nur im Koran vor.`
         }
       ],
       kirche: {
-        text: `Auf dem Altar liegt die Bibel. Jesus kommt in beiden Büchern vor. Für Christen ist er Gottes Sohn, für Muslime ein wichtiger Prophet.`,
-        aussage: `Maria kommt im heiligen Buch vor.`,
-        loesung: "beide",
-        tipps: [
-          `Schaut noch einmal auf die Namenspaare.`,
-          `Im Koran heißt sie Maryam.`
+        suche: `Der Koran hat einen besonderen Platz. Wo liegt in der Kirche die Bibel?`,
+        finden: ["bibel"],
+        anders: { altar: `Der Altar ist richtig. Tippt jetzt genau auf das Buch.` },
+        wo: [`Sie liegt dort, wo alle hinschauen.`, `Geht nach vorn und schaut auf den Altar.`],
+        gefunden: `Die Bibel liegt auf dem Altar. Jesus und Maria kommen in beiden Büchern vor.`,
+        links: `Koran auf dem Buchständer`, rechts: `Bibel auf dem Altar`,
+        frage: `Christen glauben, dass Jesus Gottes Sohn ist. Was glauben Muslime über Jesus?`,
+        antworten: [
+          { text: `Er ist ein wichtiger Prophet.`, richtig: true },
+          { text: `Er hat den Koran geschrieben.` },
+          { text: `Er kommt in ihrem Buch nicht vor.` }
         ],
-        erklaerung: `In der Bibel heißt sie Maria, im Koran Maryam.`
+        tipps: [
+          `Welcher Name aus dem Koran gehörte zu Jesus?`,
+          `Isa steht in einer Reihe mit Ibrahim und Musa.`
+        ],
+        erklaerung: `Im Koran heißt er Isa. Für Muslime ist er ein wichtiger Prophet, aber nicht Gottes Sohn.`
       }
     }
   }

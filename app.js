@@ -293,20 +293,15 @@
     return { hinweis, fuss, spiel };
   }
   function kirchenFrage(n, weiter) {
-    const k = T.stationen[n].kirche, W = T.kirche, { hinweis, fuss, spiel } = rahmen(weiter), feld = bau("div", {});
-    RAETSEL.auswahl({
-      tipps: k.tipps, erklaerung: k.erklaerung,
-      antworten: [
-        { text: W.beide, bilder: MOSCHEE + KIRCHE, richtig: k.loesung === "beide" },
-        { text: W.moschee, bilder: MOSCHEE, richtig: k.loesung === "moschee" },
-        { text: W.kirche, bilder: KIRCHE, richtig: k.loesung === "kirche" }
-      ]
-    }, feld, spiel, "spalten");
-    const titel = bau("h2", {}, W.titel), text = bau("p", {}, k.text), aussage = bau("p", { class: "aussage" }, `„${k.aussage}“`), frage = bau("p", { class: "wo" }, W.frage);
-    return {
-      karten: () => [titel, text, aussage, frage, feld, hinweis, fuss],
-      get fragen() { return [bau("div", { class: "kirchen-text" }, titel, text, aussage), bau("div", { class: "unten-links" }, frage, feld, hinweis, fuss)]; }
-    };
+    const k = T.stationen[n].kirche, { hinweis, fuss, spiel } = rahmen(weiter), feld = bau("div", {});
+    RAETSEL.auswahl({ tipps: k.tipps, erklaerung: k.erklaerung, antworten: k.antworten }, feld, spiel, "zeilen");
+    return [bau("h2", {}, T.kirche.titel), bau("p", { class: "wissen" }, k.gefunden), bau("p", { class: "aussage" }, k.frage), feld, hinweis, fuss];
+  }
+  /* 3D: Die Frage steht groß unter den beiden Räumen, die Antworten nebeneinander. */
+  function vergleichsFrage(n, weiter) {
+    const k = T.stationen[n].kirche, { hinweis, fuss, spiel } = rahmen(weiter), feld = bau("div", {});
+    RAETSEL.auswahl({ tipps: k.tipps, erklaerung: k.erklaerung, antworten: k.antworten }, feld, spiel, "spalten");
+    return [bau("h2", { class: "frage" }, k.frage), feld, hinweis, fuss];
   }
   function loesen(n) {
     if (!stand.geloest.includes(n)) { stand.geloest.push(n); stand.geloest.sort(); }
@@ -324,7 +319,7 @@
       return;
     }
     if (u.classList.contains("da")) { u.classList.add("wechsel"); await warte(220); if (nr !== untenNr) return; }
-    u.classList.remove("sofort", "breit"); if (klasse) u.classList.add(klasse);
+    u.classList.remove("sofort", "vergleich", "suche"); if (klasse) u.classList.add(klasse);
     u.replaceChildren(...kinder); u.hidden = false; u.scrollTop = 0;
     u.getBoundingClientRect();
     u.classList.add("da"); u.classList.remove("wechsel");
@@ -354,8 +349,8 @@
   /* ---------------- Verbindung zur 3D-Moschee ---------------- */
   const NAMEN = { fps: "Bilder/s", tief: "tiefster Wert (60 s)", aufrufe: "Zeichenaufrufe", dreiecke: "Dreiecke", dichte: "Pixeldichte" };
   const bruecke = {
-    T, $, warte, ruhig, bau, knopf, unten, zeile, speichern, leiste, rahmen, kirchenFrage, loesen, laeden,
-    hilfe,
+    T, $, warte, ruhig, bau, knopf, unten, zeile, speichern, leiste, rahmen, vergleichsFrage, loesen, laeden,
+    hilfe, hilfeEinzeln,
     stand: () => stand,
     finaleFenster: () => finaleSeite(false),
     laedenSofort(zu) { $("kirchen-laeden").classList.toggle("zu", zu); $("kirchen-laeden").hidden = !zu; },
@@ -463,7 +458,7 @@
   async function kirche(n) {
     $("schilder").replaceChildren();
     $("kirchen-bild").classList.add("faehrt", "da");
-    await tafel(kirchenFrage(n, () => zacke(n)).karten());
+    await tafel(kirchenFrage(n, () => zacke(n)));
   }
   async function zacke(n) {
     const neu = !stand.geloest.includes(n);
