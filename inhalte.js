@@ -305,7 +305,7 @@ const INHALTE = {
         ], woerter: [[`Almosen`, `kleine Gabe für Arme`], [`verwalten`, `sich um etwas kümmern, das einem anderen gehört`], [`Verschuldete`, `Menschen, die anderen Geld schulden`]] },
         { titel: `Fünf Säulen tragen ein Haus`, text: [
           `Ein bekannter Ausspruch Mohammeds vergleicht den Islam mit einem Gebäude, das auf fünf Stützen steht. Man nennt sie die **fünf Säulen**. Gemeint sind keine Gegenstände und keine Regeln für das Aussehen, sondern fünf Dinge, die Gläubige tun.`,
-          `Am Anfang steht ein Satz. Muslime bezeugen, dass es keinen Gott gibt außer Gott und dass Mohammed sein Gesandter ist. Dieses Bekenntnis, die **Schahada**, wird Neugeborenen ins Ohr gesprochen, und viele möchten es auch als letzte Worte sagen. Wer es aus Überzeugung vor Zeugen spricht, wird Muslim. Das zweite ist **Salat**. Damit ist kein Essen gemeint, sondern das Gebet, zu dem sich Muslime fünfmal am Tag nach Mekka wenden.`,
+          `Am Anfang steht ein Satz. Muslime bezeugen, dass es keinen Gott gibt außer Gott und dass Mohammed sein Gesandter ist. Dieses Bekenntnis, die **Schahada**, gehört zum Gebetsruf, den viele Eltern ihrem neugeborenen Kind ins Ohr sprechen. Viele möchten es auch als letzte Worte sagen. Wer es aus Überzeugung vor Zeugen spricht, wird Muslim. Das zweite ist **Salat**. Damit ist kein Essen gemeint, sondern das Gebet, zu dem sich Muslime fünfmal am Tag nach Mekka wenden.`,
           `Zwei Säulen haben mit Verzicht zu tun. Bei der **Zakat** trennt man sich von einem Teil seines Geldes, damit andere davon leben können. Beim **Saum** verzichtet man im Monat Ramadan tagsüber auf Essen und Trinken. Die letzte Säule ist eine Reise: Zum **Hadsch** soll jeder einmal im Leben nach Mekka aufbrechen, vorausgesetzt, Gesundheit und Geld reichen dafür.`,
           `Vieles, was Menschen von außen zuerst am Islam auffällt, kommt in dieser Aufzählung gar nicht vor. Manches davon ist Muslimen wichtig, anderes umstritten. Zu den Säulen zählt aber nur, was hier genannt ist.`
         ], woerter: [[`bezeugen`, `öffentlich sagen, dass man von etwas überzeugt ist`], [`Gesandter`, `jemand, der mit einem Auftrag geschickt wird`]] }
@@ -342,7 +342,7 @@ const INHALTE = {
         { titel: `Alle schauen zur Kaaba`, text: [
           `Wenn Muslime beten, stellen sie sich in eine bestimmte Richtung. Sie heißt **Qibla** und führt zur Kaaba, dem würfelförmigen Heiligtum in **Mekka** in Saudi-Arabien. Das war nicht immer so. In der ersten Zeit wandten sich die Muslime nach Jerusalem. Erst in Medina, etwa anderthalb Jahre nach der Auswanderung, wurde Mekka die neue Gebetsrichtung.`,
           `Muslime beten die Kaaba nicht an. Sie ist für sie ein gemeinsamer Mittelpunkt. Von oben betrachtet bilden die Betenden auf der ganzen Welt große Kreise um diesen einen Punkt. Darum gibt es auch nicht die eine Himmelsrichtung für alle. In Marokko dreht man sich fast genau nach Osten, in Indonesien nach Nordwesten und in Südafrika nach Norden.`,
-          `Für uns in Norddeutschland hilft ein Blick auf die Landkarte. Wer von Schleswig-Holstein in gerader Linie nach Mekka fliegt, überquert unter anderem Österreich, den Balkan, das östliche Mittelmeer und Ägypten. Am Ende liegt das Ziel viel weiter unten auf der Karte als wir und zugleich ein ganzes Stück weiter rechts. Auf Karten ist Norden in der Regel oben.`,
+          `Für uns in Norddeutschland hilft ein Blick auf die Landkarte. Wer von Schleswig-Holstein in gerader Linie nach Mekka fliegt, überquert unter anderem Polen, Ungarn, den Balkan, den Westen der Türkei und das östliche Mittelmeer. Am Ende liegt das Ziel viel weiter unten auf der Karte als wir und zugleich ein ganzes Stück weiter rechts. Auf Karten ist Norden in der Regel oben.`,
           `In einer Moschee muss niemand rechnen. Eine Nische in der Wand, der **Mihrab**, zeigt die Richtung an. Zu Hause oder auf Reisen helfen ein Kompass oder eine App.`
         ], woerter: [[`Heiligtum`, `Ort, der Gläubigen heilig ist`], [`Nische`, `Vertiefung in einer Wand`]] },
         { titel: `Der Hadsch, die große Pilgerfahrt`, text: [
@@ -382,7 +382,7 @@ const INHALTE = {
         { titel: `Der Eine`, text: [
           `Eine der kürzesten Suren im Koran ist die Sure 112. Viele Muslime können sie auswendig, denn sie fasst zusammen, was ihnen am wichtigsten ist: Gott ist ein **Einziger**. Er hat niemanden gezeugt und wurde von niemandem gezeugt, und nichts ist ihm gleich. Die Lehre von der Einheit Gottes heißt **Tauhid**.`,
           `Die 99 Namen passen zu dieser Lehre. Sie sagen, was Gott tut und wie er ist, zum Beispiel dass er erschafft, vergibt oder Mitleid hat. Namen, die an eine Familie denken lassen, kommen darin nicht vor. Wer so von Gott spricht, stellt ihm nach muslimischem Verständnis andere an die Seite. Das ginge gegen das Bekenntnis, dass es keinen Gott außer Gott gibt.`,
-          `Im Christentum ist das anders. Jesus sprach Gott mit dem aramäischen Wort „Abba“ an, wie ein Kind, das zu Hause jemanden ruft. Als seine Jünger wissen wollten, wie sie beten sollen, lehrte er sie das Gebet, das bis heute in jedem Gottesdienst gesprochen wird. Schon seine ersten beiden Worte zeigen, wie Christinnen und Christen sich Gott vorstellen: nicht nur als mächtig, sondern als jemanden, zu dem sie gehören wie Kinder.`,
+          `Im Christentum ist das anders. Jesus sprach Gott mit dem aramäischen Wort „Abba“ an, wie ein Kind, das zu Hause jemanden ruft. Als seine Jünger wissen wollten, wie sie beten sollen, lehrte er sie das Gebet, das bis heute in fast jedem Gottesdienst gesprochen wird. Schon seine ersten beiden Worte zeigen, wie Christinnen und Christen sich Gott vorstellen: nicht nur als mächtig, sondern als jemanden, zu dem sie gehören wie Kinder.`,
           `An dieser Stelle unterscheiden sich die beiden Religionen deutlich, obwohl sie sonst viele Namen und Bilder für Gott teilen.`
         ], woerter: [[`zeugen`, `Vater eines Kindes werden`], [`Jünger`, `Menschen, die mit Jesus unterwegs waren und von ihm lernten`]] }
       ],
@@ -397,7 +397,7 @@ const INHALTE = {
         { titel: `Ein Kalender beginnt mit einer Flucht`, text: [
           `Der islamische Kalender zählt nicht von Mohammeds Geburt an. Er beginnt mit einem Aufbruch: 622 verlässt Mohammed mit seinen Anhängern seine Heimatstadt und zieht nach Yathrib, das später **Medina** heißt. Diese Auswanderung nennt man **Hidschra**. Wie kam es dazu?`,
           `Als Mohammed Mekka verlässt, ist er etwas über fünfzig Jahre alt. Zur Welt gekommen ist er dort um das Jahr 570. Seine Eltern verliert er früh. Ein Onkel nimmt ihn auf, und mit ihm reist er in Karawanen durch die Wüste. Die Leute nennen ihn „al-Amin“, den Zuverlässigen. Das fällt auch **Chadidscha** auf, einer reichen Kaufmannswitwe, für die er arbeitet. Sie macht ihm einen Antrag, und er sagt Ja. Da ist er etwa 25.`,
-          `Fünfzehn Jahre lang führt er das Leben eines angesehenen Kaufmanns. Oft zieht er sich zum Nachdenken in eine Höhle am Berg **Hira** zurück. Dort empfängt er nach dem Glauben der Muslime zum ersten Mal Worte von Gott. Von da an spricht er öffentlich gegen die vielen Götter der Stadt und für die Armen. Die mächtigen Kaufleute bekämpfen ihn. Nach zwölf Jahren kann er nicht mehr bleiben.`,
+          `Fünfzehn Jahre lang führt er das Leben eines angesehenen Kaufmanns. Oft zieht er sich zum Nachdenken in eine Höhle am Berg **Hira** zurück. Dort empfängt er nach dem Glauben der Muslime zum ersten Mal Worte von Gott. Zuerst erzählt er nur wenigen davon. Nach einigen Jahren spricht er öffentlich gegen die vielen Götter der Stadt und für die Armen. Die mächtigen Kaufleute bekämpfen ihn. Nach zwölf Jahren kann er nicht mehr bleiben.`,
           `Acht Jahre dauert es, bis er seine Heimat wiedersieht. Diesmal kommt er mit einem großen Heer, und die Stadt ergibt sich fast ohne Kampf. Wohnen bleibt er trotzdem in der Stadt, die ihn aufgenommen hat. Zwei Jahre später stirbt er dort an einer Krankheit.`
         ], woerter: [[`Witwe`, `Frau, deren Mann gestorben ist`], [`Karawane`, `Gruppe von Händlern, die mit Kamelen reist`]] },
         { titel: `Der Prophet regiert eine Stadt`, text: [
@@ -429,10 +429,10 @@ const INHALTE = {
           `Zwischen Gott und den Propheten steht ein Bote, der selbst kein Mensch ist. **Dschibril** bringt Mohammed die Worte des Korans. Auch in der Bibel überbringt er eine Botschaft, die ein Leben völlig verändert.`
         ], woerter: [[`Stammvater`, `Mann, auf den sich viele Generationen zurückführen`], [`Generation`, `Menschen, die ungefähr zur selben Zeit leben`]] },
         { titel: `Zwei heilige Schriften`, text: [
-          `Die **Bibel** ist eine kleine Bibliothek. In der Lutherbibel sind es 66 Bücher: Geschichten, Lieder, Briefe und Gesetze. Viele Menschen haben sie über viele Jahrhunderte geschrieben, auf Hebräisch, Aramäisch und Griechisch. Im Mittelpunkt des Neuen Testaments steht Jesus. Die vier Evangelien erzählen von seiner Geburt im Stall von Bethlehem, von seinem Leben, seinem Tod am Kreuz und seiner Auferstehung. Danach folgen Briefe, die der Apostel Paulus und andere an die ersten Gemeinden schickten.`,
+          `Die **Bibel** ist eine kleine Bibliothek. In der Lutherbibel sind es 66 Bücher: Geschichten, Lieder, Briefe und Gesetze. Viele Menschen haben sie über viele Jahrhunderte geschrieben, auf Hebräisch, Aramäisch und Griechisch. Im Mittelpunkt des Neuen Testaments steht Jesus. Die vier Evangelien erzählen von seinem Leben, seinem Tod am Kreuz und seiner Auferstehung, zwei von ihnen auch von seiner Geburt in Bethlehem. Danach folgen Briefe, die der Apostel Paulus und andere an die ersten Gemeinden schickten.`,
           `Der **Koran** entstand in gut zwanzig Jahren und auf Arabisch. Er besteht aus 114 Abschnitten, den **Suren**. Geordnet sind sie nicht nach der Zeit, sondern ungefähr nach der Länge, angefangen mit den langen. Der Koran erzählt weniger der Reihe nach, sondern erinnert, mahnt und lobt Gott. Muslime glauben: Hier spricht nicht Mohammed, sondern Gott selbst.`,
           `Trotzdem begegnen einem im Koran viele Geschichten, die auch in der Bibel stehen. Er berichtet, wie Gott den ersten Menschen erschafft, wie Noah vor der Flut gerettet wird und wie Josef von seinen eifersüchtigen Brüdern in einen Brunnen geworfen wird.`,
-          `Manchmal weichen die Erzählungen voneinander ab. Bei Maria spielt im Koran kein Stall eine Rolle. Sie zieht sich allein an einen fernen Ort zurück und hält sich vor Schmerzen am Stamm einer Dattelpalme fest. Dort kommt ihr Sohn zur Welt. Auch über sein Ende sagt der Koran etwas anderes als die Evangelien: Er sei nicht gekreuzigt worden, sondern Gott habe ihn zu sich erhoben (Sure 4,157 und 158).`
+          `Manchmal weichen die Erzählungen voneinander ab. Bei Maria kommt im Koran keine Krippe vor. Sie zieht sich allein an einen fernen Ort zurück und hält sich vor Schmerzen am Stamm einer Dattelpalme fest. Dort kommt ihr Sohn zur Welt. Auch über sein Ende sagt der Koran etwas anderes als die Evangelien: Er sei nicht gekreuzigt worden, sondern Gott habe ihn zu sich erhoben (Sure 4,157 und 158).`
         ], woerter: [[`Evangelium`, `„gute Nachricht“, so heißen die vier Bücher über das Leben Jesu`], [`mahnen`, `ernst an etwas erinnern`]] }
       ],
       kirche: { titel: `Isa und Jesus`, text: [
@@ -569,7 +569,7 @@ const INHALTE = {
         wo: [`Geht nach vorn zum Altar.`, `Das Wasser steht in einem Becken aus Stein, links vom Altar.`],
         gefunden: `Das ist das Taufbecken. Mit der Taufe gehört ein Mensch zur christlichen Gemeinschaft.`,
         links: `Waschen vor dem Gebet`, rechts: `Wasser bei der Taufe`,
-        frage: `Muslime waschen sich vor jedem Gebet. Wie oft wird ein Christ getauft?`,
+        frage: `Muslime waschen sich immer wieder, bevor sie beten. Wie oft wird ein Christ getauft?`,
         antworten: [
           { text: `einmal im Leben`, richtig: true },
           { text: `jeden Sonntag` },
@@ -591,8 +591,8 @@ const INHALTE = {
         {
           art: "schloss",
           schild3d: `4000 Euro von Frau Yıldız`,
-          frage3d: `Jede der 40 Münzen steht für 100 Euro. Wie viel Zakat gibt Frau Yıldız?`,
-          frage: `Frau Yıldız hat 4000 Euro gespart. Wie viel Zakat gibt sie?`,
+          frage3d: `Frau Yıldız besitzt genug und gibt Zakat. Jede der 40 Münzen steht für 100 Euro. Wie viel gibt sie davon ab?`,
+          frage: `Frau Yıldız besitzt genug und gibt Zakat. Wie viel gibt sie von 4000 Euro Erspartem?`,
           loesung: "100",
           einheit: `Euro`,
           tipps: [
@@ -993,7 +993,7 @@ const INHALTE = {
             `Dorthin zog sich Mohammed zum Nachdenken zurück, weg von der Stadt.`,
             `Sie ist Mohammeds Frau. Wo hört sie ihm zu, als er zitternd heimkommt?`,
             `Dafür braucht man Menschen, die zuhören. Wo sind viele?`,
-            `Papier war selten. Worauf konnte man damals schreiben?`,
+            `Papier kannte man dort noch nicht. Worauf konnte man schreiben?`,
             `Das ist der letzte Schritt. Was liegt am Ende auf dem Buchständer?`
           ],
           tipps: [
@@ -1020,7 +1020,7 @@ const INHALTE = {
           rechtsAnfang: [2, 5, 1, 4, 0, 3],     // so liegt die rechte Seite gemischt
           tippsEinzeln: [
             `Er ist der Stammvater, auf den sich Juden, Christen und Muslime berufen.`,
-            `Er teilte das Meer und führte sein Volk aus Ägypten.`,
+            `Vor ihm teilte sich das Meer, und er führte sein Volk aus Ägypten.`,
             `Er ist der Sohn von Maryam.`,
             `Sie ist die Mutter von Isa.`,
             `Er baute ein großes Schiff.`,
