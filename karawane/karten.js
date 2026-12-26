@@ -288,7 +288,7 @@ export const KARTEN = {
       ["Womit sind die Wände der Alhambra geschmückt?", "mit Mustern und Schrift", "mit Bildern von Propheten", "mit Fotos der Könige"]] },
   osmanen: { name: "Osmanisches Reich", gruppe: "geschichte", frage: true, wirkung: "Ihr bekommt 1 Ware. Liegt bei euch ein Ort, sind es 3.",
     album: ["Um 1300 gründete Osman in der heutigen Türkei ein kleines Fürstentum. Daraus wurde ein Reich auf drei Erdteilen, das über 600 Jahre bestand. Der Sultan regierte seit 1453 von Istanbul aus. Christen und Juden durften ihre Gemeinden selbst leiten, waren aber lange nicht gleichberechtigt.",
-      "Zur Geschichte gehört auch großes Leid. Im Ersten Weltkrieg ließ die Regierung die Armenier, ein christliches Volk, vertreiben und töten. Bis zu 1,5 Millionen Menschen starben. Forscher und auch der Deutsche Bundestag nennen das einen Völkermord. Die türkische Regierung lehnt dieses Wort bis heute ab. Nach dem Krieg zerfiel das Reich. 1923 wurde die Türkei gegründet."],
+      "Der Baumeister Sinan entwarf Moscheen mit riesigen Kuppeln. Als Spanien 1492 die Juden vertrieb, fanden viele von ihnen im Osmanischen Reich Zuflucht. Im Ersten Weltkrieg geschah großes Unrecht: Die Regierung ließ sehr viele Armenier, ein christliches Volk, vertreiben und töten. Das gilt heute als Völkermord. Danach zerfiel das Reich. 1923 entstand die Türkei."],
     fragen: [
       ["Welches Land entstand 1923 nach dem Ende des Reiches?", "die Türkei", "Spanien", "Indonesien"],
       ["Welche Stadt war seit 1453 der Sitz des Sultans?", "Istanbul", "Mekka", "Córdoba"],
