@@ -297,6 +297,7 @@ export function figur(art, wer) {
 export const kamelBauen = wer => kamelAusNetz([lager.kamelLeib, lager.kamelKopf], wer);
 
 const TUCH = [["#0F6A70", "#F2E6CC"], ["#7B2A4E", "#E9D3AE"]];
+// Netz und Stoff gibt es einmal, das Zelt selbst jedes Mal neu: Eines steht im Lager, eines auf der Karte
 export function zeltBauen(wer) {
   return einmal("zelt" + wer, () => {
     const n = 96, m = 22, p = [], c = [], idx = [], [f1, f2] = TUCH[wer].map(f => new T.Color(f)), gold = new T.Color(GOLD[0]), acht = 8;
@@ -324,7 +325,7 @@ export function zeltBauen(wer) {
     const t = [[new T.SphereGeometry(.07, 16, 12), GOLD[0], 1, .25, [0, 1.93, 0]], [new T.ConeGeometry(.035, .16, 10), GOLD[0], 1, .25, [0, 2.05, 0]]];
     for (let i = 0; i < 8; i++) { const a = i * PI / 4; t.push([new T.SphereGeometry(.035, 10, 8), GOLD[0], 1, .3, [cos(a) * 1.13, .95, sin(a) * 1.13]], [new T.CylinderGeometry(.006, .006, 1.0, 5), "#CDAE78", 0, .9, [cos(a) * 1.3, .48, sin(a) * 1.3], [sin(a) * -.36, 0, cos(a) * .36].map((v, k) => k === 0 ? -sin(a) * .36 : k === 2 ? cos(a) * .36 : 0)]); }
     netzTeil(gr, buendel(t), stoffe.fest); return gr;
-  });
+  }).clone();
 }
 
 // Palme: Stamm mit Ringen, Wedel aus einzelnen Blättchen

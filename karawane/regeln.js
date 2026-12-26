@@ -149,7 +149,8 @@ function unterwegs(st, f) {
   const art = st.ereignisse.shift(), e = { typ: "ereignis", art, befreit: [] }; f.push(e);
   if (art === "regen") { for (const w of [0, 1]) if (st.seiten[w].wetter === "duerre") { st.seiten[w].wetter = null; e.befreit.push(w); } st.fluss = st.zug + 4; }
   else if (art === "sternschnuppen") for (const w of [st.dran, 1 - st.dran]) nehmen(st, w, 1, f, false);
-  else for (const w of [st.dran, 1 - st.dran]) if (art === "karawane") waren(st, w, 1, f); else if (st.seiten[w].waren > 1) waren(st, w, -1, f);
+  else if (art === "karawane") st.handel = true;
+  else for (const w of [st.dran, 1 - st.dran]) if (st.seiten[w].waren > 1) waren(st, w, -1, f);
 }
 
 /* ---------- Ein Zug ---------- */
@@ -157,6 +158,12 @@ export function beginnen(st) {
   st.nochmal = null; st.zug++; st.tag = Math.ceil(st.zug / 2); const folge = [{ typ: "zug", wer: st.dran, zug: st.zug }];
   if (st.fluss === st.zug) folge.push({ typ: "ebbe" });
   if (st.zug % 2 && EREIGNISTAGE.includes(st.tag)) unterwegs(st, folge);
+  return st.handel ? folge : zugbeginn(st, folge);
+}
+// Die fremde Karawane handelt nur mit einer Seite: Wer die Frage richtig beantwortet, bekommt 2 Waren, sonst bekommt sie die andere Karawane
+export const HANDEL = 2;
+export function handeln(st, richtig) { st.handel = false; const folge = []; waren(st, richtig ? 0 : 1, HANDEL, folge); return zugbeginn(st, folge); }
+function zugbeginn(st, folge) {
   const ich = st.seiten[st.dran], du = st.seiten[1 - st.dran];
   nehmen(st, st.dran, ich.ort === "cordoba" && ich.hand.length < 5 ? 2 : 1, folge, false);
   if (ich.ort === "istanbul" && ich.waren < du.waren && ich.bonus < 3 && !ruht(st)) ich.bonus++, waren(st, st.dran, 1, folge);

@@ -43,7 +43,15 @@ export async function tischBauen(leinwand, { beiVerlust, zeigeLeistung, melde })
     abendrot: F({ grund: "#C4604A", oben: "#FFB896", unten: "#6E3A34", licht: "#FF9A52", h: .95, l: 3.5, k: .7, um: .5, lampe: .65, bel: 1.06, stern: .15, sx: 9, sy: 4.4, sz: 4.4, fo: "#5A3C86", fu: "#FF9A52", fd: "#9A4C46", fs: .2 }),
     nachts: F({ grund: "#0A1230", oben: "#93A9F5", unten: "#33304E", licht: "#A9BFFF", h: .6, l: 1.5, k: 1.3, um: .42, lampe: .62, bel: 1.0, stern: 1, sx: 4, sy: 10, sz: 5.5, fo: "#0A1540", fu: "#38407E", fd: "#1C2048", fs: 1.6 }),
     abend: F({ grund: "#101A38", oben: "#8FA3E0", unten: "#5A3A20", licht: "#FFC98C", h: .6, l: 1.45, k: 1.1, um: .6, lampe: .85, bel: .96, stern: .55, sx: -6, sy: 10, sz: 6.5, fo: "#152054", fu: "#C0685C", fd: "#3A2440", fs: 1.4 })
-  }, tz = { a: "abend", b: "abend", t: 1 };
+  }, tz = { a: "abend", b: "abend", t: 1, dauer: 5, wechsel: false }, sonne = { von: new T.Vector3(), nach: new T.Vector3(), jetzt: new T.Vector3(), kraft: 1 };
+  // Von morgens bis abends zieht die Sonne einmal über das Feld. Bei jedem anderen Wechsel wird es dazwischen kurz dunkel:
+  // Der Schatten verblasst, die Lichtquelle wandert ungesehen weiter und der neue Schatten kommt langsam wieder.
+  const sonnenstand = dt => {
+    const t = tz.t * tz.t * (3 - 2 * tz.t), w = sonne.von.angleTo(sonne.nach), s = tz.wechsel ? stufe(.32, .68, tz.t) : t;
+    if (w < .001) sonne.jetzt.copy(sonne.nach); else sonne.jetzt.copy(sonne.von).multiplyScalar(Math.sin((1 - s) * w) / Math.sin(w)).addScaledVector(sonne.nach, Math.sin(s * w) / Math.sin(w));
+    const ziel = tz.wechsel && tz.t < 1 ? 1 - stufe(0, .28, tz.t) + stufe(.72, 1, tz.t) : 1; sonne.kraft += (ziel - sonne.kraft) * Math.min(1, dt * 7);
+    haupt.position.copy(sonne.jetzt).multiplyScalar(13); haupt.shadow.intensity = sonne.kraft;
+  };
   const LAGE = {
     regen: F({ grund: "#4A5566", oben: "#B4C4D8", unten: "#5A4A3C", licht: "#C6D4E6", h: 1.15, l: 1.0, k: .6, um: .55, lampe: .7, bel: 1.0, stern: 0 }),
     glut: F({ grund: "#B4622A", oben: "#FFD9A0", unten: "#C0713A", licht: "#FFD08A", h: 1.35, l: 4.6, k: .3, um: .55, lampe: .15, bel: 1.12, stern: 0 }),
@@ -51,9 +59,11 @@ export async function tischBauen(leinwand, { beiVerlust, zeigeLeistung, melde })
     nacht: F({ grund: "#050A1E", oben: "#7F98F0", unten: "#1A2244", licht: "#9DB4FF", h: .55, l: 1.25, k: 1.5, um: .45, lampe: .4, bel: 1.1, stern: 1.15 })
   };
   const welt = { nacht: 0, glut: 0, staub: 0, regen: 0 }, farbe = new T.Color();
-  const tagZ = k => mix(TAG[tz.a][k], TAG[tz.b][k], tz.t);
-  const ferne = { fo: new T.Color(), fu: new T.Color(), fd: new T.Color() }, mischT = k => ferne[k].copy(TAG[tz.a][k]).lerp(TAG[tz.b][k], tz.t);
-  const mischF = k => farbe.copy(TAG[tz.a][k]).lerp(TAG[tz.b][k], tz.t).lerp(LAGE.regen[k], welt.regen).lerp(LAGE.glut[k], welt.glut).lerp(LAGE.staub[k], welt.staub).lerp(LAGE.nacht[k], welt.nacht);
+  for (const n in TAG) TAG[n].richtung = new T.Vector3(TAG[n].sx, TAG[n].sy, TAG[n].sz).normalize();
+  sonne.von.copy(TAG.abend.richtung); sonne.nach.copy(TAG.abend.richtung);
+  const tagZ = k => mix(TAG[tz.a][k], TAG[tz.b][k], sanft(tz.t));
+  const ferne = { fo: new T.Color(), fu: new T.Color(), fd: new T.Color() }, mischT = k => ferne[k].copy(TAG[tz.a][k]).lerp(TAG[tz.b][k], sanft(tz.t));
+  const mischF = k => farbe.copy(TAG[tz.a][k]).lerp(TAG[tz.b][k], sanft(tz.t)).lerp(LAGE.regen[k], welt.regen).lerp(LAGE.glut[k], welt.glut).lerp(LAGE.staub[k], welt.staub).lerp(LAGE.nacht[k], welt.nacht);
   const mischZ = k => mix(mix(mix(mix(tagZ(k), LAGE.regen[k], welt.regen), LAGE.glut[k], welt.glut), LAGE.staub[k], welt.staub), LAGE.nacht[k], welt.nacht);
   melde("Der Hof wird geschmückt", .55); await new Promise(f => setTimeout(f, 16));
   const hof = hofBauen(szene), lampen = hof.lichter.map(l => l.intensity);
@@ -109,7 +119,7 @@ export async function tischBauen(leinwand, { beiVerlust, zeigeLeistung, melde })
   }
 
   /* ---------- Bilder der Figuren für die Karten ---------- */
-  const fotos = {}, reisebilder = {}, muster = [];
+  const fotos = {}, reisebilder = {}, muster = []; let kamelFlaeche;
   function fotografieren() {
     const s = new T.Scene(), k = new T.PerspectiveCamera(26, 236 / 266, .1, 40), l = new T.DirectionalLight("#FFD3A0", 3.4), r = new T.DirectionalLight("#86A2FF", 2.4); l.position.set(-3, 5, 5); r.position.set(4, 3, -4);
     s.environment = szene.environment; s.environmentIntensity = .8; s.add(l, r, new T.HemisphereLight("#B9C6FF", "#6B4526", .8));
@@ -127,7 +137,7 @@ export async function tischBauen(leinwand, { beiVerlust, zeigeLeistung, melde })
     renderer.setSize(600, 440, false); k.aspect = 600 / 440; k.updateProjectionMatrix();
     for (const art of ["stadtDamaskus", "stadtKairo", "stadtBagdad", "stadtSamarkand", "stadtTimbuktu", "kamel"]) {
       const f = ding(art, 0, false), tier = art === "kamel"; s.add(f); k.position.set(tier ? .3 : .42, tier ? 1.1 : 1.4, tier ? 4.6 : 3.05); k.lookAt(0, tier ? .55 : .34, 0); renderer.render(s, k);
-      const c = document.createElement("canvas"); c.width = 600; c.height = 440; c.getContext("2d").drawImage(renderer.domElement, 0, 0); reisebilder[art] = c.toDataURL("image/png"); s.remove(f);
+      const c = document.createElement("canvas"); c.width = 600; c.height = 440; c.getContext("2d").drawImage(renderer.domElement, 0, 0); if (tier) kamelFlaeche = c; reisebilder[art] = c.toDataURL("image/png"); s.remove(f);
     }
     renderer.setPixelRatio(dichte);
 
@@ -227,14 +237,15 @@ export async function tischBauen(leinwand, { beiVerlust, zeigeLeistung, melde })
   const ereignisBilder = {}, welle = ereignisse({ szene, lauf, zu, warte, fahre, freiePose: f => { frei = f; }, welt, sand, huegel, reisebilder, aufwirbeln });
 
   /* ---------- Bild für Bild ---------- */
+  const unruhe = { k: 0 }; let halt = false;   // unruhe: Laternen flackern. halt: Jemand liest, das Spiel wartet
   let zeit = 0, vorher = 0, zahl = 0, seit = 0, langsam = 0, nr = 0; const hilf = new T.Object3D();
   // Licht, Wetter und alles, was sich im Lager bewegt
   function stimmung() {
     szene.background.copy(mischF("grund")); szene.fog.color.copy(farbe); himmel.color.copy(mischF("oben")); himmel.groundColor.copy(mischF("unten")); haupt.color.copy(mischF("licht"));
-    himmel.intensity = mischZ("h"); haupt.intensity = mischZ("l"); kante.intensity = mischZ("k"); szene.environmentIntensity = mischZ("um"); renderer.toneMappingExposure = mischZ("bel");
-    haupt.position.set(tagZ("sx"), tagZ("sy"), tagZ("sz")); hof.fern.zeigen(mischT("fo"), mischT("fu"), mischT("fd"), tagZ("fs"), welt, zeit);
+    himmel.intensity = mischZ("h"); haupt.intensity = mischZ("l") * mix(.62, 1, sonne.kraft); kante.intensity = mischZ("k"); szene.environmentIntensity = mischZ("um"); renderer.toneMappingExposure = mischZ("bel");
+    hof.fern.zeigen(mischT("fo"), mischT("fu"), mischT("fd"), tagZ("fs"), welt, zeit);
     const lampe = mischZ("lampe"); hof.sterne.material.opacity = Math.min(1, mischZ("stern"));
-    hof.lichter.forEach((l, i) => { l.intensity = lampen[i] * lampe * (1 + .09 * Math.sin(zeit * 7.3 + i * 2) + .06 * Math.sin(zeit * 12.7 + i)); });
+    hof.lichter.forEach((l, i) => { l.intensity = lampen[i] * lampe * (1 - unruhe.k * (.45 + .45 * Math.sin(zeit * 31 + i * 2.6) * Math.sin(zeit * 17 + i))) * (1 + .09 * Math.sin(zeit * 7.3 + i * 2) + .06 * Math.sin(zeit * 12.7 + i)); });
     hof.laternen.forEach((s, i) => { s.material.opacity = (s.isMesh ? .36 * lampe : .35 + .4 * lampe) * (1 + .1 * Math.sin(zeit * 8 + i * 1.7)); });
     hof.funken.material.uniforms.zeit.value = zeit; wasserStoff.uniforms.zeit.value = zeit;
     for (const k in stoffe) stoffe[k].userData.uniforms.zeit.value = zeit;
@@ -259,11 +270,12 @@ export async function tischBauen(leinwand, { beiVerlust, zeigeLeistung, melde })
     requestAnimationFrame(zeichnen);
     if (document.hidden) { vorher = 0; return; }
     const echt = vorher ? (jetzt - vorher) / 1000 : 0, dt = Math.max(0, Math.min(echt, .1)); vorher = jetzt; zeit += dt; nr++;
-    for (const l of [...laufend]) { l.t += dt * tempo; const t = Math.min(1, l.t / l.dauer); l.tun(l.kurve(t)); if (t >= 1) { laufend.delete(l); l.fertig(); } }
+    if (tz.t < 1) tz.t = Math.min(1, tz.t + dt / tz.dauer); sonnenstand(dt);
+    if (!halt) for (const l of [...laufend]) { l.t += dt * tempo; const t = Math.min(1, l.t / l.dauer); l.tun(l.kurve(t)); if (t >= 1) { laufend.delete(l); l.fertig(); } }
 
     stimmung();
     kamera.position.set(auge.x + Math.sin(zeit * .21) * .12, auge.y + Math.sin(zeit * .17) * .08, auge.z); kamera.lookAt(blick);
-    if (!haupt.shadow.map || (spar < 2 ? nr % 2 === 0 : nr % 6 === 0)) renderer.shadowMap.needsUpdate = true;
+    if (!haupt.shadow.map || (tz.t < 1 && !tz.wechsel && spar < 2) || (tz.t < 1 && nr % 2 === 0) || (spar < 2 ? nr % 2 === 0 : nr % 6 === 0)) renderer.shadowMap.needsUpdate = true;
     renderer.render(szene, kamera);
 
     zahl++; seit += echt;
@@ -277,6 +289,40 @@ export async function tischBauen(leinwand, { beiVerlust, zeigeLeistung, melde })
   leinwand.addEventListener("webglcontextlost", e => { e.preventDefault(); beiVerlust(); });
 
   /* ---------- Was das Spiel aufruft ---------- */
+  // Reiter als Schatten im Staub: das Kamel von der Seite, darauf eine Gestalt im Umhang ohne Gesicht
+  const reiterBild = (() => { const b = {}; return links => b[links] ||= (() => {
+    const f = document.createElement("canvas"); f.width = 600; f.height = 560; const c = f.getContext("2d"); if (links) { c.translate(600, 0); c.scale(-1, 1); }
+    c.drawImage(kamelFlaeche, 0, 120); c.beginPath();
+    c.moveTo(232, 262); c.bezierCurveTo(222, 228, 232, 196, 252, 176); c.bezierCurveTo(262, 166, 268, 160, 270, 152); c.bezierCurveTo(262, 128, 274, 104, 298, 102); c.bezierCurveTo(320, 102, 330, 118, 328, 134); c.bezierCurveTo(327, 146, 322, 154, 314, 160); c.bezierCurveTo(334, 170, 350, 190, 368, 212);
+    c.lineTo(392, 214); c.lineTo(390, 224); c.lineTo(356, 226); c.bezierCurveTo(346, 220, 338, 214, 332, 208); c.bezierCurveTo(334, 228, 340, 246, 352, 262); c.lineTo(352, 316); c.lineTo(336, 320); c.lineTo(322, 276); c.bezierCurveTo(292, 286, 256, 282, 232, 262); c.fill();
+    c.beginPath(); c.moveTo(262, 168); c.bezierCurveTo(226, 168, 196, 192, 158, 186); c.bezierCurveTo(134, 182, 116, 190, 98, 204); c.bezierCurveTo(122, 206, 132, 216, 124, 230); c.bezierCurveTo(156, 222, 172, 240, 206, 250); c.bezierCurveTo(226, 256, 240, 262, 256, 262); c.fill();
+    // Die Beine verlieren sich im Staub
+    const g = c.createLinearGradient(0, 340, 0, 455); g.addColorStop(0, "#26130F"); g.addColorStop(1, "rgba(80,48,28,.25)"); c.globalCompositeOperation = "source-in"; c.fillStyle = g; c.fillRect(0, 0, 600, 560);
+    const t = new T.CanvasTexture(f); t.colorSpace = T.SRGBColorSpace; return t; })(); })();
+  const hufGeo = new T.CircleGeometry(.07, 8); hufGeo.rotateX(-Math.PI / 2); hufGeo.scale(1.35, 1, .8);
+  // Sie jagen am Lager vorbei und reißen die Beute mit. Bei Schutz drehen sie vorher um.
+  async function ueberfall(ziel, beute, abwehr) {
+    const l = lager[ziel], g = new T.Group(), m = l.g.localToWorld(LAGER.clone()), z0 = m.z + 1.55; szene.add(g); lose.add(g);
+    const sprite = (map, farbe, ord) => { const s = new T.Sprite(new T.SpriteMaterial({ map, color: farbe, transparent: true, depthWrite: false, fog: false, opacity: 0 })); s.renderOrder = ord; g.add(s); return s; };
+    const reiter = [[0, 0], [-1.7, -.28], [-2.6, .5]].map(([dx, dz], i) => ({ dx, dz, i, s: sprite(reiterBild(false), "#FFFFFF", 7) }));
+    const staub = Array.from({ length: 44 }, (_, i) => ({ s: sprite(gluehen(), i % 3 ? "#B98A55" : "#8B5F34", i % 4 ? 6 : 8), a: i / 44, z: ((i * 7) % 11) / 11 - .5, w: i * 2.4 }));
+    const n = 66, huf = new T.InstancedMesh(hufGeo, new T.MeshBasicMaterial({ color: "#4A2A14", transparent: true, opacity: .5, depthWrite: false }), n), h = new T.Object3D(); huf.count = 0; huf.frustumCulled = false; g.add(huf);
+    const weit = abwehr ? (ziel ? -.4 : .4) - 4.1 : 10.5, spur = []; for (let i = 0; i < n; i++) { const x = mix(-8, abwehr ? weit + .8 : 8, i / n), r = reiter[i % 3]; spur.push(x); h.position.set(x, 0, z0 + r.dz + (i % 2 ? .12 : -.12)); h.position.y = huegel(h.position.x, h.position.z) + .025; h.updateMatrix(); huf.setMatrixAt(i, h.matrix); }
+    const von = beute.map(w => l.g.localToWorld(w.position.clone())), p = new T.Vector3(), q = new T.Vector3();
+    zu(unruhe, { k: 1 }, .5); await Promise.all([zu(welt, { nacht: .55 }, .7), fahre("lager" + ziel, .8)]);
+    await lauf(abwehr ? 2.7 : 3, t => {
+      const zurueck = abwehr && t > .52, x = !abwehr ? mix(-10.5, weit + 2.5, t) : zurueck ? mix(weit, -13, Math.pow((t - .52) / .48, 1.5)) : mix(-10.5, weit, 1 - Math.pow(1 - t / .52, 1.6));
+      for (const r of reiter) { const rx = x + (zurueck ? -r.dx * .4 : r.dx), takt = zeit * 15 + r.i * 2; r.s.material.map = reiterBild(zurueck); r.s.position.set(rx, .86 + Math.abs(Math.sin(takt)) * .16, z0 + r.dz); r.s.scale.set(2.75, 2.57, 1); r.s.material.rotation = Math.sin(takt) * .05; r.s.material.opacity = .95 * stufe(-9.5, -7.4, rx) * (1 - stufe(7.6, 9.6, rx)); }
+      for (const d of staub) { const hin = zurueck ? 1 : -1, sx = x + hin * (d.a * 5.6 - .7), auf = d.a; d.s.position.set(sx, .3 + auf * .9 + Math.sin(zeit * 3 + d.w) * .12, z0 + d.z * 2.2); d.s.scale.setScalar(2.1 + auf * 2.6); d.s.material.opacity = .85 * (1 - auf * .75) * stufe(-10.5, -8, sx) * (1 - stufe(8, 10.5, sx)); }
+      if (!zurueck) huf.count = spur.filter(s => s < x - .6).length;
+      for (const w of l.waren) { p.copy(w.position); l.g.localToWorld(p); w.position.y = Math.max(0, 1 - Math.abs(p.x - x) / 1.3) * (abwehr ? .06 : .3) * Math.abs(Math.sin(zeit * 19 + p.x * 3)); }
+      beute.forEach((w, i) => { const s = stufe(von[i].x - .5, von[i].x + 1.1, x); q.set(x - .95 - i * .55, 1.3, z0 + .1); p.copy(von[i]).lerp(q, s); p.y += Math.sin(s * Math.PI) * .7; w.position.copy(l.g.worldToLocal(p)); w.rotation.y = s * 5; w.scale.setScalar(w.userData.gross * (1 - .35 * s) * Math.max(.001, 1 - stufe(8.2, 9.6, x))); });
+    }, gleich);
+    for (const w of l.waren) w.position.y = 0;
+    zu(welt, { nacht: 0 }, .9); zu(unruhe, { k: 0 }, .9);
+    lauf(4.5, t => { huf.material.opacity = .5 * (1 - stufe(.35, 1, t)); }, gleich).then(() => { szene.remove(g); lose.delete(g); for (const o of g.children) o.material.dispose(); huf.dispose(); });
+  }
+  const strahl = new T.Raycaster(), stelle = new T.Vector2(), umriss = new T.Box3(), punkt = new T.Vector3();
   const wegraeumen = async l => {
     const { karte, figur: f } = l; l.karte = l.figur = null; if (!karte) return;
     const y = f.position.y, G = f.userData.gross;
@@ -290,12 +336,19 @@ export async function tischBauen(leinwand, { beiVerlust, zeigeLeistung, melde })
   }
 
   return {
-    pack, schnell() { tempo = 7; }, eilig: () => tempo > TEMPO, normal() { tempo = TEMPO; },
+    pack, anhalten(an) { halt = an; }, schnell() { tempo = 7; }, eilig: () => tempo > TEMPO, normal() { tempo = TEMPO; },
     reisebilder,
+    // Welche Karte liegt unter dem Finger? Figur, Ort und Karawanserei zählen mit
+    unter(x, y) {
+      strahl.setFromCamera(stelle.set(x * 2 - 1, 1 - y * 2), kamera); let beste = null, nah = 1e9;
+      for (const l of lager) for (const [o, art] of [[l.karte, l.karte?.userData.art], [l.figur, l.karte?.userData.art], [l.ort, l.ort?.userData.art], [l.serai, "karawanserei"]]) {
+        if (!o || !art || !strahl.ray.intersectBox(umriss.setFromObject(o), punkt)) continue; const d = punkt.distanceTo(kamera.position); if (d < nah) { nah = d; beste = { wer: l.wer, art }; }
+      } return beste;
+    },
     kartenBild: art => kartenFlaeche(art === "rueck" ? null : art, fotos[art]).toDataURL("image/jpeg", .86),
     neu(anzahlen) {
       // Bewegungen einer abgebrochenen Partie enden hier, ihre Lichter verschwinden
-      pack.weg(); welle.weg(); laufend.clear(); Object.assign(tz, { a: "abend", b: "abend", t: 1 }); lose.forEach(o => o.parent?.remove(o)); lose.clear(); wolken.forEach(s => { s.visible = false; });
+      pack.weg(); welle.weg(); laufend.clear(); halt = false; unruhe.k = 0; Object.assign(tz, { a: "abend", b: "abend", t: 1, wechsel: false }); sonne.von.copy(TAG.abend.richtung); sonne.nach.copy(TAG.abend.richtung); sonne.kraft = 1; lose.forEach(o => o.parent?.remove(o)); lose.clear(); wolken.forEach(s => { s.visible = false; });
       for (const l of lager) {
         if (l.karte) l.g.remove(l.karte, l.figur); l.g.remove(...[l.ort, l.serai].filter(Boolean)); l.karte = l.figur = l.ort = l.serai = null; for (const k in l.z) l.z[k] = 0; l.spritzt = 0;
         while (l.waren.length) l.g.remove(l.waren.pop()); for (let i = 0; i < Math.min(PLATZ, anzahlen[l.wer]); i++) l.waren.push(l.wareNeu(i));
@@ -304,29 +357,35 @@ export async function tischBauen(leinwand, { beiVerlust, zeigeLeistung, melde })
     },
 
     // Die Sonne wandert weiter, das Spiel wartet nicht darauf
-    tageszeit(name) { if (tz.b === name) return; if (tz.t < 1) tz.t = 1; tz.a = tz.b; tz.b = name; tz.t = 0; zu(tz, { t: 1 }, 2.6); },
+    // Auch mitten im Wechsel geht es genau von dort weiter, wo Licht und Schatten gerade stehen.
+    tageszeit(name) {
+      if (tz.b === name) return; const jetzt = {}, a = TAG[tz.a], b = TAG[tz.b], t = sanft(tz.t);
+      for (const k in b) jetzt[k] = b[k].isColor ? a[k].clone().lerp(b[k], t) : typeof b[k] === "number" ? mix(a[k], b[k], t) : b[k];
+      sonne.von.copy(sonne.jetzt).normalize(); sonne.nach.copy(TAG[name].richtung); const ganz = tz.t >= 1 && tz.b === "morgen" && name === "abendrot";
+      TAG.jetzt = jetzt; Object.assign(tz, { a: "jetzt", b: name, t: 0, wechsel: !ganz, dauer: ganz ? 6.5 : 4.5 });
+    },
     // Etwas trifft beide Karawanen. Beim Regen endet dabei jede Dürre.
     ereignis: (art, befreit = []) => welle.los(art, () => Promise.all(befreit.map(w => { const { z } = lager[w]; return Promise.all([zu(z, { sonne: 0, riss: 0, braun: 0 }, 1.6), zu(welt, { glut: 0 }, 1.2)]); }))),
     ebbe: () => welle.ebbe(),
     // Standbild eines Ereignisses für die Anleitung
     ereignisBild(art) {
-      if (ereignisBilder[art]) return ereignisBilder[art]; const [a, b] = welle.stellen(art), merk = { ...welt }, tzm = { ...tz }; Object.assign(tz, { a: "morgen", b: "morgen", t: 1 }); if (art === "regen") welt.regen = .35; if (art === "sternschnuppen") welt.nacht = 1; if (art === "fatamorgana") welt.glut = .5;
+      if (ereignisBilder[art]) return ereignisBilder[art]; const [a, b] = welle.stellen(art), merk = { ...welt }, tzm = { ...tz }; Object.assign(tz, { a: "morgen", b: "morgen", t: 1 }); haupt.position.copy(TAG.morgen.richtung).multiplyScalar(13); haupt.shadow.intensity = 1; if (art === "regen") welt.regen = .35; if (art === "sternschnuppen") welt.nacht = 1; if (art === "fatamorgana") welt.glut = .5;
       stimmung(); kamera.aspect = 440 / 300; kamera.updateProjectionMatrix(); kamera.position.copy(a); kamera.lookAt(b); renderer.setPixelRatio(1); renderer.setSize(440, 300, false); renderer.shadowMap.needsUpdate = true; renderer.render(szene, kamera); ereignisBilder[art] = renderer.domElement.toDataURL("image/jpeg", .86);
       welle.weg(); Object.assign(welt, merk); Object.assign(tz, tzm); groesse(); return ereignisBilder[art];
     },
 
 
     // Karte fliegt auf den Tisch, die Kamera fährt heran, die Figur steigt aus der Karte
-    async karte(wer, art) {
+    async karte(wer, art, lesen) {
       const l = lager[wer]; await wegraeumen(l);
-      const k = karteBauen(art); l.g.add(k); l.karte = k; const fahrt = fahre("karte" + wer, 1.25);
+      const k = karteBauen(art); k.userData.art = art; l.g.add(k); l.karte = k; const fahrt = fahre("karte" + wer, 1.25);
       await lauf(.75, t => { k.position.set(mix(0, SLOT.x, t), mix(3.4, SLOT.y, t) + Math.sin(t * Math.PI) * 1.3, mix(7, SLOT.z, t)); k.rotation.set(0, (1 - t) * .8 + (wer ? Math.PI : 0), wer ? Math.PI * (1 - stufe(.25, .85, t)) : (1 - t) * .5); });
       const mitte = l.g.localToWorld(SLOT.clone()); aufwirbeln(mitte);
       const f = stehend(art, wer), G = f.userData.gross; f.position.copy(SLOT); f.position.z -= f.userData.zurueck; if (wer) f.rotation.y = Math.PI; l.g.add(f); l.figur = f;
       aufstieg({ eltern: szene, ort: mitte, farbe: lichtVon(art), stark: Math.max(1.2, wucht(art)), lauf, mass, lose }); spot.position.set(mitte.x - 1, 2.6, mitte.z + 2.4);
       const dreh = f.rotation.y;
       await Promise.all([zu(spot, { intensity: 4 }, .8), lauf(1.05, t => { const b = G * Math.max(.001, mix(.35, 1, t)); f.scale.set(b, G * Math.max(.001, t), b); f.rotation.y = dreh + (1 - t) * 3.6; }, federn), fahrt]);
-      await warte(.75);
+      await warte(.75); if (lesen) await lesen();
       zu(spot, { intensity: 0 }, 1); fahre("ganz", .9); await warte(.35);
     },
 
@@ -369,25 +428,24 @@ export async function tischBauen(leinwand, { beiVerlust, zeigeLeistung, melde })
       else { const neu = []; while (l.waren.length < ziel) { const w = l.wareNeu(l.waren.length); w.scale.setScalar(.001); l.waren.push(w); neu.push(w); } await Promise.all(neu.map((w, i) => warte(i * .18 + .01).then(() => { aufwirbeln(l.g.localToWorld(w.position.clone())); return lauf(.65, t => { w.scale.setScalar(Math.max(.001, t * w.userData.gross)); w.position.y = (1 - t) * .8; }, federn); }))); }
       await warte(.3); await fahre("ganz", .7);
     },
-    // Räuber: Eine Ware wandert von einem Lager ins andere
+    // Räuber jagen durch das Lager und nehmen Waren mit, danach liegt die Beute im anderen Lager
     async raub(wer, stand) {
-      const l = lager[wer], d = lager[1 - wer]; await fahre("lager" + (1 - wer), .7);
-      const weg = d.waren.splice(Math.min(PLATZ, stand[1 - wer]))[0], von = d.g.localToWorld((weg || d.karte || d.zelt).position.clone()), w = l.waren.length < Math.min(PLATZ, stand[wer]) ? l.wareNeu(l.waren.length) : null, nach = l.g.localToWorld((w || l.zelt).position.clone());
-      if (weg) d.g.remove(weg); aufwirbeln(von); fahre("ganz", .8); if (!w) return warte(.8);
-      l.waren.push(w); await lauf(1.1, t => { hilf.position.lerpVectors(von, nach, t); hilf.position.y += Math.sin(t * Math.PI) * 1.7; w.position.copy(l.g.worldToLocal(hilf.position)); w.rotation.y = t * 6.283; w.scale.setScalar(w.userData.gross); }); w.position.y = 0; w.rotation.y = 0;
+      const d = lager[1 - wer], weg = d.waren.splice(Math.min(PLATZ, stand[1 - wer])); await ueberfall(1 - wer, weg, false);
+      weg.forEach(w => d.g.remove(w)); await this.waren(wer, stand[wer]); await fahre("ganz", .6);
     },
+    raubAbwehren(wer) { return Promise.all([ueberfall(wer, [], true), warte(1.6).then(() => this.schutz(wer, true))]); },
     // Ein Ort oder eine Karawanserei wächst neben dem Lager und bleibt stehen
     async bauen(wer, art) {
       const l = lager[wer], platz = art === "karawanserei" ? "serai" : "ort", o = art === "karawanserei" ? SERAI : ORT, alt = l[platz]; fahre("lager" + wer, .8);
       if (alt) await lauf(.5, t => alt.scale.setScalar(Math.max(.001, (1 - t) * alt.userData.gross))), l.g.remove(alt);
-      const d = l[platz] = ding(art, wer, false); d.userData.gross = art === "karawanserei" ? 1.05 : 1.3; d.position.copy(o); if (wer) d.rotation.y = Math.PI; d.scale.setScalar(.001); l.g.add(d); aufwirbeln(l.g.localToWorld(o.clone()));
+      const d = l[platz] = ding(art, wer, false); d.userData.art = art; d.userData.gross = art === "karawanserei" ? 1.05 : 1.3; d.position.copy(o); if (wer) d.rotation.y = Math.PI; d.scale.setScalar(.001); l.g.add(d); aufwirbeln(l.g.localToWorld(o.clone()));
       await lauf(1, t => { const g = d.userData.gross; d.scale.set(g * Math.max(.001, mix(.7, 1, t)), g * Math.max(.001, t), g * Math.max(.001, mix(.7, 1, t))); }, federn); await warte(.5); await fahre("ganz", .8);
     },
     async abreissen(wer, platz = "serai") { const l = lager[wer], d = l[platz]; if (!d) return; l[platz] = null; await lauf(.7, t => d.scale.setScalar(Math.max(.001, (1 - t) * d.userData.gross))); l.g.remove(d); },
     // Goldener Ring um ein Lager: Schutz bekommen oder Angriff abgewehrt
-    async schutz(wer) {
-      const l = lager[wer], m = new T.Mesh(new T.RingGeometry(.94, 1, 72), new T.MeshBasicMaterial({ color: "#FFD07A", transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.set(LAGER.x - .6, .16, LAGER.z); l.g.add(m); lose.add(m);
-      fahre("lager" + wer, .7); await lauf(1.4, t => { m.scale.set(4.6 * (.3 + .7 * stufe(0, .5, t)), 2.1 * (.3 + .7 * stufe(0, .5, t)), 1); m.position.y = .16 + Math.sin(t * Math.PI) * .8; m.material.opacity = Math.sin(t * Math.PI); }, gleich); l.g.remove(m); lose.delete(m); m.geometry.dispose(); m.material.dispose(); await fahre("ganz", .7);
+    async schutz(wer, klein) {
+      const l = lager[wer], m = new T.Mesh(new T.RingGeometry(.94, 1, 72), new T.MeshBasicMaterial({ color: "#FFD07A", transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide })); m.rotation.x = -Math.PI / 2; m.position.set(klein ? .4 : LAGER.x - .6, .16, klein ? 2.45 : LAGER.z); const rx = klein ? 2.75 : 4.6, rz = klein ? 1.5 : 2.1; l.g.add(m); lose.add(m);
+      fahre("lager" + wer, .7); await lauf(1.4, t => { m.scale.set(rx * (.3 + .7 * stufe(0, .5, t)), rz * (.3 + .7 * stufe(0, .5, t)), 1); m.position.y = .16 + Math.sin(t * Math.PI) * .8; m.material.opacity = Math.sin(t * Math.PI); }, gleich); l.g.remove(m); lose.delete(m); m.geometry.dispose(); m.material.dispose(); await fahre("ganz", .7);
     },
 
     async treffer(wer, art, stand) {
@@ -401,6 +459,6 @@ export async function tischBauen(leinwand, { beiVerlust, zeigeLeistung, melde })
       }
       weg.forEach(w => l.g.remove(w));
     },
-    zustand: () => ({ waren: lager.map(l => l.waren.length), welt: { ...welt }, z: lager.map(l => ({ ...l.z })), laufend: laufend.size, geometrien: renderer.info.memory.geometries, bilder: renderer.info.memory.textures, spar })
+    zustand: () => ({ sonne: [...haupt.position.toArray(), sonne.kraft], tz: tz.t, waren: lager.map(l => l.waren.length), welt: { ...welt }, z: lager.map(l => ({ ...l.z })), laufend: laufend.size, geometrien: renderer.info.memory.geometries, bilder: renderer.info.memory.textures, spar })
   };
 }

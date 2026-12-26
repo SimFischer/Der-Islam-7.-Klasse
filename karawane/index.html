@@ -21,18 +21,18 @@ html, body { position: fixed; inset: 0; margin: 0; overflow: hidden; background:
 <canvas id="leinwand"></canvas><div class="rand"></div>
 
 <div id="partie" hidden>
-  <div class="stand oben"><b id="gegner-name"></b><span><span id="waren-1"></span> Waren</span><small id="zeichen-1"></small></div>
-  <div class="stand unten"><b>Eure Karawane</b><span><span id="waren-0"></span> Waren</span><small id="zeichen-0"></small></div>
-  <div id="gegner-hand" role="img"></div>
+  <div id="links"><div class="stand oben"><b id="gegner-name"></b><span><span id="waren-1"></span> Waren</span><em id="stapel-1"></em><small id="zeichen-1"></small></div>
+    <div id="spielknoepfe"><button id="aufgeben">Partie verlassen</button></div></div>
+  <div class="stand unten"><b>Eure Karawane</b><span><span id="waren-0"></span> Waren</span><em id="stapel-0"></em><small id="zeichen-0"></small></div>
+  <button id="gegner-hand" disabled></button>
   <p id="meldung" role="status"></p>
   <p id="tag"></p>
-  <p id="tippen" hidden>Tippt auf den Tisch, dann geht es schneller.</p>
-  <div id="erklaerung" hidden><h2 id="karten-name"></h2><p id="karten-text"></p><p id="karten-sperre"></p><button id="legen" class="knopf">Karte legen</button></div>
+  <div id="gegnerkarte" class="lesetafel" hidden><small id="gegner-legt"></small><h2 id="gegner-karte"></h2><p id="gegner-text"></p><button id="gegner-mehr" class="mehr">Mehr dazu</button><button id="gegner-weiter" class="knopf">Weiter</button></div>
+  <div id="erklaerung" class="lesetafel" hidden><h2 id="karten-name"></h2><p id="karten-text"></p><p id="karten-sperre"></p><button id="karten-mehr" class="mehr">Mehr dazu</button><button id="legen" class="knopf">Karte legen</button></div>
   <button id="aufhoeren" class="knopf leise" hidden>Keine Karte mehr legen</button>
   <div id="hand"></div>
-  <button id="aufgeben" class="leise klein">Partie verlassen</button>
 </div>
-<div id="packen" hidden><p id="pack-text" role="status"></p><div id="pack-knoepfe" class="reihe"></div></div>
+<div id="packen" hidden><p id="pack-text" role="status"></p><button id="pack-spaeter" hidden>Später öffnen</button><div id="pack-knoepfe" class="reihe"></div></div>
 <p id="leistung" hidden></p>
 
 <section id="seite" class="blatt"><div id="blatt" class="inhalt"><h1>Karawane &amp; Basar</h1><p id="lade-text">Wird geladen</p><div class="balken"><i id="lade-balken"></i></div><button id="lade-nochmal" class="knopf" hidden>Noch einmal versuchen</button></div></section>
@@ -47,7 +47,7 @@ html, body { position: fixed; inset: 0; margin: 0; overflow: hidden; background:
    Auf dem eigenen Computer oder mit ?einzeln werden die einzelnen Dateien geladen, mit ?paket immer das Paket. */
 (function () {
   "use strict";
-  const NUMMER = "f37000307c", LAENGE = 8295781;
+  const NUMMER = "c4ac561005", LAENGE = 8321502;
   const LAGER = "der-islam-karawane", PAUSEN = [3, 6, 12, 20, 30, 30];
   const $ = id => document.getElementById(id), adresse = new URLSearchParams(location.search), warte = s => new Promise(f => setTimeout(f, s * 1000));
   const dazu = (art, mehr) => document.head.appendChild(Object.assign(document.createElement(art), mehr));

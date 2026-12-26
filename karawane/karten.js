@@ -427,3 +427,38 @@ export const STAEDTE = [
   { id: "timbuktu", name: "Timbuktu", koennen: 0.95, waren: 7, text: "Salz aus dem Norden, Gold aus dem Süden, dazu berühmte Gelehrte. Das ist die stärkste Karawane.",
     deck: ["timbuktu", "gold", "salz", "gewuerze", "papier", "kamel", "karawanserei", "duerre", "sandsturm", "sandsturm", "raeuber", "raeuber", "abessinien", "oase", "zelt"] }
 ];
+
+// Was die Karten der anderen Karawane bewirken, aus eurer Sicht erzählt. {G} ist der Name der Stadt.
+const GEGNER = {
+  duerre: "Angriff auf euch: Ihr verliert 2 Waren, wenn ihr nicht im nächsten Zug Brunnen, Oase oder Noah legt.",
+  sandsturm: "Angriff auf euch: Ihr verliert 1 Ware und 1 Karte, wenn ihr nicht im nächsten Zug Sternkundigen, Zelt oder Noah legt.",
+  raeuber: "Angriff auf euch: {G} nimmt euch 1 Ware weg. Eine Karawanserei verhindert das.",
+  brunnen: "Beendet eine Dürre bei {G}. Ohne Dürre bekommt {G} 1 Ware.",
+  oase: "Beendet eine Dürre bei {G}. Ohne Dürre zieht {G} 1 Karte.",
+  zelt: "Beendet einen Sandsturm bei {G}. Ohne Sturm bekommt {G} Schutz vor eurem nächsten Angriff.",
+  sternkundiger: "Beendet einen Sandsturm bei {G}. Ohne Sturm sieht {G} eure Handkarten.",
+  moschee: "Beide Karawanen ziehen 1 Karte.",
+  basar: "{G} bekommt 1 Ware. Beide Karawanen ziehen 1 Karte.",
+  chadidscha: "{G} bekommt 1 Ware.",
+  hidschra: "Neuanfang: {G} mischt die eigenen Handkarten in den Stapel, zieht gleich viele neue und legt noch eine Karte.",
+  hadsch: "{G} sucht sich eine Ortskarte aus dem Stapel. Ist keine da, zieht {G} 1 Karte. Dazu gibt es einen Wissensstern.",
+  zuckerfest: "{G} zieht 2 Karten, ihr zieht 1.",
+  iftar: "Beide Karawanen bekommen 1 Ware.",
+  abessinien: "{G} bekommt Schutz: Euer nächster Angriff bleibt ohne Folgen.",
+  medina: "{G} legt gleich noch eine Karte. Medina bleibt liegen: Einmal in der Partie bleibt ein Angriff auf {G} ohne Folgen.",
+  bagdad: "{G} legt gleich noch eine Karte. Bagdad bleibt liegen: Jede Karte mit Fragezeichen bringt {G} 1 Ware.",
+  samarkand: "{G} legt gleich noch eine Karte. Samarkand bleibt liegen: Seide und Papier bringen {G} 2 Waren mehr.",
+  timbuktu: "{G} legt gleich noch eine Karte. Timbuktu bleibt liegen: Jede Handelsware bringt {G} 1 Ware mehr.",
+  chwarizmi: "{G} sieht die obersten 3 Karten des eigenen Stapels an und nimmt 1 davon. Dazu bekommt {G} 2 Waren und legt gleich noch eine Karte.",
+  haitham: "{G} sieht eure Handkarten, bekommt 1 Ware und legt gleich noch eine Karte.",
+  battuta: "{G} legt einen Ort aus dem eigenen Stapel auf den Tisch. Ist keiner da, zieht {G} 1 Karte. Dazu gibt es 2 Waren.",
+  kamel: "{G} legt gleich noch 1 Handelsware. Ist keine da, zieht {G} 1 Karte.",
+  karawanserei: "Bleibt liegen, bis sie einen eurer Räuber abwehrt. {G} bekommt 1 Ware und zieht 1 Karte.",
+  gewuerze: "Handelsware: {G} bekommt 1 Ware. Liegt dort ein Ort, sind es 2.",
+  seide: "Handelsware: {G} bekommt 2 Waren.",
+  papier: "Handelsware: {G} bekommt 1 Ware und legt gleich noch eine Karte.",
+  salz: "Handelsware: {G} bekommt 1 Ware. Hat {G} weniger als ihr, sind es 2.",
+  weihrauch: "Handelsware: {G} bekommt 1 Ware und zieht 1 Karte.",
+  gold: "Handelsware: {G} bekommt 3 Waren. Euer nächster Räuber nimmt dafür 2 weg."
+};
+export const wirkungBei = (art, stadt) => (GEGNER[art] || KARTEN[art].wirkung).replaceAll("{G}", stadt);
