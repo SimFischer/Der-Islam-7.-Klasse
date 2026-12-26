@@ -20,7 +20,7 @@ export const KARTEN = {
   /* ---------- Glaube und Leben ---------- */
   schahada: { name: "Schahada", gruppe: "glaube", start: true, wissen: true, wirkung: WISSEN,
     album: ["Das Wort bedeutet „Zeugnis“. Muslime bezeugen damit, dass es keinen Gott gibt außer Gott und dass Mohammed sein Gesandter ist.",
-      "Der Satz wird Neugeborenen ins Ohr gesprochen, und viele Muslime möchten ihn auch als letzte Worte sagen. Wer ihn aus Überzeugung vor Zeugen spricht, wird Muslim. Eine Taufe oder etwas Ähnliches gibt es dafür nicht."],
+      "Der Satz gehört zum Gebetsruf, den viele Eltern ihrem neugeborenen Kind ins Ohr sprechen. Viele Muslime möchten ihn auch als letzte Worte sagen. Wer ihn aus Überzeugung vor Zeugen spricht, wird Muslim. Eine Taufe oder etwas Ähnliches gibt es dafür nicht."],
     fragen: [
       ["Warum steht die Schahada an erster Stelle der fünf Säulen?", "Sie sagt, woran Muslime glauben. Darauf bauen die anderen Säulen auf.", "Sie ist die schwierigste der fünf Pflichten.", "Sie wird nur einmal im Jahr gesprochen."],
       ["Wie nennt die Schahada Mohammed?", "Gesandter Gottes", "Sohn Gottes", "Engel Gottes"],
@@ -36,7 +36,7 @@ export const KARTEN = {
     album: ["Zakat ist die Pflicht zu teilen. Wer genug besitzt, gibt einmal im Jahr einen festen Anteil ab, vom Ersparten meist den vierzigsten Teil.",
       "Das Wort hängt mit „reinigen“ zusammen. Dahinter steht der Gedanke, dass aller Besitz am Ende Gott gehört und die Menschen ihn nur verwalten. Der Koran nennt auch, wem das Geld zusteht, zum Beispiel Armen und Verschuldeten."],
     fragen: [
-      ["Eine Familie hat ein Jahr lang 2000 Euro gespart. Wie viel Zakat gibt sie davon?", "50 Euro", "20 Euro", "200 Euro"],
+      ["Eine Familie besitzt genug und gibt Zakat. Wie viel sind das von 2000 Euro Erspartem?", "50 Euro", "20 Euro", "200 Euro"],
       ["Welcher Gedanke steht hinter der Zakat?", "Besitz gehört am Ende Gott, der Mensch verwaltet ihn.", "Reiche Menschen dürfen nicht Muslime sein.", "Wer viel gibt, muss nicht mehr beten."],
       ["Worin unterscheidet sich die Zakat von einer Kollekte?", "Der Anteil ist festgelegt und Pflicht.", "Sie kommt nur der Moschee zugute.", "Sie wird jeden Freitag eingesammelt."]] },
   saum: { name: "Saum", gruppe: "glaube", wissen: true, wirkung: WISSEN,
@@ -255,7 +255,7 @@ export const KARTEN = {
       ["Jemand sagt: „Christen glauben an drei Götter.“ Was antworten Christen?", "Vater, Sohn und Heiliger Geist sind ein einziger Gott.", "Ja, für jeden Erdteil gibt es einen.", "Nein, der Sohn und der Heilige Geist sind Engel."]] },
   kirche: { name: "Kirche nebenan", gruppe: "gemeinsam", frage: true, wirkung: "Beide Karawanen bekommen 1 Ware. Ihr zieht dazu 1 Karte.",
     album: ["In vielen Städten stehen Kirche und Moschee nah beieinander. In beiden wird gebetet, gepredigt und für andere gesammelt. Christen treffen sich vor allem am Sonntag, weil Jesus nach ihrem Glauben an diesem Tag auferstand, Muslime am Freitagmittag.",
-      "Manches sieht ähnlich aus und bedeutet Verschiedenes. Mit Wasser wird in der Kirche getauft, und das nur einmal. In der Moschee gehört die Waschung zu jedem Pflichtgebet. In vielen Orten besuchen sich die Gemeinden gegenseitig."],
+      "Manches sieht ähnlich aus und bedeutet Verschiedenes. Mit Wasser wird in der Kirche getauft, und das nur einmal. In der Moschee bereitet die Waschung auf das Gebet vor, immer wieder. In vielen Orten besuchen sich die Gemeinden gegenseitig."],
     fragen: [
       ["Warum ist für Christen der Sonntag besonders?", "Sie erinnern sich an die Auferstehung Jesu.", "An diesem Tag wurde die Bibel fertig.", "An diesem Tag endet die Fastenzeit."],
       ["Wasser gibt es in Kirche und Moschee. Was ist der Unterschied?", "Getauft wird man einmal, gewaschen wird vor dem Gebet.", "In der Kirche wäscht man sich die Füße, in der Moschee tauft man.", "In der Moschee ist das Wasser nur zum Trinken da."],
