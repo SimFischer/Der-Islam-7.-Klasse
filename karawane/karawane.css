@@ -228,3 +228,6 @@ h2 { font-size: 26px; line-height: 1.15; }
 .stapel { position: relative; flex: none; width: 76px; height: 88px; } .stapel i { position: absolute; left: 10px; top: 8px; width: 52px; height: 72px; background: center / 100% 100%; box-shadow: 0 2px 6px rgba(0, 0, 0, .5); transform-origin: 50% 110%; } .stapel i:first-child { transform: rotate(-13deg); } .stapel i:last-child:not(:first-child) { transform: rotate(13deg); }
 @media (max-height: 640px) { .reisefuss { grid-template-columns: 1fr repeat(3, 164px); gap: 8px; margin-top: 10px; } .kachel { min-height: 88px; padding: 4px 6px; gap: 4px; } .kachel b { font-size: 18px; } .stapel { width: 66px; height: 74px; } .stadttafel { min-height: 104px; } .stapel i { width: 42px; height: 58px; } .stadttafel p { font-size: 16px; } .schildchen { padding: 3px 10px; } .schildchen .siegel i { width: 16px; height: 16px; } }
 @media (prefers-reduced-motion: reduce) { .himmelssterne i { animation: none; } }
+.sammelliste { margin: .7rem 0; }
+.sammelliste summary { cursor: pointer; min-height: 48px; padding: .7rem 1rem; box-sizing: border-box; background: #12383E; border: 2px solid #F4B557; font-weight: 700; }
+.sammelliste[open] summary { margin-bottom: .7rem; }

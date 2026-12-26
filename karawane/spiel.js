@@ -145,8 +145,9 @@ function albumSeite() {
   const oben = $("blatt").querySelector(".rollt")?.dataset.art === "album" ? $("blatt").querySelector(".rollt").scrollTop : 0, doppelt = S.ueberzaehlig();
   fachFuer = a => { const n = S.hat(a); return el("button", { class: "fach" + (n ? "" : " fehlt"), "aria-label": KARTEN[a].name + (n ? "" : ", fehlt noch"), klick: () => karteiblatt(a, albumSeite) }, el("span", { class: "karte", bild: n ? a : "rueck" }), n > 1 ? el("span", { class: "zahl" }, `${n}×`) : null, S.stand.neu.includes(a) ? el("span", { class: "neu" }, "neu") : null, n ? null : el("small", {}, KARTEN[a].name, schild(a))); };
   const rollt = el("div", { class: "rollt", "data-art": "album" },
+    el("p", { class: "reise-text" }, S.gesammelt() === ALLE.length ? "Alle 99 Karten gefunden! So viele, wie Gott nach islamischer Überlieferung schöne Namen hat." : "99 Karten gibt es. So viele schöne Namen hat Gott nach islamischer Überlieferung."),
     el("p", { class: "reise-text" }, `Tippt auf eine Karte und lest nach, was dahintersteckt. Überzählige Karten zum Tauschen: ${doppelt}. Eine fehlende Karte kostet 4 davon, eine epische 6 und eine legendäre 10.`),
-    el("div", { class: "sammlungen" }, SAMMLUNGEN.map(s => { const n = s.karten.filter(S.hat).length; return el("div", { class: n === s.karten.length ? "voll" : "" }, el("b", {}, s.name), n === s.karten.length ? "vollständig" : `${n} von ${s.karten.length} Karten`); })), el("div", { class: "stufen" }, Object.entries(RAENGE).map(([r, x]) => { const l = ALLE.filter(a => rangVon(a) === r); return el("span", { class: "rang r-" + r }, `${x.name} ${l.filter(S.hat).length} von ${l.length}`); })), nachGruppe(() => true));
+    el("details", { class: "sammelliste" }, el("summary", {}, `Sammlungen: ${SAMMLUNGEN.filter(s => s.karten.every(S.hat)).length} von ${SAMMLUNGEN.length} vollständig`), el("div", { class: "sammlungen" }, SAMMLUNGEN.map(s => { const n = s.karten.filter(S.hat).length; return el("div", { class: n === s.karten.length ? "voll" : "" }, el("b", {}, s.name), n === s.karten.length ? "vollständig" : `${n} von ${s.karten.length} Karten`); }))), el("div", { class: "stufen" }, Object.entries(RAENGE).map(([r, x]) => { const l = ALLE.filter(a => rangVon(a) === r); return el("span", { class: "rang r-" + r }, `${x.name} ${l.filter(S.hat).length} von ${l.length}`); })), nachGruppe(() => true));
   seite(true, el("div", { class: "kopf" }, el("h1", {}, "Album"), knopf("Zurück", reise)), rollt); rollt.scrollTop = oben;
 }
 
@@ -255,7 +256,7 @@ const SATZ = {
   verfehlt: () => "Diesmal wirkt die Karte nicht.",
   ziehen: (e, G) => e.wer ? `${G} zieht ${kn(e.zahl)}.` : `Ihr zieht ${kn(e.zahl)}.`,
   waren: (e, G) => e.wer ? `${G} ${e.zahl > 0 ? "bekommt" : "gibt"} ${wn(Math.abs(e.zahl))}${e.zahl > 0 ? " dazu" : " ab"}.` : `Ihr ${e.zahl > 0 ? "bekommt" : "gebt"} ${wn(Math.abs(e.zahl))}${e.zahl > 0 ? " dazu" : " ab"}.`,
-  wetter: (e, G) => e.art === "duerre" ? (e.wer ? `Dürre über ${G}! Der Boden reißt auf.` : "Dürre über eurem Lager! Brunnen, Oase oder Noah helfen.") : (e.wer ? `Sandsturm über ${G}!` : "Sandsturm über eurem Lager! Sternkundiger, Zelt oder Noah helfen."),
+  wetter: (e, G) => e.art === "duerre" ? (e.wer ? `Dürre über ${G}! Der Boden reißt auf.` : "Dürre über eurem Lager! Brunnen, Oase, Josef oder Noah helfen.") : (e.wer ? `Sandsturm über ${G}!` : "Sandsturm über eurem Lager! Sternkundiger, Zelt, Kompass oder Noah helfen."),
   konter: (e, G) => (e.wer ? `${G} weiß sich zu helfen. ` : "Gerettet! ") + (e.gegen === "duerre" ? "Die Dürre ist vorbei." : "Der Sturm legt sich."),
   quelle: (e, G) => e.wer ? `Bei ${G} wird es grün.` : "Um euren Brunnen wird es grün.",
   sicht: (e, G) => e.wer ? `${G} kennt jetzt eure Karten.` : `Klare Sicht: Ihr seht die Karten von ${G}.`,
@@ -267,7 +268,7 @@ const SATZ = {
   stern: () => "Richtig! Ihr bekommt einen Wissensstern.", neuanfang: (e, G) => e.wer ? `${G} beginnt mit neuen Karten.` : "Neuanfang: Ihr habt neue Karten.",
   gesucht: (e, G) => e.wer ? `${G} nimmt sich eine Karte.` : `Ihr nehmt: ${KARTEN[e.karte.art].name}`,
   ruhe: () => "Freitagsgebet: Der Markt ruht. Niemand bekommt oder verliert Waren.", ruht: () => "Der Markt ruht. Es bleibt bei den Waren.",
-  friede: () => "Der Vertrag von Medina gilt: Niemand darf angreifen.",
+  friede: e => e.kurz ? "Vergebung statt Rache: Niemand darf angreifen." : "Der Vertrag von Medina gilt: Niemand darf angreifen.",
   ortweg: (e, G) => e.wer ? `${KARTEN[e.art].name} wird abgelegt. ${G} hat keinen Ort mehr.` : `${KARTEN[e.art].name} wird abgelegt. Ihr habt keinen Ort mehr.`,
   ereignis: e => ({ regen: "Es regnet in der Wüste! Das trockene Flusstal füllt sich. Zwei Tage lang kommt kein Angriff hinüber.", sternschnuppen: "Eine Nacht voller Sternschnuppen! Beide Karawanen ziehen 1 Karte.", fatamorgana: "Eine Fata Morgana! Die Stadt ist nur eine Spiegelung. Beide machen einen Umweg und verlieren 1 Ware.", karawane: "Eine fremde Karawane zieht vorbei. Sie handelt nur mit einer Seite." })[e.art],
   ebbe: () => "Der Fluss versickert. Das Tal ist wieder trocken.",
@@ -341,7 +342,7 @@ async function abspielen(folge, nr) {
     else if (e.typ === "ereignis") { anzeigen(); await tisch.ereignis(e.art, e.befreit); }
     else if (e.typ === "ebbe") await Promise.all([tisch.ebbe(), pause(1200)]);
     else if (e.typ === "wetter") await tisch.wetter(e.wer, e.art);
-    else if (e.typ === "konter") await tisch.konter(e.wer, e.art === "noah" ? (e.gegen === "sandsturm" ? "zelt" : "brunnen") : e.art);
+    else if (e.typ === "konter") await tisch.konter(e.wer, e.art === "noah" ? (e.gegen === "sandsturm" ? "zelt" : "brunnen") : { josef: "brunnen", kompass: "sternkundiger" }[e.art] || e.art);
     else if (e.typ === "quelle") await tisch.quelle(e.wer);
     else if (e.typ === "treffer") { punkte(e.wer, e.stand); await tisch.treffer(e.wer, e.art, e.stand); anzeigen(); await pause(500); }
     else if (e.typ === "raub") { punkte(0, e.stand[0]); punkte(1, e.stand[1]); await tisch.raub(e.wer, e.stand); }
@@ -360,7 +361,7 @@ async function zug(id) {
   const k = st.seiten[0].hand.find(k => k.id === id); if (!k) return; const v = verboten(st, k.art); if (v) { gewaehlt = id; anzeigen(); return; }
   const nr = lauf; gesperrt = true; gewaehlt = null; anzeigen(); let richtig = true, wahl;
   if (hatFrage(k.art)) richtig = await frageStellen(k.art, st.seiten[0].ort === "kairo"); if (nr !== lauf) return;
-  if (richtig) { const w = auswahl(st, k.art); if (w?.length) wahl = await schau(w, k.art === "battuta" ? "Wohin reist ihr?" : k.art === "imam" ? "Welche Wissenskarte nehmt ihr auf die Hand?" : k.art === "hadsch" ? "Welchen Ort nehmt ihr auf die Hand?" : "Welche Karte nehmt ihr auf die Hand?", { waehlt: k.art === "battuta" ? "Dorthin reisen" : "Diese Karte nehmen" }); } if (nr !== lauf) return;
+  if (richtig) { const w = auswahl(st, k.art); if (w?.length) wahl = await schau(w, k.art === "battuta" ? "Wohin reist ihr?" : k.art === "speiseregeln" ? "Welche Handelsware nehmt ihr auf die Hand?" : k.art === "imam" ? "Welche Wissenskarte nehmt ihr auf die Hand?" : k.art === "hadsch" ? "Welchen Ort nehmt ihr auf die Hand?" : "Welche Karte nehmt ihr auf die Hand?", { waehlt: k.art === "battuta" ? "Dorthin reisen" : "Diese Karte nehmen" }); } if (nr !== lauf) return;
   await abspielen(legen(st, id, { richtig, wahl }), nr); await weiter(nr);
 }
 async function weiter(nr) {
@@ -379,7 +380,7 @@ async function weiter(nr) {
   }
   if (nr !== lauf) return; tisch.normal(); if (st.ende) return schluss();
   gesperrt = false; anzeigen(); const w = st.seiten[0].wetter;
-  melde(st.nochmal === "ware" ? "Legt noch eine Handelsware." : st.nochmal ? "Ihr dürft noch eine Karte legen." : w ? (w === "duerre" ? "Dürre! Habt ihr Brunnen, Oase oder Noah?" : "Sandsturm! Habt ihr Sternkundigen, Zelt oder Noah?") : st.tag === TAGE ? "Der letzte Tag. Legt eine Karte." : "Ihr seid dran. Legt eine Karte.");
+  melde(st.nochmal === "ware" ? "Legt noch eine Handelsware." : st.nochmal ? "Ihr dürft noch eine Karte legen." : w ? (w === "duerre" ? "Dürre! Habt ihr Brunnen, Oase, Josef oder Noah?" : "Sandsturm! Habt ihr Sternkundigen, Zelt, Kompass oder Noah?") : st.tag === TAGE ? "Der letzte Tag. Legt eine Karte." : "Ihr seid dran. Legt eine Karte.");
 }
 async function losziehen(x) {
   if (!S.deckGueltig()) return fenster(el("h1", {}, S.deckVoll() ? "Eurem Deck fehlen Fragen." : "Euer Deck ist noch nicht voll."), el("p", {}, `Ihr braucht ${DECK_GROSS} Karten, darunter mindestens ${FRAGEN_MIN} mit einem Fragezeichen.`), el("div", { class: "reihe" }, knopf("Zum Deck", () => { zu(); deckSeite(); })));

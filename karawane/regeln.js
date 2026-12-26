@@ -6,13 +6,13 @@ const HAND = 5, HAND_MAX = 8, TAGE = 10;
 export { HAND, HAND_MAX, TAGE };
 // An diesen Tagen geschieht unterwegs etwas, das beide Karawanen gleich trifft
 export const EREIGNISTAGE = [4, 7];
-export const WETTER = { duerre: { waren: 2, hilft: ["brunnen", "oase", "noah"] }, sandsturm: { waren: 1, karte: true, hilft: ["sternkundiger", "zelt", "noah"] } };
+export const WETTER = { duerre: { waren: 2, hilft: ["brunnen", "oase", "josef", "noah"] }, sandsturm: { waren: 1, karte: true, hilft: ["sternkundiger", "zelt", "kompass", "noah"] } };
 
 const mischen = (a, z) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(z() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
 export function neuesSpiel(deck0, deck1, { waren = [8, 8], zufall = Math.random } = {}) {
   let nr = 0;
-  const seite = (deck, w) => { const stapel = mischen(deck.map(art => ({ id: ++nr, art })), zufall); return { waren: w, stapel, hand: stapel.splice(0, HAND), ort: null, anfang: w, bonus: 0, gold: false, serai: false, schutz: false, medina: false, wetter: null, offen: false, sterne: 0, richtig: 0, falsch: 0, gehandelt: [] }; };
+  const seite = (deck, w) => { const stapel = mischen(deck.map(art => ({ id: ++nr, art })), zufall); return { waren: w, stapel, hand: stapel.splice(0, HAND), ort: null, anfang: w, bonus: 0, gold: false, serai: false, schutz: false, medina: false, wetter: null, offen: false, wach: false, sterne: 0, richtig: 0, falsch: 0, gehandelt: [] }; };
   return { seiten: [seite(deck0, waren[0]), seite(deck1, waren[1])], dran: zufall() < .5 ? 0 : 1, nochmal: null, ruhe: 0, friede: 0, fluss: 0, ereignisse: mischen(["regen", "sternschnuppen", "fatamorgana", "karawane"], zufall), zug: 0, tag: 1, ende: false, sieger: null, zufall };
 }
 
@@ -55,8 +55,8 @@ function treffer(st, wer, folge) {
 /* ---------- Was darf man legen? ---------- */
 export const hatFrage = art => !!(KARTEN[art].wissen || KARTEN[art].frage);
 export function verboten(st, art) {
-  if (st.nochmal === "ware" && !KARTEN[art].ware) return "Nach dem Kamel dürft ihr nur eine Handelsware legen.";
-  if (KARTEN[art].angriff && frieden(st)) return "Der Vertrag von Medina gilt. Niemand darf angreifen.";
+  if (st.nochmal === "ware" && !KARTEN[art].ware) return "Jetzt dürft ihr nur eine Handelsware legen.";
+  if (KARTEN[art].angriff && frieden(st)) return "Es gilt Frieden. Niemand darf angreifen.";
   if (KARTEN[art].angriff && flutet(st)) return "Der Fluss ist zu tief. Kein Angriff kommt hinüber.";
   if (KARTEN[art].wetter && st.seiten[1 - st.dran].wetter) return "Über der anderen Karawane tobt schon ein Wetter.";
   return null;
@@ -67,7 +67,11 @@ export function auswahl(st, art) {
   const s = st.seiten[st.dran];
   if (art === "hadsch" || art === "battuta") return s.stapel.filter(k => KARTEN[k.art].ort);
   if (art === "imam") return s.stapel.filter(k => KARTEN[k.art].wissen);
-  if (art === "chwarizmi" || art === "mihrab") return s.stapel.slice(0, 3);
+  if (art === "gebetsruf") return s.stapel.filter(k => KARTEN[k.art].gruppe === "glaube");
+  if (art === "speiseregeln") return s.stapel.filter(k => KARTEN[k.art].ware);
+  if (art === "ruschd") return s.stapel.filter(k => KARTEN[k.art].fragen);
+  if (art === "kompass" && s.wetter === "sandsturm") return null;
+  if (["chwarizmi", "mihrab", "kalligrafie", "kompass"].includes(art)) return s.stapel.slice(0, 3);
   return null;
 }
 
@@ -119,7 +123,27 @@ const TUN = {
   gewuerze(st, wer, f) { waren(st, wer, st.seiten[wer].ort ? 2 : 1, f); },
   seide(st, wer, f) { waren(st, wer, 2, f); },
   papier(st, wer, f) { waren(st, wer, 1, f); st.nochmal = "alles"; },
-  salz(st, wer, f) { waren(st, wer, st.seiten[wer].waren < st.seiten[1 - wer].waren ? 2 : 1, f); }
+  salz(st, wer, f) { waren(st, wer, st.seiten[wer].waren < st.seiten[1 - wer].waren ? 2 : 1, f); },
+  gebetsruf(st, wer, f, wahl) { suchen(st, wer, f, wahl, 0, k => KARTEN[k.art].gruppe === "glaube"); st.nochmal = "alles"; },
+  speiseregeln(st, wer, f, wahl) { waren(st, wer, 1, f); suchen(st, wer, f, wahl, 0, k => KARTEN[k.art].ware); },
+  kalligrafie(st, wer, f, wahl) { suchen(st, wer, f, wahl, 3); waren(st, wer, 1, f); },
+  achtstern(st, wer, f) { stern(st, wer, f); waren(st, wer, 1, f); },
+  spende(st, wer, f) { if (st.seiten[wer].waren > 1) { waren(st, wer, -1, f); waren(st, 1 - wer, 1, f); } stern(st, wer, f); ziehen(st, wer, 2, f); },
+  einzug(st, wer, f) { st.friede = Math.max(st.friede, st.zug + 2); f.push({ typ: "friede", wer, kurz: true }); ziehen(st, wer, 2, f); },
+  bilal(st, wer, f) { schuetzen(st, wer, f); ziehen(st, wer, 2, f); },
+  alhambra(st, wer, f) { ziehen(st, wer, 2, f); if (st.seiten[wer].ort) waren(st, wer, 1, f); },
+  osmanen(st, wer, f) { waren(st, wer, st.seiten[wer].ort ? 3 : 1, f); },
+  anwerbung(st, wer, f) { waren(st, wer, 1, f); waren(st, 1 - wer, 1, f); st.nochmal = "alles"; },
+  david(st, wer, f) { const klein = st.seiten[wer].waren < st.seiten[1 - wer].waren; waren(st, wer, klein ? 2 : 1, f); if (klein) ziehen(st, wer, 1, f); },
+  josef(st, wer, f) { if (!helfen(st, wer, "josef", f)) waren(st, wer, 2, f); },
+  offenetuer(st, wer, f) { st.seiten[1 - wer].offen = true; f.push({ typ: "sicht", wer }); st.beide = true; ziehen(st, wer, 1, f); ziehen(st, 1 - wer, 1, f); st.beide = false; st.nochmal = "alles"; },
+  dschazari(st, wer, f) { waren(st, wer, 1, f); ziehen(st, wer, 2, f); },
+  ruschd(st, wer, f, wahl) { suchen(st, wer, f, wahl, 0, k => KARTEN[k.art].fragen); waren(st, wer, 1, f); },
+  biruni(st, wer, f) { waren(st, wer, 1, f); st.seiten[1 - wer].offen = true; f.push({ typ: "sicht", wer }); const n = st.seiten[1 - wer].hand.length - st.seiten[wer].hand.length; if (n > 0) ziehen(st, wer, n, f); },
+  datteln(st, wer, f) { waren(st, wer, st.seiten[wer].hand.length <= 3 ? 2 : 1, f); },
+  kaffee(st, wer, f) { waren(st, wer, 1, f); st.seiten[wer].wach = true; },
+  dhau(st, wer, f) { waren(st, wer, 1, f); if (st.seiten[wer].hand.some(k => KARTEN[k.art].ware)) st.nochmal = "ware"; else ziehen(st, wer, 1, f); },
+  kompass(st, wer, f, wahl) { if (!helfen(st, wer, "kompass", f)) suchen(st, wer, f, wahl, 3); }
 };
 // Wissen spricht sich herum: Jeder zweite Stern bringt 1 Ware
 function stern(st, wer, f) { const n = ++st.seiten[wer].sterne; f.push({ typ: "stern", wer }); if (n % 2 === 0) waren(st, wer, 1, f); }
@@ -132,7 +156,9 @@ function markt(st, wer, art, f) {
   if (s.ort === "timbuktu") n = 1;
   else if (s.ort === "damaskus" && s.bonus < 2) { n = 1; s.bonus++; }
   else if (s.ort === "samarkand" && (art === "seide" || art === "papier")) n = 2;
+  else if (s.ort === "sansibar" && (art === "gewuerze" || art === "datteln")) n = 2;
   if (n) waren(st, wer, n, f);
+  if (s.ort === "isfahan") nehmen(st, wer, 1, f, false);
 }
 function helfen(st, wer, art, f) {
   const s = st.seiten[wer]; if (!s.wetter || !WETTER[s.wetter].hilft.includes(art)) return false;
@@ -165,7 +191,7 @@ export const HANDEL = 2;
 export function handeln(st, richtig) { st.handel = false; const folge = []; waren(st, richtig ? 0 : 1, HANDEL, folge); return zugbeginn(st, folge); }
 function zugbeginn(st, folge) {
   const ich = st.seiten[st.dran], du = st.seiten[1 - st.dran];
-  nehmen(st, st.dran, ich.ort === "cordoba" && ich.hand.length < 5 ? 2 : 1, folge, false);
+  nehmen(st, st.dran, (ich.ort === "cordoba" && ich.hand.length < 5 ? 2 : 1) + (ich.wach ? 1 : 0), folge, false); ich.wach = false;
   if (ich.ort === "istanbul" && ich.waren < du.waren && ich.bonus < 3 && !ruht(st)) ich.bonus++, waren(st, st.dran, 1, folge);
   if (!legbar(st).length) { folge.push({ typ: "nichts", wer: st.dran }); beenden(st, folge); }
   return folge;
@@ -183,8 +209,10 @@ export function legen(st, id, { richtig = true, wahl } = {}) {
   }
   // Bagdad, Stadt der Gelehrten: Wissen zahlt sich aus
   if (ich.ort === "bagdad" && hatFrage(art)) waren(st, wer, 1, folge);
+  // Agra: Hier sprachen Menschen verschiedener Religionen miteinander
+  if (ich.ort === "agra" && k.gruppe === "gemeinsam") waren(st, wer, 1, folge);
   if (k.wissen) { stern(st, wer, folge); ziehen(st, wer, 1, folge); st.nochmal = "alles"; }
-  else if (k.ort) { ansiedeln(st, wer, art, folge); st.nochmal = "alles"; }
+  else if (k.ort) { ansiedeln(st, wer, art, folge); if (art === "isfahan") waren(st, wer, 1, folge); st.nochmal = "alles"; }
   else if (k.wetter) { if (!abgewehrt(st, 1 - wer, art, folge)) { st.seiten[1 - wer].wetter = art; folge.push({ typ: "wetter", wer: 1 - wer, art }); } }
   else TUN[art](st, wer, folge, wahl);
   if (k.ware) { ich.gehandelt.push(art); markt(st, wer, art, folge); }
@@ -209,7 +237,7 @@ function beenden(st, folge) {
 
 /* ---------- Der Computer ---------- */
 function wert(st, wer) {
-  const s = st.seiten[wer], d = st.seiten[1 - wer], e = x => x.waren + .5 * x.hand.length + .06 * x.stapel.length + (x.schutz ? .8 : 0) + (x.serai ? .5 : 0) + (x.ort ? 1 : 0) - (x.wetter ? (x.wetter === "duerre" ? 1.25 : .95) : 0) + (x.offen ? -.3 : 0);
+  const s = st.seiten[wer], d = st.seiten[1 - wer], e = x => x.waren + .5 * x.hand.length + .06 * x.stapel.length + (x.schutz ? .8 : 0) + (x.serai ? .5 : 0) + (x.wach ? .5 : 0) + (x.ort ? 1 : 0) - (x.wetter ? (x.wetter === "duerre" ? 1.25 : .95) : 0) + (x.offen ? -.3 : 0);
   return e(s) - e(d) + (st.nochmal && st.dran === wer ? .6 : 0) + (st.ende ? (st.sieger === wer ? 50 : st.sieger === null ? 0 : -50) : 0);
 }
 const kopie = st => ({ ...st, zufall: st.zufall, seiten: st.seiten.map(s => ({ ...s, hand: [...s.hand], stapel: [...s.stapel], gehandelt: [...s.gehandelt] })), ereignisse: [...st.ereignisse] });

@@ -116,6 +116,62 @@ export const KARTEN = {
       ["Was unterscheidet einen Imam von einem katholischen Priester?", "Er wird nicht geweiht.", "Er darf nicht predigen.", "Er betet nur allein."],
       ["Es ist kein Imam da. Kann die Gruppe trotzdem gemeinsam beten?", "Ja, jemand mit guten Kenntnissen leitet das Gebet.", "Nein, dann ist jedes Gebet verboten.", "Ja, aber nur ohne Bewegungen."],
       ["Warum passt die Bedeutung „der vorn steht“?", "Der Imam steht beim Gebet vor den anderen.", "Der Imam geht immer als Erster nach Hause.", "Der Imam wohnt im vordersten Haus."]] },
+  gebetsruf: { name: "Gebetsruf", gruppe: "glaube", frage: true, wirkung: "Sucht euch eine Karte aus „Glaube und Leben“ aus eurem Stapel. Ist keine da, zieht ihr 1 Karte. Legt gleich noch eine Karte.",
+    album: ["Der Gebetsruf heißt auf Arabisch Adhan. Fünfmal am Tag lädt er zum Gebet ein. Der Muezzin ruft auf Arabisch, dass Gott größer ist, dass es nur einen Gott gibt und dass man zum Gebet kommen soll. In der Morgendämmerung kommt ein Satz dazu: „Das Gebet ist besser als der Schlaf.“",
+      "In Deutschland hört man ihn meist nur in der Moschee. Einige Gemeinden dürfen ihn freitags auch nach draußen übertragen. Viele Muslime lassen sich von einer App an die Gebetszeiten erinnern."],
+    fragen: [
+      ["Glocken und Gebetsruf laden beide ein. Was ist anders?", "Der Gebetsruf spricht in Worten aus, was Muslime glauben.", "Der Gebetsruf erklingt nur einmal in der Woche.", "Der Gebetsruf wird von Instrumenten begleitet."],
+      ["Welcher Satz kommt nur in der Morgendämmerung dazu?", "Das Gebet ist besser als der Schlaf.", "Das Fasten ist jetzt zu Ende.", "Heute ist Freitag."],
+      ["Wie heißt der Mensch, der zum Gebet ruft?", "Muezzin", "Kalif", "Hafiz"]] },
+  minarett: { name: "Minarett", gruppe: "glaube", wissen: true, wirkung: WISSEN,
+    album: ["Das Minarett ist der Turm einer Moschee. Von oben war der Gebetsruf weit zu hören. Heute übernehmen das meist Lautsprecher. Die ersten Moscheen hatten noch gar keinen Turm, dort rief man vom Dach.",
+      "Türme sehen je nach Land anders aus: in der Türkei schlank wie ein Bleistift, in Marokko viereckig, in Samarra im Irak wie eine Schnecke. In der Schweiz stimmte 2009 eine Mehrheit dafür, neue Minarette zu verbieten. Die Moscheen dort durften bleiben."],
+    fragen: [
+      ["Wozu diente das Minarett vor allem?", "Der Gebetsruf war von oben weit zu hören.", "Der Imam wohnte ganz oben.", "Man bewahrte dort den Koran auf."],
+      ["Von wo rief man, bevor es Minarette gab?", "vom Dach", "vom Brunnen", "vom Mihrab"],
+      ["Woran sieht man, dass ein Minarett nicht vorgeschrieben ist?", "Die ersten Moscheen hatten keines.", "Es ist überall gleich hoch.", "Es steht immer allein auf einem Berg."]] },
+  gebetskette: { name: "Gebetskette", gruppe: "glaube", wissen: true, wirkung: WISSEN,
+    album: ["Viele Muslime benutzen beim freien Beten eine Kette mit 33 oder 99 Perlen, auf Arabisch Misbaha, auf Türkisch Tesbih. Perle für Perle wiederholen sie kurze Sätze, zum Beispiel „Gott sei Lob“, oder sie sprechen die schönsten Namen Gottes.",
+      "Die Kette ist eine Hilfe beim Zählen. Sie ist nicht vorgeschrieben, und sie hat keine Zauberkraft. Viele zählen auch einfach an den Fingern. Im Christentum gibt es etwas Ähnliches: Katholiken beten mit dem Rosenkranz."],
+    fragen: [
+      ["Warum hat eine Gebetskette oft 33 Perlen?", "Dreimal herum ergibt 99.", "Der Koran hat 33 Suren.", "Der Ramadan dauert 33 Tage."],
+      ["Jemand hat seine Gebetskette vergessen. Was nun?", "Er kann auch an den Fingern zählen.", "Er darf an diesem Tag nicht beten.", "Er muss in der Moschee eine kaufen."],
+      ["Womit lässt sich die Gebetskette vergleichen?", "mit dem Rosenkranz", "mit dem Taufbecken", "mit dem Adventskranz"]] },
+  nacht: { name: "Nacht der Bestimmung", gruppe: "glaube", wissen: true, wirkung: WISSEN,
+    album: ["Muslime glauben, dass der Koran in einer Nacht im Ramadan zum ersten Mal herabgesandt wurde. Sie heißt Lailat al-Qadr. In Sure 97 steht, dass diese Nacht besser ist als tausend Monate.",
+      "Welche Nacht es genau war, weiß niemand. Man vermutet sie in den letzten zehn Nächten des Ramadan, viele denken an die 27. Dann bleiben manche lange wach, beten, lesen im Koran und bitten Gott um Vergebung."],
+    fragen: [
+      ["Woran erinnert die Nacht der Bestimmung?", "an den Beginn der Offenbarung des Korans", "an die Geburt Mohammeds", "an den Bau der Kaaba"],
+      ["Was sagt Sure 97 über diese Nacht?", "Sie ist besser als tausend Monate.", "Sie ist die längste Nacht des Jahres.", "In ihr darf niemand schlafen."],
+      ["In welche Zeit fällt sie?", "in die letzten zehn Nächte des Ramadan", "in die Tage des Hadsch", "in die erste Nacht des Jahres"]] },
+  speiseregeln: { name: "Speiseregeln", gruppe: "glaube", frage: true, wirkung: "Ihr bekommt 1 Ware. Sucht euch eine Handelsware aus eurem Stapel. Ist keine da, zieht ihr 1 Karte.",
+    album: ["Erlaubtes heißt im Islam halal, Verbotenes haram. Fast alles darf man essen. Verboten sind Schweinefleisch, Blut und Alkohol. Beim Schlachten soll der Name Gottes gesprochen werden.",
+      "Der Koran sagt auch: Wer in Not ist und nichts anderes findet, begeht keine Sünde. Juden haben eigene Regeln, die heißen koscher. Auch dort ist Schweinefleisch verboten. Bei einer Klassenfeier hilft es allen, wenn auf dem Buffet steht, was drin ist."],
+    fragen: [
+      ["Ihr plant ein Buffet für alle. Was hilft muslimischen Gästen am meisten?", "Schilder, auf denen die Zutaten stehen", "ein eigener Raum nur für sie", "gar kein Essen anbieten"],
+      ["Was bedeutet halal?", "erlaubt", "verboten", "gekocht"],
+      ["Welche Regel teilen Judentum und Islam?", "kein Schweinefleisch", "kein Brot", "kein Fleisch am Montag"]] },
+  kalligrafie: { name: "Kalligrafie", gruppe: "glaube", frage: true, wirkung: "Seht die obersten 3 Karten eures Stapels an und nehmt 1 davon. Dazu bekommt ihr 1 Ware.",
+    album: ["Kalligrafie ist die Kunst, schön zu schreiben. Weil der Koran für Muslime Gottes Wort ist, soll auch seine Schrift schön sein. Geschrieben wird mit einer zugeschnittenen Rohrfeder, und zwar von rechts nach links.",
+      "In Moscheen gibt es keine Bilder von Gott oder von Propheten. Dafür schmücken Schriftbänder und Muster die Wände. Wer das Schreiben lernt, übt oft viele Jahre lang bei einem Meister oder einer Meisterin."],
+    fragen: [
+      ["Warum spielt Schrift in Moscheen eine so große Rolle?", "Der Koran gilt als Gottes Wort, und Bilder von Gott gibt es nicht.", "Farbe für Bilder war früher zu teuer.", "Der Imam muss die Predigt von der Wand ablesen."],
+      ["In welche Richtung schreibt man Arabisch?", "von rechts nach links", "von links nach rechts", "von unten nach oben"],
+      ["Womit wird traditionell geschrieben?", "mit einer Rohrfeder", "mit einem Pinsel aus Kamelhaar", "mit einem Griffel aus Gold"]] },
+  achtstern: { name: "Achtzackiger Stern", gruppe: "glaube", frage: true, wirkung: "Ihr bekommt einen Wissensstern und 1 Ware.",
+    album: ["Legt man zwei Quadrate gedreht übereinander, entsteht ein Stern mit acht Zacken. In Moscheen und Palästen füllt er ganze Wände und Decken. In vielen Koranausgaben zeigt er an, wo ein neuer Abschnitt beginnt.",
+      "Die Muster haben oft weder Anfang noch Ende. Manche Muslime denken dabei an Gott, der ohne Anfang und Ende ist. Der Stern ist aber kein festes Zeichen für den Islam, und niemand betet zu ihm. Man findet ihn auch in Kirchen und Synagogen."],
+    fragen: [
+      ["Woraus entsteht der achtzackige Stern?", "aus zwei Quadraten", "aus zwei Dreiecken", "aus acht Kreisen"],
+      ["Wofür steht der Stern in vielen Koranausgaben?", "Dort beginnt ein neuer Abschnitt.", "Dort steht ein Fehler.", "Dort muss man aufstehen."],
+      ["Woran können Muster ohne Anfang und Ende erinnern?", "an Gott, der ohne Anfang und Ende ist", "an den Weg der Karawanen", "an die acht Säulen des Islam"]] },
+  spende: { name: "Freiwillige Spende", gruppe: "glaube", frage: true, wirkung: "Schenkt der anderen Karawane 1 Ware. Dafür bekommt ihr einen Wissensstern und zieht 2 Karten.",
+    album: ["Neben der Zakat gibt es die Sadaqa. Sie ist freiwillig. Jeder kann geben, wann er will und so viel er will, auch wer wenig besitzt.",
+      "Es muss nicht einmal Geld sein. Nach der Überlieferung sagte Mohammed, schon ein Lächeln sei eine Sadaqa. Der Koran lobt besonders, wer heimlich gibt, statt damit anzugeben. In der Bergpredigt sagt Jesus etwas ganz Ähnliches."],
+    fragen: [
+      ["Was unterscheidet die Sadaqa von der Zakat?", "Sie ist freiwillig.", "Sie ist nur für Reiche.", "Sie wird nur in Mekka gegeben."],
+      ["Lina hat kein Geld übrig, hilft aber ihrem alten Nachbarn. Ist das eine Sadaqa?", "Ja, auch eine gute Tat zählt.", "Nein, es muss Geld sein.", "Nein, sie müsste es allen erzählen."],
+      ["Worin sind sich Koran und Bergpredigt beim Spenden einig?", "Man soll nicht damit angeben.", "Man soll nur Verwandten etwas geben.", "Man soll es erst im Alter tun."]] },
 
   /* ---------- Geschichte und Ausbreitung ---------- */
   offenbarung: { name: "Erste Offenbarung", gruppe: "geschichte", wissen: true, wirkung: WISSEN,
@@ -202,6 +258,48 @@ export const KARTEN = {
       ["Warum ging nicht alles Wissen aus Bagdad verloren?", "Abschriften lagen auch in anderen Städten.", "Die Mongolen druckten alle Bücher nach.", "Bagdad hatte gar keine Bücher."],
       ["Was geschah später mit vielen Mongolen in dieser Gegend?", "Sie wurden Muslime.", "Sie zogen nach Spanien.", "Sie wurden zu Kalifen in Mekka."],
       ["Wofür war Bagdad vor 1258 berühmt?", "für seine Gelehrten und Bücher", "für den Felsendom", "für die Kaaba"]] },
+  einzug: { name: "Einzug in Mekka", gruppe: "geschichte", frage: true, wirkung: "Vergebung statt Rache: Bis zu eurem nächsten Zug darf niemand angreifen. Ihr zieht 2 Karten.",
+    album: ["Im Jahr 630 kehrte Mohammed mit einem großen Heer nach Mekka zurück, in die Stadt, die ihn vertrieben hatte. Sie ergab sich fast ohne Kampf. Nach der Überlieferung vergab er den meisten seiner früheren Gegner.",
+      "Dann ging er zur Kaaba und ließ die Götterfiguren entfernen. Seitdem ist sie nur noch dem einen Gott geweiht. Zwei Jahre später starb Mohammed in Medina."],
+    fragen: [
+      ["Wie ging Mohammed nach der Überlieferung mit seinen früheren Gegnern um?", "Er vergab den meisten.", "Er vertrieb sie alle nach Medina.", "Er ließ sie die Kaaba neu bauen."],
+      ["Was änderte sich 630 an der Kaaba?", "Die Götterfiguren wurden entfernt.", "Sie wurde nach Medina gebracht.", "Sie wurde zum ersten Mal gebaut."],
+      ["Wie viele Jahre lagen zwischen Hidschra und Einzug in Mekka?", "ungefähr acht", "ungefähr zwanzig", "ungefähr hundert"]] },
+  bilal: { name: "Bilal ruft zum Gebet", gruppe: "geschichte", frage: true, wirkung: "Bilal blieb standhaft: Ihr bekommt Schutz vor dem nächsten Angriff und zieht 2 Karten.",
+    album: ["Bilal lebte als Sklave in Mekka. Seine Familie stammte aus Abessinien. Als er Muslim wurde, quälte ihn sein Besitzer, damit er seinen Glauben aufgibt. Nach der Überlieferung wiederholte er nur: „Einer, Einer“, und meinte damit den einen Gott. Abu Bakr kaufte ihn frei.",
+      "In Medina suchte die Gemeinde einen Weg, alle zum Gebet zu rufen. Man entschied sich gegen Glocke und Horn und für die menschliche Stimme. Bilal hatte eine schöne, kräftige Stimme und wurde der erste Muezzin."],
+    fragen: [
+      ["Warum ist Bilal für viele Muslime ein Vorbild?", "Er hielt trotz Misshandlung an seinem Glauben fest.", "Er war der reichste Mann in Mekka.", "Er wurde der erste Kalif."],
+      ["Was meinte Bilal mit „Einer, Einer“?", "Es gibt nur einen Gott.", "Nur einer darf mich kaufen.", "Ich bin ganz allein."],
+      ["Womit sollte in Medina zum Gebet gerufen werden?", "mit der menschlichen Stimme", "mit einer Glocke", "mit einem Horn"]] },
+  felsendom: { name: "Felsendom", gruppe: "geschichte", wissen: true, wirkung: WISSEN,
+    album: ["Der Kalif Abd al-Malik ließ den Felsendom in Jerusalem bauen. Unter der Kuppel liegt ein nackter Felsen. Muslime glauben, dass Mohammed von hier in den Himmel reiste. Der Bau ist ein Schrein. Zum gemeinsamen Gebet geht man in die al-Aqsa-Moschee nebenan.",
+      "Auch für Juden ist der Ort heilig, denn hier stand ihr Tempel. Nach jüdischer Tradition sollte Abraham auf diesem Felsen Isaak opfern. Innen erinnern Schriftbänder auch an Jesus, nämlich als Propheten. Weil der Platz so vielen wichtig ist, gibt es bis heute oft Streit um ihn."],
+    fragen: [
+      ["Was liegt unter der goldenen Kuppel?", "ein Felsen", "ein Brunnen", "das Grab Mohammeds"],
+      ["Warum ist der Ort auch für Juden heilig?", "Dort stand ihr Tempel.", "Dort wurde Mose geboren.", "Dort wurde der Koran übersetzt."],
+      ["Was glauben Muslime über diesen Ort?", "Mohammed trat von hier seine Himmelsreise an.", "Mohammed wurde hier geboren.", "Mohammed empfing hier die erste Offenbarung."]] },
+  alhambra: { name: "Alhambra", gruppe: "geschichte", frage: true, wirkung: "Ihr zieht 2 Karten. Liegt bei euch ein Ort, bekommt ihr dazu 1 Ware.",
+    album: ["Die Alhambra ist eine Palastburg über der Stadt Granada in Spanien. Ihr arabischer Name bedeutet „die Rote“. Im Löwenhof tragen zwölf steinerne Löwen eine Brunnenschale. An den Wänden wechseln sich Muster und Schrift ab.",
+      "1492 übergab der letzte muslimische Herrscher Granada an das christliche Königspaar. Im selben Jahr mussten die Juden Spanien verlassen oder sich taufen lassen. Den Muslimen war versprochen worden, dass sie ihren Glauben behalten dürfen. Das galt nur wenige Jahre."],
+    fragen: [
+      ["Was geschah 1492 außer der Übergabe von Granada?", "Juden mussten Spanien verlassen oder sich taufen lassen.", "Die Muslime eroberten Spanien.", "Mohammed zog nach Medina."],
+      ["Was wurde aus dem Versprechen an die Muslime von Granada?", "Es wurde nach wenigen Jahren gebrochen.", "Es gilt bis heute unverändert.", "Es wurde nie gegeben."],
+      ["Womit sind die Wände der Alhambra geschmückt?", "mit Mustern und Schrift", "mit Bildern von Propheten", "mit Fotos der Könige"]] },
+  osmanen: { name: "Osmanisches Reich", gruppe: "geschichte", frage: true, wirkung: "Ihr bekommt 1 Ware. Liegt bei euch ein Ort, sind es 3.",
+    album: ["Um 1300 gründete Osman in der heutigen Türkei ein kleines Fürstentum. Daraus wurde ein Reich auf drei Erdteilen, das über 600 Jahre bestand. Der Sultan regierte seit 1453 von Istanbul aus. Christen und Juden durften ihre Gemeinden selbst leiten, waren aber lange nicht gleichberechtigt.",
+      "Zur Geschichte gehört auch großes Leid. Im Ersten Weltkrieg ließ die Regierung die Armenier, ein christliches Volk, vertreiben und sehr viele von ihnen töten. Danach zerfiel das Reich. 1923 wurde die Türkei gegründet."],
+    fragen: [
+      ["Welches Land entstand 1923 nach dem Ende des Reiches?", "die Türkei", "Spanien", "Indonesien"],
+      ["Welche Stadt war seit 1453 der Sitz des Sultans?", "Istanbul", "Mekka", "Córdoba"],
+      ["Wie lebten Christen und Juden im Osmanischen Reich lange Zeit?", "Sie leiteten ihre Gemeinden selbst, waren aber nicht gleichberechtigt.", "Sie hatten in allem dieselben Rechte wie Muslime.", "Es gab dort keine Christen und Juden."]] },
+  anwerbung: { name: "Anwerbeabkommen 1961", gruppe: "geschichte", frage: true, wirkung: "Beide Karawanen bekommen 1 Ware. Ihr legt gleich noch eine Karte.",
+    album: ["Nach dem Krieg fehlten in der Bundesrepublik Arbeitskräfte. 1961 schloss sie ein Abkommen mit der Türkei, später auch mit Marokko und Tunesien. Hunderttausende kamen und arbeiteten in Fabriken, Bergwerken und auf Werften. Man nannte sie Gastarbeiter, weil sie wieder gehen sollten.",
+      "Viele blieben und holten ihre Familien nach. So wurde der Islam ein Teil von Deutschland. Gebetet wurde zuerst oft in Wohnungen, alten Läden oder Fabrikhallen. Erst später entstanden mehr Moscheen, die man von außen erkennt."],
+    fragen: [
+      ["Warum passte das Wort „Gastarbeiter“ bald nicht mehr?", "Viele blieben und lebten hier mit ihren Familien.", "Die meisten kamen nur in den Ferien.", "Sie durften gar nicht arbeiten."],
+      ["Wo beteten viele muslimische Familien in der ersten Zeit?", "in Wohnungen, Läden und Fabrikhallen", "in großen Moscheen mit Kuppel", "nur in Kirchen"],
+      ["Mit welchem Land schloss die Bundesrepublik 1961 das Abkommen?", "mit der Türkei", "mit Ägypten", "mit Saudi-Arabien"]] },
 
   /* ---------- Islam und Christentum ---------- */
   abraham: { name: "Abraham und Ibrahim", gruppe: "gemeinsam", start: true, wissen: true, wirkung: WISSEN,
@@ -261,6 +359,49 @@ export const KARTEN = {
       ["Wasser gibt es in Kirche und Moschee. Was ist der Unterschied?", "Getauft wird man einmal, gewaschen wird vor dem Gebet.", "In der Kirche wäscht man sich die Füße, in der Moschee tauft man.", "In der Moschee ist das Wasser nur zum Trinken da."],
       ["Was haben Imam und Pastorin gemeinsam?", "Beide predigen in ihrer Gemeinde.", "Beide taufen Kinder.", "Beide rufen vom Minarett."]] },
 
+  gabriel: { name: "Gabriel und Dschibril", gruppe: "gemeinsam", wissen: true, wirkung: WISSEN,
+    album: ["Derselbe Engel kommt in Bibel und Koran vor. In der Bibel heißt er Gabriel. Er kündigt Maria an, dass sie Jesus zur Welt bringen wird. Auf Arabisch heißt er Dschibril. Muslime glauben, dass er Mohammed den Koran überbracht hat.",
+      "Engel sind in beiden Religionen Boten Gottes. Man betet nicht zu ihnen wie zu Gott. Nach islamischem Glauben sind sie aus Licht erschaffen und tun immer, was Gott will. Wie sie aussehen, kann niemand sagen."],
+    fragen: [
+      ["Welche Aufgabe hat der Engel in beiden Religionen?", "Er überbringt eine Botschaft von Gott.", "Er entscheidet selbst, was gut und böse ist.", "Er baut Tempel und Moscheen."],
+      ["Wem kündigt Gabriel in der Bibel die Geburt Jesu an?", "Maria", "Abraham", "Noah"],
+      ["Was überbrachte Dschibril nach islamischem Glauben?", "den Koran", "die Zehn Gebote", "einen Brief des Königs"]] },
+  david: { name: "David und Dawud", gruppe: "gemeinsam", frage: true, wirkung: "Der Kleine gegen den Großen: Ihr bekommt 1 Ware. Hat die andere Karawane mehr Waren als ihr, sind es 2 und ihr zieht 1 Karte.",
+    album: ["In beiden Büchern besiegt der junge David den starken Goliat, der im Koran Dschalut heißt. Später wird er König. Viele Psalmen der Bibel tragen seinen Namen. Der Koran sagt, dass Gott Dawud ein Buch gab, den Zabur. Muslime denken dabei an die Psalmen.",
+      "Die Bibel erzählt auch von Davids Schuld: Er nimmt einem anderen Mann die Frau und lässt ihn in den Tod schicken. Danach bereut er. Im Koran ist Dawud vor allem ein gerechter Prophet und König. Dort loben sogar die Berge und die Vögel mit ihm Gott."],
+    fragen: [
+      ["Woran denken Muslime beim Zabur?", "an die Psalmen", "an die vier Evangelien", "an die fünf Säulen"],
+      ["Was erzählt die Bibel ausführlicher als der Koran?", "Davids Schuld und seine Reue", "dass David König wird", "dass David an Gott glaubt"],
+      ["Wen besiegt David in Bibel und Koran?", "Goliat, der im Koran Dschalut heißt", "den Pharao von Ägypten", "die Mongolen"]] },
+  josef: { name: "Josef und Yusuf", gruppe: "gemeinsam", frage: true, wirkung: "Vorrat für schlechte Zeiten: Beendet eine Dürre. Ohne Dürre bekommt ihr 2 Waren.",
+    album: ["Josef wird von seinen neidischen Brüdern in einen Brunnen geworfen und nach Ägypten verkauft. Dort deutet er den Traum des Königs: Sieben fette und sieben magere Kühe stehen für gute und für schlechte Jahre. Josef lässt Korn sammeln und rettet viele vor dem Hunger.",
+      "Im Koran heißt er Yusuf. Die ganze 12. Sure handelt von ihm und nennt das „die schönste der Geschichten“. In beiden Büchern begegnet er am Ende seinen Brüdern wieder. Er könnte sich rächen, aber er vergibt ihnen."],
+    fragen: [
+      ["Was bedeuten die sieben mageren Kühe im Traum?", "sieben schlechte Jahre", "sieben böse Brüder", "sieben kranke Kinder"],
+      ["Wie geht Josef am Ende mit seinen Brüdern um?", "Er vergibt ihnen.", "Er verkauft sie als Sklaven.", "Er erkennt sie nicht."],
+      ["Was ist an der Erzählung im Koran besonders?", "Eine ganze Sure handelt von ihr.", "Sie spielt in Mekka.", "Yusuf wird darin König von Persien."]] },
+  schoepfung: { name: "Schöpfung", gruppe: "gemeinsam", wissen: true, wirkung: WISSEN,
+    album: ["Bibel und Koran sagen beide: Gott hat Himmel und Erde in sechs Tagen erschaffen. Der erste Mensch heißt in beiden Büchern Adam. Nach der Bibel ruht Gott am siebten Tag. Der Koran betont, dass Gott dabei nicht müde wurde.",
+      "In der Bibel ist der Mensch nach Gottes Bild erschaffen. Der Koran nennt ihn Gottes Stellvertreter auf der Erde. Beides gibt ihm eine besondere Würde und zugleich eine Aufgabe: Er soll die Welt nicht ausbeuten, sondern gut mit ihr umgehen."],
+    fragen: [
+      ["Welche Aufgabe folgt in beiden Religionen aus dem Glauben an die Schöpfung?", "Menschen sollen gut mit der Welt umgehen.", "Menschen dürfen mit Tieren machen, was sie wollen.", "Menschen sollen die Erde verlassen."],
+      ["Wie nennt der Koran den Menschen?", "Gottes Stellvertreter auf der Erde", "Gottes Sohn", "Gottes Schatten"],
+      ["Was steht nur in der Bibel?", "Gott ruht am siebten Tag.", "Gott erschafft die Welt.", "Der erste Mensch heißt Adam."]] },
+  fastenzeit: { name: "Fastenzeit und Ramadan", gruppe: "gemeinsam", wissen: true, wirkung: WISSEN,
+    album: ["Christen denken in den 40 Tagen vor Ostern an das Leiden Jesu. Die Zeit beginnt am Aschermittwoch, die Sonntage zählt man nicht mit. Viele verzichten auf etwas Bestimmtes, auf Süßes oder auf das Handy. Was sie tun, entscheiden sie selbst.",
+      "Im Ramadan gilt für alle gesunden Erwachsenen dieselbe Regel: tagsüber nichts essen und nichts trinken. In beiden Religionen geht es um mehr als das Essen. Man will aufmerksamer werden, für Gott und für andere Menschen. Am Ende steht jeweils ein großes Fest."],
+    fragen: [
+      ["Was ist beim Fasten im Ramadan anders als in der christlichen Fastenzeit?", "Es gibt eine feste Regel für alle gesunden Erwachsenen.", "Man isst nur sonntags etwas.", "Es dauert bis Ostern."],
+      ["Was haben beide Fastenzeiten gemeinsam?", "Am Ende steht ein großes Fest.", "Beide beginnen am Aschermittwoch.", "Beide dauern genau eine Woche."],
+      ["Woran denken Christen in den Wochen vor Ostern?", "an das Leiden Jesu", "an die Geburt Jesu", "an den Turmbau zu Babel"]] },
+  offenetuer: { name: "Tag der offenen Moschee", gruppe: "gemeinsam", frage: true, wirkung: "Offene Türen: Ihr seht die Handkarten der anderen Karawane. Beide ziehen 1 Karte. Ihr legt gleich noch eine.",
+    album: ["Seit 1997 laden Moscheen in ganz Deutschland am 3. Oktober zum Besuch ein. Das ist der Tag der Deutschen Einheit. Rund tausend Moscheen machen mit. Es gibt Führungen, Tee und Zeit für Fragen.",
+      "Als Gast zieht man die Schuhe aus und läuft nicht vor Betenden vorbei. Niemand muss mitbeten. Viele Kirchen öffnen ihre Türen auf ähnliche Weise, zum Beispiel in der Nacht der Kirchen. Wer sich kennt, glaubt nicht so leicht, was andere über Fremde erzählen."],
+    fragen: [
+      ["Du besuchst eine Moschee. Was gehört sich?", "Schuhe ausziehen und Betende nicht stören", "beim Gebet unbedingt mitmachen", "nur mit Erlaubnis der Polizei kommen"],
+      ["An welchem Tag öffnen viele Moscheen ihre Türen?", "am 3. Oktober", "am 24. Dezember", "am 1. Mai"],
+      ["Warum passt der Tag der Deutschen Einheit dafür gut?", "Muslime zeigen damit, dass sie zu Deutschland gehören.", "Der Islam wurde an diesem Tag gegründet.", "An diesem Tag endet immer der Ramadan."]] },
+
   /* ---------- Orte ---------- */
   mekka: { name: "Mekka", gruppe: "orte", start: true, ort: true, wirkung: "Legt gleich noch eine Karte. Mekka bleibt liegen: Jede richtige Antwort bringt euch 1 Karte.",
     album: ["Mekka liegt in einem trockenen Tal im heutigen Saudi-Arabien. Schon vor Mohammed war es eine reiche Handelsstadt. In der Kaaba standen Figuren vieler Götter, und die Pilger brachten Geld.",
@@ -292,6 +433,15 @@ export const KARTEN = {
   timbuktu: { name: "Timbuktu", gruppe: "orte", ort: true, wirkung: "Legt gleich noch eine Karte. Timbuktu bleibt liegen: Jede Handelsware bringt euch 1 Ware mehr.",
     album: ["Timbuktu liegt in Mali am Rand der Sahara. Reich wurde die Stadt durch den Handel mit Salz und Gold, aber auch mit versklavten Menschen. In ihren Moscheen und Schulen lernten viele Studenten.",
       "Familien bewahren hier seit Jahrhunderten Hunderttausende alte Handschriften auf. Als 2012 bewaffnete Extremisten die Stadt besetzten, brachten mutige Leute die meisten heimlich in Sicherheit. Die Extremisten waren Muslime, die Retter auch."] },
+  isfahan: { name: "Isfahan", gruppe: "orte", ort: true, wirkung: "Ihr bekommt 1 Ware und legt gleich noch eine Karte. Isfahan bleibt liegen: Für jede Handelsware, die ihr legt, zieht ihr 1 Karte.",
+    album: ["Schah Abbas machte Isfahan 1598 zur Hauptstadt von Persien, dem heutigen Iran. In der Mitte legte er einen riesigen Platz an. An seinen Seiten liegen Moscheen, ein Palast und das Tor zum großen Basar. „Isfahan ist die halbe Welt“, sagt ein persisches Sprichwort.",
+      "Die meisten Menschen im Iran sind Schiiten. In Isfahan gibt es auch ein altes Viertel mit armenischen Kirchen. Schah Abbas hatte Armenier hierher bringen lassen, weil sie geschickte Händler waren. Gefragt wurden sie nicht."] },
+  agra: { name: "Agra", gruppe: "orte", ort: true, wirkung: "Legt gleich noch eine Karte. Agra bleibt liegen: Jede Karte aus „Islam und Christentum“ bringt euch 1 Ware.",
+    album: ["In Agra in Indien steht das Tadsch Mahal. Der Herrscher Schah Dschahan ließ es für seine Frau Mumtaz Mahal bauen, die 1631 bei einer Geburt gestorben war. Es ist also kein Palast, sondern ein Grab. An beiden Seiten stehen gleiche Gebäude, eines davon ist eine Moschee.",
+      "Muslimische Herrscher regierten hier über Menschen, von denen die meisten Hindus waren. Einer von ihnen, Akbar, lud Hindus, Christen, Juden und Muslime ein, um mit ihnen über den Glauben zu sprechen. Nicht alle Herrscher nach ihm waren so offen."] },
+  sansibar: { name: "Sansibar", gruppe: "orte", ort: true, wirkung: "Legt gleich noch eine Karte. Sansibar bleibt liegen: Gewürze und Datteln bringen euch 2 Waren mehr.",
+    album: ["Sansibar ist eine Inselgruppe vor Ostafrika und gehört heute zu Tansania. Händler aus Arabien, Persien und Indien kamen mit dem Wind übers Meer, und mit ihnen der Islam. Heute sind fast alle Menschen dort Muslime.",
+      "Man spricht Swahili, eine afrikanische Sprache mit vielen arabischen Wörtern. Berühmt ist die Insel für ihre Gewürznelken. Reich wurde sie aber auch durch den Handel mit versklavten Menschen, die auf den Feldern arbeiten mussten oder weiterverkauft wurden."] },
 
   /* ---------- Menschen und Wissen ---------- */
   sternkundiger: { name: "Sternkundiger", gruppe: "wissen", start: true, gegen: "sandsturm", wirkung: "Beendet einen Sandsturm. Ohne Sturm seht ihr die Handkarten der anderen Karawane.",
@@ -325,12 +475,21 @@ export const KARTEN = {
       ["Warum wollte Rabia in der Geschichte das Paradies anzünden?", "Niemand sollte Gott nur für eine Belohnung lieben.", "Sie glaubte nicht an Gott.", "Sie wollte die Stadt beleuchten."],
       ["Wofür steht der Eimer Wasser?", "Er soll die Hölle löschen, damit niemand aus Angst glaubt.", "Er ist für die Waschung vor dem Gebet.", "Er ist ein Geschenk für die Armen."],
       ["Welcher Satz passt zu Rabia?", "Ich liebe Gott um seinetwillen.", "Ich bete, damit ich reich werde.", "Ich bete nur, weil ich Angst habe."]] },
+  dschazari: { name: "al-Dschazari", gruppe: "wissen", wirkung: "Ihr bekommt 1 Ware und zieht 2 Karten.",
+    album: ["Al-Dschazari arbeitete um 1200 für einen Fürsten im Südosten der heutigen Türkei. 1206 schrieb er ein Buch über Maschinen: Wasserpumpen, Springbrunnen, Händewaschautomaten und Uhren. Zu jeder erklärte er genau, wie man sie nachbaut.",
+      "Am bekanntesten ist seine Elefantenuhr. Eine Schale sinkt langsam im Wasser, und jede halbe Stunde bewegen sich Figuren und schlagen an. In seinen Pumpen steckt schon eine Kurbel, wie man sie später für viele Motoren brauchte."] },
+  ruschd: { name: "Ibn Ruschd", gruppe: "wissen", wirkung: "Sucht euch eine Karte mit Frage aus eurem Stapel. Ist keine da, zieht ihr 1 Karte. Dazu bekommt ihr 1 Ware.",
+    album: ["Ibn Ruschd wurde 1126 in Córdoba geboren. Er war Richter, Arzt und Philosoph. In Europa heißt er Averroes. Er erklärte die Bücher des Griechen Aristoteles so gut, dass auch christliche und jüdische Gelehrte daraus lernten.",
+      "Er fragte, ob sich Glaube und Verstand widersprechen. Seine Antwort: Nein, denn eine Wahrheit kann der anderen nicht widersprechen. Nicht allen gefiel das. Gegen Ende seines Lebens wurde er verbannt, und man verbrannte Bücher von ihm."] },
+  biruni: { name: "al-Biruni", gruppe: "wissen", wirkung: "Ihr bekommt 1 Ware und seht die Handkarten der anderen Karawane. Hat sie mehr als ihr, zieht ihr so viele, bis es gleich viele sind.",
+    album: ["Al-Biruni lebte vor etwa 1000 Jahren in Mittelasien. Er stieg auf einen Berg, maß den Winkel bis zum Horizont und berechnete daraus, wie groß die Erde ist. Sein Ergebnis liegt sehr nah am heutigen Wert.",
+      "Er reiste nach Indien und lernte Sanskrit, um die Bücher der Hindus selbst lesen zu können. Dann schrieb er auf, was sie glauben, möglichst genau und ohne Spott. Wer andere verstehen will, muss ihnen erst einmal zuhören, fand er."] },
 
   /* ---------- Reise und Handel ---------- */
-  duerre: { name: "Dürre", gruppe: "handel", start: true, angriff: true, wetter: true, verlust: 2, wirkung: "Angriff: Die andere Karawane verliert 2 Waren, wenn sie nicht im nächsten Zug Brunnen, Oase oder Noah legt.",
+  duerre: { name: "Dürre", gruppe: "handel", start: true, angriff: true, wetter: true, verlust: 2, wirkung: "Angriff: Die andere Karawane verliert 2 Waren, wenn sie nicht im nächsten Zug Brunnen, Oase, Josef oder Noah legt.",
     album: ["Bleibt der Regen lange aus, versiegen Brunnen und die Weiden vertrocknen. Für Karawanen war das lebensgefährlich, denn zwischen zwei Wasserstellen lagen oft mehrere Tagesreisen.",
       "Der Koran beschreibt immer wieder, wie Regen totes Land lebendig macht. In langen Dürren versammeln sich Muslime bis heute zu einem besonderen Gebet um Regen."] },
-  sandsturm: { name: "Sandsturm", gruppe: "handel", start: true, angriff: true, wetter: true, verlust: 1, wirkung: "Angriff: Die andere Karawane verliert 1 Ware und 1 Karte, wenn sie nicht im nächsten Zug Sternkundigen, Zelt oder Noah legt.",
+  sandsturm: { name: "Sandsturm", gruppe: "handel", start: true, angriff: true, wetter: true, verlust: 1, wirkung: "Angriff: Die andere Karawane verliert 1 Ware und 1 Karte, wenn sie nicht im nächsten Zug Sternkundigen, Zelt, Kompass oder Noah legt.",
     album: ["Starker Wind kann Sand und Staub kilometerweit tragen. Dann sieht man kaum die eigene Hand, und Spuren verschwinden in Minuten.",
       "Karawanen hielten an, die Kamele legten sich nieder, und die Menschen schützten Mund und Nase mit Tüchern. Kamele können ihre Nasenlöcher schließen und haben lange, dichte Wimpern."] },
   raeuber: { name: "Räuber", gruppe: "handel", start: true, angriff: true, wirkung: "Angriff: Nehmt der anderen Karawane 1 Ware weg. Eine Karawanserei verhindert das.",
@@ -374,8 +533,19 @@ export const KARTEN = {
       "In der Bibel schenken die Weisen dem neugeborenen Jesus Gold, Weihrauch und Myrrhe. In katholischen und orthodoxen Kirchen wird er bis heute verbrannt, und auch in vielen muslimischen Familien duftet es an Festtagen danach."] },
   gold: { name: "Gold", gruppe: "handel", ware: true, wirkung: "Handelsware: Ihr bekommt 3 Waren. Der nächste Räuber nimmt euch dafür 2 weg.",
     album: ["Viel Gold kam aus Westafrika. Karawanen brachten es durch die Sahara nach Norden, oft im Tausch gegen Salz. Dort prägte man daraus Münzen, die Dinare, und mit ihnen konnte man in vielen Ländern bezahlen.",
-      "Der Koran warnt davor, Gold nur zu horten. Wer genug hat, soll teilen. Auch auf gespartes Gold wird deshalb Zakat fällig."] }
-
+      "Der Koran warnt davor, Gold nur zu horten. Wer genug hat, soll teilen. Auch auf gespartes Gold wird deshalb Zakat fällig."] },
+  datteln: { name: "Datteln", gruppe: "handel", ware: true, wirkung: "Handelsware: Ihr bekommt 1 Ware. Habt ihr danach höchstens 3 Handkarten, sind es 2.",
+    album: ["Datteln sind süß, machen satt und halten sich getrocknet monatelang. Für Karawanen waren sie der beste Vorrat. Auch von der Palme selbst wurde alles gebraucht: das Holz zum Bauen, die Blätter für Matten und Dächer.",
+      "Mit einer Dattel beenden viele Muslime im Ramadan das Fasten. Im Koran bekommt Maryam frische Datteln, als sie ihr Kind zur Welt bringt. Auch in der Bibel spielt die Palme eine Rolle: Mit Palmzweigen wird Jesus in Jerusalem begrüßt."] },
+  kaffee: { name: "Kaffee", gruppe: "handel", ware: true, wirkung: "Handelsware: Ihr bekommt 1 Ware. Der Kaffee hält wach: Zu Beginn eures nächsten Zuges zieht ihr 1 Karte mehr.",
+    album: ["Der Kaffeestrauch stammt aus Äthiopien. Im 15. Jahrhundert tranken im Jemen muslimische Mystiker, die Sufis, Kaffee, um beim nächtlichen Beten wach zu bleiben. Vom Hafen al-Mucha aus wurde er verschifft. Daher kommt das Wort Mokka.",
+      "Bald gab es Kaffeehäuser in Mekka, Kairo und Istanbul. Manche Gelehrte wollten das Getränk verbieten, weil es aufputscht. Sie setzten sich nicht durch. Unser Wort Kaffee geht auf das arabische „qahwa“ zurück."] },
+  dhau: { name: "Dhau", gruppe: "handel", wirkung: "Ihr bekommt 1 Ware. Legt gleich noch 1 Handelsware. Habt ihr keine, zieht ihr 1 Karte.",
+    album: ["Dhau nennt man die Segelschiffe des Indischen Ozeans mit ihrem schrägen Segel. Früher wurden die Planken oft nicht genagelt, sondern mit Seilen aus Kokosfasern zusammengenäht.",
+      "Die Seeleute nutzten den Monsun. Ein halbes Jahr weht er nach Indien, das andere halbe Jahr zurück. Wer auf den richtigen Wind wartete, blieb oft monatelang in einer fremden Stadt. Dort schloss man Freundschaften, gründete Familien und erzählte vom eigenen Glauben."] },
+  kompass: { name: "Kompass", gruppe: "handel", gegen: "sandsturm", wirkung: "Beendet einen Sandsturm. Ohne Sturm seht ihr die obersten 3 Karten eures Stapels an und nehmt 1 davon.",
+    album: ["Eine Nadel aus magnetischem Eisen zeigt nach Norden. Entdeckt wurde das in China. Spätestens im 13. Jahrhundert benutzten auch muslimische Seeleute den Kompass, wenn Wolken die Sterne verdeckten.",
+      "Muslimen hilft er noch bei etwas anderem: Wer weiß, wo Norden ist, findet auch die Richtung nach Mekka. Es gibt eigene Kompasse dafür und heute Apps auf dem Handy. Kann man die Richtung nicht herausfinden, betet man so gut, wie man sie schätzen kann."] }
 };
 
 // Seltenheit. chance = Gewicht beim freien Ziehen (die festen Zusagen in sammlung.js kommen dazu), tausch = so viele doppelte kostet eine fehlende Karte.
@@ -389,7 +559,8 @@ export const RAENGE = {
 };
 const RANG = { basar: "gewoehnlich", weihrauch: "gewoehnlich", zoll: "gewoehnlich", kopfsteuer: "gewoehnlich", eroberungen: "gewoehnlich", damaskus: "selten", samarkand: "selten", mongolen: "selten", ibnsina: "selten", haitham: "selten", idschliyya: "selten", kairo: "episch", cordoba: "episch", fihriyya: "episch", gold: "episch", istanbul: "legendaer", timbuktu: "legendaer",
   sternkundiger: "gewoehnlich", sandsturm: "gewoehnlich", brunnen: "gewoehnlich", oase: "gewoehnlich", zelt: "gewoehnlich", kamel: "gewoehnlich", gewuerze: "gewoehnlich", salz: "gewoehnlich",
-  duerre: "selten", raeuber: "selten", seide: "selten", papier: "selten", karawanserei: "selten", indonesien: "episch", chwarizmi: "episch", battuta: "episch", bagdad: "legendaer", musa: "legendaer" };
+  duerre: "selten", raeuber: "selten", seide: "selten", papier: "selten", karawanserei: "selten", indonesien: "episch", chwarizmi: "episch", battuta: "episch", bagdad: "legendaer", musa: "legendaer",
+  datteln: "gewoehnlich", kaffee: "gewoehnlich", kompass: "gewoehnlich", anwerbung: "gewoehnlich", dhau: "selten", dschazari: "selten", ruschd: "selten", agra: "selten", sansibar: "selten", alhambra: "selten", isfahan: "episch", biruni: "episch", osmanen: "episch" };
 export const rangVon = art => RANG[art] || "schatz";
 export const DOPPELT = art => KARTEN[art].gruppe === "handel" ? 2 : 1;   // so oft darf eine Karte ins Deck
 export const DECK_GROSS = 15;
@@ -411,7 +582,15 @@ export const SAMMLUNGEN = [
   { name: "Frauen, die Spuren hinterließen", karten: ["chadidscha", "rabia", "idschliyya", "fihriyya"] },
   { name: "Städte der Gelehrten", karten: ["bagdad", "kairo", "cordoba", "timbuktu"] },
   { name: "Schätze der Händler", karten: ["gewuerze", "weihrauch", "seide", "papier", "salz", "gold"] },
-  { name: "Wissen in Bagdad", karten: ["bagdad", "chwarizmi", "sternkundiger", "papier"] }
+  { name: "Wissen in Bagdad", karten: ["bagdad", "chwarizmi", "sternkundiger", "papier"] },
+  { name: "Ruf zum Gebet", karten: ["gebetsruf", "minarett", "bilal", "salat"] },
+  { name: "Schönheit zur Ehre Gottes", karten: ["kalligrafie", "achtstern", "mihrab", "felsendom"] },
+  { name: "Gemeinsame Vorbilder", karten: ["gabriel", "david", "josef", "schoepfung"] },
+  { name: "Teilen und Verzichten", karten: ["zakat", "spende", "speiseregeln", "fastenzeit"] },
+  { name: "Neugierige Köpfe", karten: ["dschazari", "ruschd", "biruni", "haitham"] },
+  { name: "Übers Meer", karten: ["dhau", "kompass", "sansibar", "indonesien"] },
+  { name: "Bis nach Deutschland", karten: ["osmanen", "anwerbung", "offenetuer"] },
+  { name: "Prächtige Städte", karten: ["isfahan", "agra", "samarkand", "istanbul"] }
 ];
 
 // Die Städte auf dem Weg. koennen: 0 = legt oft irgendetwas, 1 = überlegt gut
@@ -419,19 +598,19 @@ export const STAEDTE = [
   { id: "damaskus", name: "Damaskus", koennen: 0.35, waren: 4, text: "Am Rand der Wüste handelt man hier seit Jahrtausenden. Die Karawane ist freundlich und legt oft das Erstbeste.",
     deck: ["duerre", "sandsturm", "brunnen", "zelt", "zelt", "moschee", "basar", "chadidscha", "sternkundiger", "hidschra", "seide", "gewuerze", "salz", "oase", "hadsch"] },
   { id: "kairo", name: "Kairo", koennen: 0.55, waren: 5, text: "In der Stadt am Nil kommen Waren aus drei Erdteilen zusammen. Diese Karawane hat für fast jedes Wetter etwas dabei.",
-    deck: ["duerre", "sandsturm", "oase", "brunnen", "zelt", "zuckerfest", "iftar", "moschee", "medina", "papier", "kamel", "raeuber", "weihrauch", "salz", "seide"] },
+    deck: ["duerre", "sandsturm", "oase", "brunnen", "zelt", "zuckerfest", "iftar", "moschee", "medina", "papier", "kamel", "raeuber", "kaffee", "salz", "seide"] },
   { id: "bagdad", name: "Bagdad", koennen: 0.75, waren: 7, text: "Hier sammelt man Bücher wie anderswo Gold. Die Karawane zieht viele Karten.",
-    deck: ["bagdad", "chwarizmi", "sternkundiger", "papier", "papier", "duerre", "sandsturm", "raeuber", "brunnen", "haitham", "gewuerze", "salz", "kamel", "zuckerfest", "battuta"] },
+    deck: ["bagdad", "chwarizmi", "sternkundiger", "papier", "papier", "duerre", "sandsturm", "raeuber", "brunnen", "haitham", "gewuerze", "salz", "kompass", "zuckerfest", "battuta"] },
   { id: "samarkand", name: "Samarkand", koennen: 0.85, waren: 7, text: "Die Stadt an der Seidenstraße lebt vom Handel. Ihre Karawane kann gut rechnen.",
     deck: ["seide", "seide", "papier", "gewuerze", "salz", "kamel", "karawanserei", "duerre", "duerre", "sandsturm", "raeuber", "oase", "samarkand", "zelt", "iftar"] },
   { id: "timbuktu", name: "Timbuktu", koennen: 0.95, waren: 7, text: "Salz aus dem Norden, Gold aus dem Süden, dazu berühmte Gelehrte. Das ist die stärkste Karawane.",
-    deck: ["timbuktu", "gold", "salz", "gewuerze", "papier", "kamel", "karawanserei", "duerre", "sandsturm", "sandsturm", "raeuber", "raeuber", "abessinien", "oase", "zelt"] }
+    deck: ["timbuktu", "gold", "salz", "datteln", "papier", "kamel", "karawanserei", "duerre", "sandsturm", "sandsturm", "raeuber", "raeuber", "abessinien", "oase", "zelt"] }
 ];
 
 // Was die Karten der anderen Karawane bewirken, aus eurer Sicht erzählt. {G} ist der Name der Stadt.
 const GEGNER = {
-  duerre: "Angriff auf euch: Ihr verliert 2 Waren, wenn ihr nicht im nächsten Zug Brunnen, Oase oder Noah legt.",
-  sandsturm: "Angriff auf euch: Ihr verliert 1 Ware und 1 Karte, wenn ihr nicht im nächsten Zug Sternkundigen, Zelt oder Noah legt.",
+  duerre: "Angriff auf euch: Ihr verliert 2 Waren, wenn ihr nicht im nächsten Zug Brunnen, Oase, Josef oder Noah legt.",
+  sandsturm: "Angriff auf euch: Ihr verliert 1 Ware und 1 Karte, wenn ihr nicht im nächsten Zug Sternkundigen, Zelt, Kompass oder Noah legt.",
   raeuber: "Angriff auf euch: {G} nimmt euch 1 Ware weg. Eine Karawanserei verhindert das.",
   brunnen: "Beendet eine Dürre bei {G}. Ohne Dürre bekommt {G} 1 Ware.",
   oase: "Beendet eine Dürre bei {G}. Ohne Dürre zieht {G} 1 Karte.",
@@ -459,6 +638,9 @@ const GEGNER = {
   papier: "Handelsware: {G} bekommt 1 Ware und legt gleich noch eine Karte.",
   salz: "Handelsware: {G} bekommt 1 Ware. Hat {G} weniger als ihr, sind es 2.",
   weihrauch: "Handelsware: {G} bekommt 1 Ware und zieht 1 Karte.",
+  datteln: "Handelsware: {G} bekommt 1 Ware. Hat {G} danach höchstens 3 Handkarten, sind es 2.",
+  kaffee: "Handelsware: {G} bekommt 1 Ware und zieht zu Beginn des nächsten Zuges 1 Karte mehr.",
+  kompass: "Beendet einen Sandsturm bei {G}. Ohne Sturm sieht {G} die obersten 3 Karten des eigenen Stapels an und nimmt 1 davon.",
   gold: "Handelsware: {G} bekommt 3 Waren. Euer nächster Räuber nimmt dafür 2 weg."
 };
 export const wirkungBei = (art, stadt) => (GEGNER[art] || KARTEN[art].wirkung).replaceAll("{G}", stadt);
