@@ -19,14 +19,14 @@ const WISSEN = "Wissenskarte: Beantwortet die Frage richtig, dann bekommt ihr ei
 export const KARTEN = {
   /* ---------- Glaube und Leben ---------- */
   schahada: { name: "Schahada", gruppe: "glaube", start: true, wissen: true, wirkung: WISSEN,
-    album: ["Das Wort bedeutet „Zeugnis“. Muslime bezeugen damit, dass es keinen Gott gibt außer Gott und dass Mohammed sein Gesandter ist.",
+    album: ["Das Wort bedeutet „Zeugnis“. Muslime bezeugen damit, dass es keinen Gott gibt außer Gott und dass Mohammed sein Gesandter ist. Das Wort Islam heißt übersetzt Hingabe an Gott. Muslim ist, wer sich Gott hingibt.",
       "Der Satz gehört zum Gebetsruf, den viele Eltern ihrem neugeborenen Kind ins Ohr sprechen. Viele Muslime möchten ihn auch als letzte Worte sagen. Wer ihn aus Überzeugung vor Zeugen spricht, wird Muslim. Eine Taufe oder etwas Ähnliches gibt es dafür nicht."],
     fragen: [
       ["Warum steht die Schahada an erster Stelle der fünf Säulen?", "Sie sagt, woran Muslime glauben. Darauf bauen die anderen Säulen auf.", "Sie ist die schwierigste der fünf Pflichten.", "Sie wird nur einmal im Jahr gesprochen."],
       ["Wie nennt die Schahada Mohammed?", "Gesandter Gottes", "Sohn Gottes", "Engel Gottes"],
       ["Jemand möchte Muslim werden. Was gehört dazu?", "das Bekenntnis aus Überzeugung sprechen", "sich taufen lassen", "den ganzen Koran auswendig können"]] },
   salat: { name: "Salat", gruppe: "glaube", start: true, wissen: true, wirkung: WISSEN,
-    album: ["Salat ist das Pflichtgebet und die zweite Säule. Fünfmal am Tag ist Gebetszeit: in der Morgendämmerung, mittags, nachmittags, nach Sonnenuntergang und in der Nacht.",
+    album: ["Salat ist das Pflichtgebet und die zweite Säule. Fünfmal am Tag ist Gebetszeit: in der Morgendämmerung, mittags, nachmittags, nach Sonnenuntergang und in der Nacht. Die Betenden stehen, verbeugen sich und berühren mit der Stirn den Boden.",
       "Die Zeiten richten sich nach dem Stand der Sonne. Deshalb verschieben sie sich im Lauf des Jahres. Gebetet wird in Richtung Mekka, auf einem sauberen Platz und nach der Waschung. Daneben kann jeder frei mit Gott sprechen, in jeder Sprache."],
     fragen: [
       ["Warum verschieben sich die Gebetszeiten im Lauf des Jahres?", "Sie richten sich nach dem Stand der Sonne.", "Jede Moschee legt sie selbst fest.", "Sie richten sich nach den Schulferien."],
@@ -41,7 +41,7 @@ export const KARTEN = {
       ["Worin unterscheidet sich die Zakat von einer Kollekte?", "Der Anteil ist festgelegt und Pflicht.", "Sie kommt nur der Moschee zugute.", "Sie wird jeden Freitag eingesammelt."]] },
   saum: { name: "Saum", gruppe: "glaube", wissen: true, wirkung: WISSEN,
     album: ["Saum ist das Fasten im Monat Ramadan. Von der Morgendämmerung bis zum Sonnenuntergang verzichten Muslime auf Essen und Trinken, auch auf Wasser.",
-      "Es geht dabei nicht nur um Hunger. Viele versuchen, in dieser Zeit geduldiger zu sein, mehr zu beten und an Arme zu denken. Wer krank oder auf Reisen ist, holt die Tage später nach. Kinder sind noch nicht verpflichtet."],
+      "Es geht dabei nicht nur um Hunger. Viele versuchen, in dieser Zeit geduldiger zu sein, mehr zu beten und an Arme zu denken. Wer krank oder auf Reisen ist, holt die Tage später nach. Auch Schwangere und stillende Mütter dürfen das Fasten verschieben. Wer sehr alt oder dauerhaft krank ist, muss nicht fasten. Kinder sind noch nicht verpflichtet."],
     fragen: [
       ["Warum fällt der Ramadan jedes Jahr auf andere Tage?", "Der islamische Kalender richtet sich nach dem Mond.", "Ein Imam lost den Termin aus.", "Er beginnt immer mit den Sommerferien."],
       ["Aylin ist im Ramadan krank. Was gilt für sie?", "Sie darf die Tage später nachholen.", "Sie muss trotzdem fasten.", "Sie darf nur Wasser trinken."],
@@ -61,7 +61,7 @@ export const KARTEN = {
       ["Warum lernen Muslime in aller Welt Teile des Korans auf Arabisch?", "Sie glauben, dass Gott in dieser Sprache gesprochen hat.", "Es gibt keine Übersetzungen.", "Alle Muslime sprechen zu Hause Arabisch."],
       ["Worin unterscheidet sich die Bibel vom Koran?", "Sie entstand über viele Jahrhunderte durch viele Menschen.", "Sie erzählt nichts von Abraham und Mose.", "Sie wurde zuerst auf Arabisch geschrieben."]] },
   namen: { name: "Die 99 Namen", gruppe: "glaube", wissen: true, wirkung: WISSEN,
-    album: ["Der Koran sagt, dass Gott die schönsten Namen gehören. Nach der Überlieferung sind es 99. Sie beschreiben, wie Menschen Gott erfahren: als Barmherzigen, als Gerechten, als Schöpfer oder als Licht.",
+    album: ["Der Koran sagt, dass Gott die schönsten Namen gehören. Nach der Überlieferung sind es 99. Sie beschreiben, wie Menschen Gott erfahren: als Barmherzigen, als Gerechten, als Schöpfer oder als Licht. In Sure 24 wird Gottes Licht mit einer Lampe verglichen, die in einer Nische steht.",
       "Viele Muslime sprechen die Namen mit einer Gebetskette. Kein Name reicht allein aus, denn Gott ist nach islamischem Glauben immer größer als das, was Menschen über ihn sagen können."],
     fragen: [
       ["Warum hat Gott im Islam so viele Namen?", "Ein einziger Name kann ihn nicht ganz beschreiben.", "Es gibt 99 verschiedene Götter.", "Jedes Land hat seinen eigenen Namen für ihn."],
@@ -83,7 +83,7 @@ export const KARTEN = {
       ["Suhur und Iftar sind beide im Ramadan. Was ist der Unterschied?", "Suhur isst man vor dem Fastentag, Iftar danach.", "Suhur ist für Kinder, Iftar für Erwachsene.", "Suhur gibt es am ersten Tag, Iftar am letzten."]] },
   zuckerfest: { name: "Zuckerfest", gruppe: "glaube", frage: true, wirkung: "Ihr zieht 2 Karten, die andere Karawane zieht 1.",
     album: ["Eigentlich heißt es Fest des Fastenbrechens, auf Arabisch Id al-Fitr. Es beginnt, wenn der Ramadan zu Ende ist, und dauert drei Tage. Am ersten Morgen kommen viele zum gemeinsamen Gebet in die Moschee.",
-      "Danach besucht man Verwandte, und Kinder bekommen Süßigkeiten oder Geld. Vor dem Fest geben Muslime eine Spende, damit auch Arme mitfeiern können."],
+      "Danach besucht man Verwandte, und Kinder bekommen Süßigkeiten oder Geld. Daher kommt der Name Zuckerfest, den vor allem türkische Familien benutzen. Viele gehen auch zu den Gräbern ihrer Verstorbenen. Vor dem Fest geben Muslime eine Spende, damit auch Arme mitfeiern können."],
     fragen: [
       ["Warum heißt es eigentlich „Fest des Fastenbrechens“?", "Mit ihm endet der Fastenmonat Ramadan.", "An diesem Tag fasten alle besonders streng.", "An diesem Tag wird das Brot gebrochen."],
       ["Wie sorgen Muslime dafür, dass auch Arme mitfeiern können?", "Sie geben vor dem Fest eine Spende.", "Sie verschieben das Fest.", "Sie verzichten auf das Gebet."],
@@ -111,7 +111,7 @@ export const KARTEN = {
       ["Wie heißt die Kanzel in der Moschee?", "Minbar", "Mihrab", "Minarett"]] },
   imam: { name: "Imam", gruppe: "glaube", frage: true, wirkung: "Sucht euch eine Wissenskarte aus eurem Stapel. Ist keine da, zieht ihr 1 Karte. Legt gleich noch eine Karte.",
     album: ["Der Imam steht beim gemeinsamen Gebet vorn und gibt den Takt vor. Das Wort bedeutet „der vorn steht“, also auch Vorbild. Am Freitag predigt er.",
-      "Ein Imam ist kein Priester. Er wird nicht geweiht und steht nicht zwischen Gott und den Menschen. Grundsätzlich kann jeder das Gebet leiten, der sich gut auskennt. Viele Imame haben islamische Theologie studiert, sie unterrichten Kinder und beraten Familien."],
+      "Ein Imam ist kein Priester. Er wird nicht geweiht und steht nicht zwischen Gott und den Menschen. Grundsätzlich kann jeder das Gebet leiten, der sich gut auskennt. Viele Imame haben islamische Theologie studiert. Das geht seit 2010 auch an deutschen Universitäten. Imame unterrichten außerdem Kinder und beraten Familien."],
     fragen: [
       ["Was unterscheidet einen Imam von einem katholischen Priester?", "Er wird nicht geweiht.", "Er darf nicht predigen.", "Er betet nur allein."],
       ["Es ist kein Imam da. Kann die Gruppe trotzdem gemeinsam beten?", "Ja, jemand mit guten Kenntnissen leitet das Gebet.", "Nein, dann ist jedes Gebet verboten.", "Ja, aber nur ohne Bewegungen."],
@@ -146,7 +146,7 @@ export const KARTEN = {
       ["In welche Zeit fällt sie?", "in die letzten zehn Nächte des Ramadan", "in die Tage des Hadsch", "in die erste Nacht des Jahres"]] },
   speiseregeln: { name: "Speiseregeln", gruppe: "glaube", frage: true, wirkung: "Ihr bekommt 1 Ware. Sucht euch eine Handelsware aus eurem Stapel. Ist keine da, zieht ihr 1 Karte.",
     album: ["Erlaubtes heißt im Islam halal, Verbotenes haram. Fast alles darf man essen. Verboten sind Schweinefleisch, Blut und Alkohol. Beim Schlachten soll der Name Gottes gesprochen werden.",
-      "Der Koran sagt auch: Wer in Not ist und nichts anderes findet, begeht keine Sünde. Juden haben eigene Regeln, die heißen koscher. Auch dort ist Schweinefleisch verboten. Bei einer Klassenfeier hilft es allen, wenn auf dem Buffet steht, was drin ist."],
+      "Der Koran sagt auch: Wer in Not ist und nichts anderes findet, begeht keine Sünde. Juden haben eigene Regeln, die heißen koscher. Auch dort ist Schweinefleisch verboten. Bei einer Klassenfeier hilft es allen, wenn auf dem Buffet steht, was drin ist. In vielen Gummibärchen steckt zum Beispiel Gelatine vom Schwein."],
     fragen: [
       ["Ihr plant ein Buffet für alle. Was hilft muslimischen Gästen am meisten?", "Schilder, auf denen die Zutaten stehen", "ein eigener Raum nur für sie", "gar kein Essen anbieten"],
       ["Was bedeutet halal?", "erlaubt", "verboten", "gekocht"],
@@ -167,7 +167,7 @@ export const KARTEN = {
       ["Woran können Muster ohne Anfang und Ende erinnern?", "an Gott, der ohne Anfang und Ende ist", "an den Weg der Karawanen", "an die acht Säulen des Islam"]] },
   spende: { name: "Freiwillige Spende", gruppe: "glaube", frage: true, wirkung: "Schenkt der anderen Karawane 1 Ware. Dafür bekommt ihr einen Wissensstern und zieht 2 Karten.",
     album: ["Neben der Zakat gibt es die Sadaqa. Sie ist freiwillig. Jeder kann geben, wann er will und so viel er will, auch wer wenig besitzt.",
-      "Es muss nicht einmal Geld sein. Nach der Überlieferung sagte Mohammed, schon ein Lächeln sei eine Sadaqa. Der Koran lobt besonders, wer heimlich gibt, statt damit anzugeben. In der Bergpredigt sagt Jesus etwas ganz Ähnliches."],
+      "Es muss nicht einmal Geld sein. Nach der Überlieferung sagte Mohammed, schon ein Lächeln sei eine Sadaqa. Solche Berichte über ihn heißen Hadithe. Sie stehen nicht im Koran, und Gelehrte haben geprüft, welche als zuverlässig gelten. Der Koran lobt besonders, wer heimlich gibt, statt damit anzugeben. In der Bergpredigt sagt Jesus etwas ganz Ähnliches."],
     fragen: [
       ["Was unterscheidet die Sadaqa von der Zakat?", "Sie ist freiwillig.", "Sie ist nur für Reiche.", "Sie wird nur in Mekka gegeben."],
       ["Lina hat kein Geld übrig, hilft aber ihrem alten Nachbarn. Ist das eine Sadaqa?", "Ja, auch eine gute Tat zählt.", "Nein, es muss Geld sein.", "Nein, sie müsste es allen erzählen."],
@@ -175,8 +175,8 @@ export const KARTEN = {
 
   /* ---------- Geschichte und Ausbreitung ---------- */
   offenbarung: { name: "Erste Offenbarung", gruppe: "geschichte", wissen: true, wirkung: WISSEN,
-    album: ["Mohammed zog sich oft in eine Höhle am Berg Hira zurück, um nachzudenken. Dort geschah nach dem Glauben der Muslime im Jahr 610 etwas, das sein Leben veränderte: Der Engel Gabriel, auf Arabisch Dschibril, befahl ihm: „Lies!“",
-      "Mohammed lief erschrocken nach Hause. In den gut zwanzig Jahren danach empfing er nach muslimischem Glauben immer wieder Worte von Gott."],
+    album: ["Mohammed zog sich oft in eine Höhle am Berg Hira zurück, um nachzudenken. Dort geschah nach dem Glauben der Muslime im Jahr 610 etwas, das sein Leben veränderte: Der Engel Gabriel, auf Arabisch Dschibril, befahl ihm: „Lies!“ Man kann das Wort auch mit „Trag vor!“ übersetzen. Nach der Überlieferung konnte Mohammed nämlich weder lesen noch schreiben.",
+      "Mohammed lief erschrocken nach Hause. In den gut zwanzig Jahren danach empfing er nach muslimischem Glauben immer wieder Worte von Gott, zuerst in Mekka und später in Medina."],
     fragen: [
       ["Welche Aufgabe hat Dschibril nach islamischem Glauben?", "Er überbringt Mohammed Gottes Worte.", "Er schreibt den Koran auf Papier.", "Er führt Mohammeds Heer an."],
       ["Wie reagierte Mohammed nach der Überlieferung auf das Erlebnis in der Höhle?", "Er erschrak und lief nach Hause.", "Er ging sofort zu den Händlern predigen.", "Er baute an dieser Stelle eine Moschee."],
@@ -197,21 +197,21 @@ export const KARTEN = {
       ["Warum verließen diese Muslime Mekka?", "Sie wurden wegen ihres Glaubens verfolgt.", "Sie wollten dort den Hadsch machen.", "Sie suchten neue Handelswege."]] },
   hidschra: { name: "Hidschra", gruppe: "geschichte", start: true, frage: true, wirkung: "Neuanfang: Mischt eure Handkarten in den Stapel, zieht gleich viele neue und legt noch eine Karte.",
     album: ["Hidschra bedeutet Auswanderung. 622 verließ Mohammed mit seinen Anhängern Mekka, wo sie bedroht wurden, und zog in die Oase Yathrib. Später nannte man sie Medina, „die Stadt“.",
-      "Dort sollte er zwischen zerstrittenen Stämmen vermitteln. Aus einer verfolgten Gruppe wurde eine Gemeinschaft mit eigenen Regeln. Dieser Einschnitt war so wichtig, dass mit ihm der islamische Kalender beginnt."],
+      "Dort sollte er zwischen zerstrittenen Stämmen vermitteln. Aus einer verfolgten Gruppe wurde eine Gemeinschaft mit eigenen Regeln. Dieser Einschnitt war so wichtig, dass mit ihm der islamische Kalender beginnt. Er richtet sich nach dem Mond und hat zwölf Monate. Sein Jahr ist etwa elf Tage kürzer als unseres, darum wandern die Feste durch die Jahreszeiten."],
     fragen: [
       ["Warum beginnt der islamische Kalender mit der Hidschra?", "In Medina wurde aus einer verfolgten Gruppe eine Gemeinschaft.", "In diesem Jahr wurde Mohammed geboren.", "In diesem Jahr wurde der Koran gedruckt."],
       ["Was sollte Mohammed in Yathrib tun?", "zwischen zerstrittenen Stämmen vermitteln", "die Karawanen nach Mekka anführen", "die Götterfiguren aus der Kaaba holen"],
       ["Was geschah zuerst?", "die erste Offenbarung", "die Hidschra", "die Rückkehr nach Mekka"]] },
   kalif: { name: "Der erste Kalif", gruppe: "geschichte", frage: true, wirkung: "Zieht 1 Karte und legt gleich noch eine.",
     album: ["Mohammed starb 632. Einen Nachfolger als Prophet konnte es nach muslimischem Glauben nicht geben, aber jemand musste die Gemeinschaft leiten. Die Wahl fiel auf Abu Bakr, einen seiner engsten Gefährten.",
-      "Sein Titel Kalif bedeutet Nachfolger oder Stellvertreter. Nicht alle waren einverstanden: Einige wollten Ali, Mohammeds Vetter und Schwiegersohn. Aus diesem Streit entstanden später Sunniten und Schiiten."],
+      "Sein Titel Kalif bedeutet Nachfolger oder Stellvertreter. Nicht alle waren einverstanden: Einige wollten Ali, Mohammeds Vetter und Schwiegersohn. Er wurde erst der vierte Kalif, nach Abu Bakr, Umar und Uthman. Aus diesem Streit entstanden später Sunniten und Schiiten."],
     fragen: [
       ["Welche Aufgabe hatte ein Kalif nach Mohammeds Tod?", "Er leitete die Gemeinschaft der Muslime.", "Er empfing neue Offenbarungen.", "Er schrieb neue Suren für den Koran."],
       ["Welcher spätere Unterschied geht auf den Streit um die Nachfolge zurück?", "der zwischen Sunniten und Schiiten", "der zwischen Mekka und Medina", "der zwischen Juden und Christen"],
       ["Wen wünschten sich einige statt Abu Bakr?", "Ali, Mohammeds Vetter", "Abu Talib, Mohammeds Onkel", "Ibn Battuta, den Reisenden"]] },
   indonesien: { name: "Händler nach Indonesien", gruppe: "geschichte", frage: true, wirkung: "Ihr bekommt 2 Waren und zieht 1 Karte.",
     album: ["Nach Südostasien kam der Islam vor allem übers Meer. Händler und Gelehrte ließen sich in den Hafenstädten nieder, heirateten dort und erzählten von ihrem Glauben. Das begann vor etwa 700 bis 800 Jahren und dauerte sehr lange.",
-      "Heute leben in Indonesien mehr Muslime als in jedem anderen Land. Die meisten Muslime auf der Welt sind also keine Araber."],
+      "Heute leben in Indonesien mehr Muslime als in jedem anderen Land. Danach folgen Pakistan, Indien und Bangladesch. Die meisten Muslime auf der Welt sind also keine Araber. Insgesamt sind es fast zwei Milliarden, das ist ungefähr jeder vierte Mensch."],
     fragen: [
       ["Wie kam der Islam vor allem nach Indonesien?", "durch Händler und Gelehrte", "durch arabische Heere", "durch die Karawanen der Sahara"],
       ["Warum ist der Satz „Die meisten Muslime sind Araber“ falsch?", "Große muslimische Länder wie Indonesien liegen in Asien.", "In Arabien leben überhaupt keine Muslime.", "Die meisten Muslime leben heute in Europa."],
@@ -288,7 +288,7 @@ export const KARTEN = {
       ["Womit sind die Wände der Alhambra geschmückt?", "mit Mustern und Schrift", "mit Bildern von Propheten", "mit Fotos der Könige"]] },
   osmanen: { name: "Osmanisches Reich", gruppe: "geschichte", frage: true, wirkung: "Ihr bekommt 1 Ware. Liegt bei euch ein Ort, sind es 3.",
     album: ["Um 1300 gründete Osman in der heutigen Türkei ein kleines Fürstentum. Daraus wurde ein Reich auf drei Erdteilen, das über 600 Jahre bestand. Der Sultan regierte seit 1453 von Istanbul aus. Christen und Juden durften ihre Gemeinden selbst leiten, waren aber lange nicht gleichberechtigt.",
-      "Zur Geschichte gehört auch großes Leid. Im Ersten Weltkrieg ließ die Regierung die Armenier, ein christliches Volk, vertreiben und sehr viele von ihnen töten. Danach zerfiel das Reich. 1923 wurde die Türkei gegründet."],
+      "Zur Geschichte gehört auch großes Leid. Im Ersten Weltkrieg ließ die Regierung die Armenier, ein christliches Volk, vertreiben und töten. Bis zu 1,5 Millionen Menschen starben. Forscher und auch der Deutsche Bundestag nennen das einen Völkermord. Die türkische Regierung lehnt dieses Wort bis heute ab. Nach dem Krieg zerfiel das Reich. 1923 wurde die Türkei gegründet."],
     fragen: [
       ["Welches Land entstand 1923 nach dem Ende des Reiches?", "die Türkei", "Spanien", "Indonesien"],
       ["Welche Stadt war seit 1453 der Sitz des Sultans?", "Istanbul", "Mekka", "Córdoba"],
@@ -310,7 +310,7 @@ export const KARTEN = {
       ["Was erzählt der Koran von Ibrahim, die Bibel aber nicht?", "Er errichtet mit Ismail die Kaaba.", "Er glaubt an den einen Gott.", "Er hat einen Sohn."],
       ["Welche beiden Namen gehören zu derselben Person?", "Abraham und Ibrahim", "Abraham und Isa", "Isaak und Ismail"]] },
   opferfest: { name: "Opferfest", gruppe: "gemeinsam", frage: true, wirkung: "Ihr bekommt 2 Waren und gebt der anderen Karawane 1 Ware dazu.",
-    album: ["Das Opferfest ist das höchste Fest im Islam. Es fällt in die Tage des Hadsch und erinnert daran, dass Ibrahim bereit war, seinen Sohn zu opfern. Gott ließ das nicht zu. Viele Familien lassen ein Tier schlachten und teilen das Fleisch mit Verwandten und Armen.",
+    album: ["Das Opferfest ist das höchste Fest im Islam und dauert vier Tage. Es fällt in die Tage des Hadsch und erinnert daran, dass Ibrahim bereit war, seinen Sohn zu opfern. Gott ließ das nicht zu. Viele Familien lassen ein Tier schlachten und teilen das Fleisch mit Verwandten und Armen.",
       "Auch die Bibel erzählt davon. Dort ist es der Sohn Isaak. Der Koran nennt an dieser Stelle keinen Namen, die meisten Muslime denken an Ismail."],
     fragen: [
       ["Woran erinnert das Opferfest?", "Ibrahim war bereit, seinen Sohn zu opfern, und Gott verhinderte es.", "Mohammed zog von Mekka nach Medina.", "Der Fastenmonat Ramadan ist zu Ende."],
@@ -339,7 +339,7 @@ export const KARTEN = {
       ["Was erzählen Bibel und Koran beide?", "Ein Engel kündigt die Geburt an.", "Hirten kommen zur Krippe.", "Eine Palme schenkt Datteln."]] },
   jesus: { name: "Jesus und Isa", gruppe: "gemeinsam", wissen: true, wirkung: WISSEN,
     album: ["Der Koran nennt Jesus Isa und spricht mit großer Achtung von ihm. Für Muslime ist er ein wichtiger Prophet und ein Mensch. Er heilt Kranke, aber mit Gottes Erlaubnis und nicht aus eigener Kraft.",
-      "Für Christen ist Jesus mehr: Gottes Sohn, in dem Gott selbst Mensch wird. Sie glauben, dass er am Kreuz starb und auferstand. Der Koran sagt dagegen, dass Isa nicht gekreuzigt wurde. Hier liegt der größte Unterschied zwischen beiden Religionen."],
+      "Für Christen ist Jesus mehr: Gottes Sohn, in dem Gott selbst Mensch wird. Sie glauben, dass er am Kreuz starb und auferstand. Der Koran sagt dagegen, dass Isa nicht gekreuzigt wurde. Hier liegt der größte Unterschied: Für Muslime begegnet uns Gottes Wort in einem Buch, dem Koran. Für Christen begegnet es uns in einem Menschen, in Jesus."],
     fragen: [
       ["Worin sind sich Christen und Muslime bei Jesus einig?", "Er ist ein besonderer Mensch, den Gott gesandt hat.", "Er ist Gottes Sohn.", "Er starb am Kreuz und stand wieder auf."],
       ["Warum feiern Muslime Ostern nicht?", "Nach dem Koran wurde Isa nicht gekreuzigt.", "Isa kommt im Koran nicht vor.", "Ostern fällt immer in den Ramadan."],
@@ -395,7 +395,7 @@ export const KARTEN = {
       ["Was haben beide Fastenzeiten gemeinsam?", "Am Ende steht ein großes Fest.", "Beide beginnen am Aschermittwoch.", "Beide dauern genau eine Woche."],
       ["Woran denken Christen in den Wochen vor Ostern?", "an das Leiden Jesu", "an die Geburt Jesu", "an den Turmbau zu Babel"]] },
   offenetuer: { name: "Tag der offenen Moschee", gruppe: "gemeinsam", frage: true, wirkung: "Offene Türen: Ihr seht die Handkarten der anderen Karawane. Beide ziehen 1 Karte. Ihr legt gleich noch eine.",
-    album: ["Seit 1997 laden Moscheen in ganz Deutschland am 3. Oktober zum Besuch ein. Das ist der Tag der Deutschen Einheit. Rund tausend Moscheen machen mit. Es gibt Führungen, Tee und Zeit für Fragen.",
+    album: ["Seit 1997 laden Moscheen in ganz Deutschland am 3. Oktober zum Besuch ein. Das ist der Tag der Deutschen Einheit. In Deutschland gibt es etwa 2800 Moscheen, rund tausend davon machen mit. Es gibt Führungen, Tee und Zeit für Fragen.",
       "Als Gast zieht man die Schuhe aus und läuft nicht vor Betenden vorbei. Niemand muss mitbeten. Viele Kirchen öffnen ihre Türen auf ähnliche Weise, zum Beispiel in der Nacht der Kirchen. Wer sich kennt, glaubt nicht so leicht, was andere über Fremde erzählen."],
     fragen: [
       ["Du besuchst eine Moschee. Was gehört sich?", "Schuhe ausziehen und Betende nicht stören", "beim Gebet unbedingt mitmachen", "nur mit Erlaubnis der Polizei kommen"],
@@ -410,7 +410,7 @@ export const KARTEN = {
     album: ["Die Oase hieß früher Yathrib. Mohammed lebte hier seit 622 und leitete die Gemeinde. Neben seinem Haus entstand eine einfache Moschee aus Lehmziegeln und Palmstämmen.",
       "Heute steht dort die Prophetenmoschee, eine der größten der Welt. Unter ihrer grünen Kuppel liegt Mohammeds Grab. Nach Mekka ist Medina die zweitwichtigste Stadt des Islam."] },
   jerusalem: { name: "Jerusalem", gruppe: "orte", ort: true, wirkung: "Legt gleich noch eine Karte. Jerusalem bleibt liegen: Zieht eine Karawane durch eine Karte neue Karten, zieht die andere auch 1.",
-    album: ["Jerusalem ist drei Religionen heilig. Juden beten an der Westmauer ihres früheren Tempels. Christen besuchen die Grabeskirche. Muslime glauben, dass Mohammed von hier aus seine Himmelsreise antrat.",
+    album: ["Jerusalem ist drei Religionen heilig. Juden beten an der Westmauer. Sie gehörte zur Anlage ihres Tempels, den die Römer im Jahr 70 zerstörten. Christen besuchen die Grabeskirche. Muslime glauben, dass Mohammed von hier aus seine Himmelsreise antrat.",
       "Der Felsendom mit der goldenen Kuppel wurde 691 oder 692 fertig und gehört zu den ältesten Bauwerken des Islam. In der ersten Zeit beteten die Muslime in Richtung Jerusalem."] },
   bagdad: { name: "Bagdad", gruppe: "orte", ort: true, wirkung: "Legt gleich noch eine Karte. Bagdad bleibt liegen: Jede richtige Antwort bringt euch 1 Ware.",
     album: ["Der Kalif al-Mansur gründete die Stadt im Jahr 762. Der Kern war kreisrund, hatte vier Tore und in der Mitte Palast und Moschee.",
@@ -420,7 +420,7 @@ export const KARTEN = {
       "Ihre große Moschee wurde um 715 fertig. Vorher stand dort eine Kirche für Johannes den Täufer, davor ein römischer Tempel. Ein Schrein in der Moschee erinnert noch heute an Johannes. Auch im Koran kommt er vor und heißt dort Yahya."] },
   kairo: { name: "Kairo", gruppe: "orte", ort: true, wirkung: "Legt gleich noch eine Karte. Kairo bleibt liegen: Ist eine Antwort falsch, habt ihr einen zweiten Versuch.",
     album: ["Kairo wurde 969 gegründet. Kurz danach baute man die Moschee al-Azhar. Aus ihr wurde eine der berühmtesten Hochschulen der islamischen Welt, und bis heute studieren dort Menschen aus vielen Ländern.",
-      "Seit Jahrhunderten fragen Gläubige bei den Gelehrten der al-Azhar nach, wenn sie nicht wissen, wie sie den Koran verstehen sollen. In Ägypten leben auch viele Christen, die Kopten. Ihre Kirche ist viel älter als die Stadt Kairo."] },
+      "Seit Jahrhunderten fragen Gläubige bei den Gelehrten der al-Azhar nach, wenn sie nicht wissen, wie sie den Koran verstehen sollen. Ein Oberhaupt für alle Muslime, so wie den Papst für die Katholiken, gibt es aber nicht. In Ägypten leben auch viele Christen, die Kopten. Ihre Kirche ist viel älter als die Stadt Kairo."] },
   cordoba: { name: "Córdoba", gruppe: "orte", ort: true, wirkung: "Legt gleich noch eine Karte. Córdoba bleibt liegen: Habt ihr zu Beginn eures Zuges weniger als 5 Handkarten, zieht ihr 1 mehr.",
     album: ["Im 10. Jahrhundert war Córdoba in Spanien eine der größten Städte Europas. Muslime, Juden und Christen lebten hier nebeneinander und lernten voneinander. Ganz gleichberechtigt waren sie nicht, und nicht immer blieb es friedlich.",
       "Die große Moschee ist für ihren Wald aus Säulen und rot-weißen Bögen berühmt. 1236 eroberten Christen die Stadt. Seitdem ist die Moschee eine Kirche, und die Bögen stehen noch."] },
@@ -437,11 +437,11 @@ export const KARTEN = {
     album: ["Schah Abbas machte Isfahan 1598 zur Hauptstadt von Persien, dem heutigen Iran. In der Mitte legte er einen riesigen Platz an. An seinen Seiten liegen Moscheen, ein Palast und das Tor zum großen Basar. „Isfahan ist die halbe Welt“, sagt ein persisches Sprichwort.",
       "Die meisten Menschen im Iran sind Schiiten. In Isfahan gibt es auch ein altes Viertel mit armenischen Kirchen. Schah Abbas hatte Armenier hierher bringen lassen, weil sie geschickte Händler waren. Gefragt wurden sie nicht."] },
   agra: { name: "Agra", gruppe: "orte", ort: true, wirkung: "Legt gleich noch eine Karte. Agra bleibt liegen: Jede Karte aus „Islam und Christentum“ bringt euch 1 Ware.",
-    album: ["In Agra in Indien steht das Tadsch Mahal. Der Herrscher Schah Dschahan ließ es für seine Frau Mumtaz Mahal bauen, die 1631 bei einer Geburt gestorben war. Es ist also kein Palast, sondern ein Grab. An beiden Seiten stehen gleiche Gebäude, eines davon ist eine Moschee.",
+    album: ["In Agra in Indien steht das Tadsch Mahal. Der Herrscher Schah Dschahan ließ es für seine Frau Mumtaz Mahal bauen, die 1631 bei einer Geburt gestorben war. Es ist also kein Palast, sondern ein Grab. An beiden Seiten stehen gleiche Gebäude, eines davon ist eine Moschee. Seit 1983 gehört das Tadsch Mahal zum Welterbe der Menschheit.",
       "Muslimische Herrscher regierten hier über Menschen, von denen die meisten Hindus waren. Einer von ihnen, Akbar, lud Hindus, Christen, Juden und Muslime ein, um mit ihnen über den Glauben zu sprechen. Nicht alle Herrscher nach ihm waren so offen."] },
   sansibar: { name: "Sansibar", gruppe: "orte", ort: true, wirkung: "Legt gleich noch eine Karte. Sansibar bleibt liegen: Gewürze und Datteln bringen euch 2 Waren mehr.",
     album: ["Sansibar ist eine Inselgruppe vor Ostafrika und gehört heute zu Tansania. Händler aus Arabien, Persien und Indien kamen mit dem Wind übers Meer, und mit ihnen der Islam. Heute sind fast alle Menschen dort Muslime.",
-      "Man spricht Swahili, eine afrikanische Sprache mit vielen arabischen Wörtern. Berühmt ist die Insel für ihre Gewürznelken. Reich wurde sie aber auch durch den Handel mit versklavten Menschen, die auf den Feldern arbeiten mussten oder weiterverkauft wurden."] },
+      "Man spricht Swahili, eine afrikanische Sprache mit vielen arabischen Wörtern. Berühmt ist die Insel für ihre Gewürznelken. Reich wurde sie aber auch durch den Handel mit versklavten Menschen, die auf den Feldern arbeiten mussten oder weiterverkauft wurden. Heute ist Sklaverei weltweit verboten."] },
 
   /* ---------- Menschen und Wissen ---------- */
   sternkundiger: { name: "Sternkundiger", gruppe: "wissen", start: true, gegen: "sandsturm", wirkung: "Beendet einen Sandsturm. Ohne Sturm seht ihr die Handkarten der anderen Karawane.",
