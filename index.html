@@ -52,6 +52,7 @@ body { font: 400 22px/1.45 Georgia, serif; color: #FBE6BE; }
   <div id="raum">
     <canvas id="leinwand"></canvas>
     <div id="an-dingen"></div>
+    <div id="laufkreis" aria-label="Gehen" hidden><i></i></div>
     <button id="hand" class="knopf" hidden></button>
     <p id="zeile" role="status" hidden></p>
     <div id="unten" class="tafel unten" hidden></div>
@@ -107,7 +108,7 @@ body { font: 400 22px/1.45 Georgia, serif; color: #FBE6BE; }
    Auf dem eigenen Computer oder mit ?einzeln werden die einzelnen Dateien geladen, mit ?paket immer das Paket. */
 (function () {
   "use strict";
-  const NUMMER = "8956694455", LAENGE = 4838880;
+  const NUMMER = "864d890403", LAENGE = 4852527;
   const LAGER = "der-islam-moschee", PAUSEN = [3, 6, 12, 20, 30, 30];
   const $ = id => document.getElementById(id), adresse = new URLSearchParams(location.search), warte = s => new Promise(f => setTimeout(f, s * 1000));
   const dazu = (art, mehr) => document.head.appendChild(Object.assign(document.createElement(art), mehr));

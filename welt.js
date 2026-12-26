@@ -9,7 +9,11 @@ import { himmelBauen, sonnenGrad } from "./himmel.js";
 
 const NACHMITTAG = 15.7, SICHT = 62, FINGER = 52, STERN = [104, 72];     // Trefferflächen in Punkten: mindestens so groß wie ein Finger, Sterne größer
 const ZIEHEN = 14, KURZ = 300, WACKELN = 34, DANEBEN = 32;     // ab wann ein Finger zieht, wie weit ein kurzer Tipp verrutschen und danebenliegen darf
-const sanft = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+const sanft = t => (1 - Math.cos(Math.PI * t)) / 2;             // weich anfangen und aufhören, dazwischen nie viel schneller als im Durchschnitt
+/* RUHE: So viel länger dauert jede Bewegung. BELEBT: Tempo von Wasser, Lampen und Funkeln. Gehen in Metern und Drehen in Bogenmaß je Sekunde. */
+const RUHE = 1.35, BELEBT = .65, GEHEN = 2.5, LAUFEN = 2.2, DREHEN = 1.1;
+/* Anlaufen, gleichmäßig gehen, auslaufen. a ist der Anteil von Anlauf und Auslauf. */
+const gang = (t, a) => { const v = 1 / (1 - a); return t < a ? v * t * t / 2 / a : t > 1 - a ? 1 - v * (1 - t) * (1 - t) / 2 / a : v * (t - a / 2); };
 const kurz = w => Math.atan2(Math.sin(w), Math.cos(w));
 
 export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, beiLangsam }) {
@@ -41,9 +45,9 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
   /* ---------------- Bewegungen ---------------- */
   const ablaeufe = new Set(), leben = new Set();
   let lebenszeit = 0, zuletztBelebt = 0;
-  function ablauf(ms, tun) {
+  function ablauf(ms, tun, genau) {
     if (!laeuft) { tun(1, 1); neu(); return Promise.resolve(); }      // steht die Ansicht still, gilt sofort das Ende
-    return new Promise(fertig => { ablaeufe.add({ ms, tun, t: 0, fertig }); neu(); });
+    return new Promise(fertig => { ablaeufe.add({ ms: genau ? ms : ms * RUHE, tun, t: 0, fertig }); neu(); });
   }
   function ablaeufeWeiter(dt) {
     for (const a of [...ablaeufe]) {
@@ -79,14 +83,36 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     const von = { o: k.ort.clone(), g: k.gier, n: k.nick }, nach = new T.Vector3(...ort), dg = kurz(ziel.gier - k.gier);
     gesperrt++; wischen = null;
     if (ruhig.matches) {
-      flaeche.style.opacity = 0; await new Promise(r => setTimeout(r, 260));
+      flaeche.style.opacity = 0; await new Promise(r => setTimeout(r, 420));
       k.ort.copy(nach); k.gier = ziel.gier; k.nick = ziel.nick; neu(); flaeche.style.opacity = 1;
-      await new Promise(r => setTimeout(r, 260));
+      await new Promise(r => setTimeout(r, 420));
     } else {
-      const bahn = strecke(von.o, nach, weg), ms = Math.max(weg && bahn.lang < 2 ? 520 : 750, Math.min(weg ? 2600 : 1600, bahn.lang * (weg ? 230 : 190)), Math.min(2200, Math.abs(dg) * 1000));
-      await ablauf(ms, t => { bahn.an(t, k.ort); k.gier = von.g + dg * t; k.nick = von.n + (ziel.nick - von.n) * t; });
+      const bahn = strecke(von.o, nach, weg), ms = Math.max(900, 500 + bahn.lang / GEHEN * 1000, 500 + Math.abs(dg) / DREHEN * 1000), rampe = Math.min(.5, 700 / ms);
+      await ablauf(ms, (_, z) => { const t = gang(z, rampe); bahn.an(t, k.ort); k.gier = von.g + dg * t; k.nick = von.n + (ziel.nick - von.n) * t; }, true);
     }
     gesperrt--;
+  }
+  /* ---------------- Frei gehen mit dem Laufkreis ----------------
+     regel: { an(): darf man gerade gehen?, darf(x, z): ist dort Platz?, weiter(angehalten) } */
+  let regel = null, stabDa = false, beiStab = () => {}, meldung = 0, unterwegs = false;
+  const stab = [0, 0], tempo = [0, 0];                 // Kreis: rechts und vorwärts von -1 bis 1, Tempo in Metern je Sekunde
+  function laufen(dt) {
+    const da = !!regel && regel.an(); if (da !== stabDa) { stabDa = da; beiStab(da); }
+    const geht = da && !gesperrt, s = Math.sin(k.gier), c = Math.cos(k.gier), z = 1 - Math.exp(-dt / 160);
+    const soll = geht ? [(stab[0] * c - stab[1] * s) * LAUFEN, (-stab[0] * s - stab[1] * c) * LAUFEN] : [0, 0];
+    if (!geht) tempo[0] = tempo[1] = 0;
+    for (const i of [0, 1]) tempo[i] += (soll[i] - tempo[i]) * z;
+    const v = Math.hypot(...tempo);
+    if (v < .03) { if (unterwegs) { unterwegs = false; tempo[0] = tempo[1] = 0; if (geht) regel.weiter(true); } return; }
+    unterwegs = true;
+    /* Ist der Weg versperrt, geht es schräg daran entlang. In der Tür rückt man zur Mitte. */
+    const [a, b] = tempo.map(x => x * dt / 1000), { x, z: y } = k.ort, versuche = [[a, b]];
+    for (const w of [.35, -.35, .7, -.7]) versuche.push([(a * Math.cos(w) - b * Math.sin(w)) * Math.cos(w), (a * Math.sin(w) + b * Math.cos(w)) * Math.cos(w)]);
+    versuche.push([a, 0], [0, b]);
+    if (wo === "moschee" && Math.abs(b) > Math.abs(a) && Math.abs(x) < 1.35 && y > -1.7 && y < 2.2) versuche.splice(1, 0, [-Math.sign(x) * Math.min(Math.abs(x), Math.abs(b)), 0]);
+    const weg = versuche.find(([p, q]) => Math.hypot(p, q) > 1e-4 && regel.darf(x + p, y + q));
+    if (weg) { k.ort.x += weg[0]; k.ort.z += weg[1]; neu(); } else tempo[0] = tempo[1] = 0;
+    if ((meldung += dt) > 200) { meldung = 0; regel.weiter(false); }
   }
   function stellen(ort, blick) { const b = blickAuf(ort, blick); k.ort.set(...ort); k.gier = b.gier; k.nick = b.nick; neu(); }
 
@@ -144,8 +170,8 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     if (best && best.d === 0) return best.z;
     return amSchild(x, y, liste) || (best ? best.z : nah);
   }
-  /* Sonst zählt der Boden: Wohin es geht, entscheidet das Spiel. */
-  let beiBoden = () => false;
+  /* Ein Tipp ins Leere: Das Spiel zeigt dann, wie man geht. */
+  let beiBoden = () => {};
   const strahl = (x, y) => ({ auge: kamera.position.clone(), richtung: new T.Vector3(x / breite * 2 - 1, 1 - y / hoehe * 2, .5).unproject(kamera).sub(kamera.position).normalize() });
   /* Kleiner Ring unter dem Finger: Der Tipp ist angekommen. */
   function ring(x, y) {
@@ -169,7 +195,7 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
   function zuruecklegen() { const h = hand; if (!h) return Promise.resolve(); hand = null; beiHand(null); return gleiten(h.teil.netz, h.ort, h.dreh); }
   function gleiten(netz, ort, dreh, ms = 600) {
     const a = netz.position.clone(), b = netz.quaternion.clone(), g = netz.scale.x;
-    return ablauf(ruhig.matches ? 120 : ms, t => { netz.position.lerpVectors(a, ort, t); netz.quaternion.slerpQuaternions(b, dreh, t); netz.scale.setScalar(g + (1 - g) * t); });
+    return ablauf(ms, t => { netz.position.lerpVectors(a, ort, t); netz.quaternion.slerpQuaternions(b, dreh, t); netz.scale.setScalar(g + (1 - g) * t); });
   }
   const hq = new T.Quaternion(), handHoehe = () => hoehe - k.unten - (k.unten > 40 ? 78 : 165), handSeite = () => breite * ((hand && hand.teil.seite) || .5);
   /* Punkt am Boden (Höhe h) unter einer Stelle auf dem Bildschirm */
@@ -239,7 +265,7 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     if (gesperrt || (w.gezogen && (weg >= WACKELN || performance.now() - w.seit > KURZ))) return;
     const o = [w.sx, w.sy], z = treffer(...o);
     if (!(z && z.art === "ziel") && anHand(o)) return void zuruecklegen();
-    if (z) { ring(...o); z.tun(); } else if (!hand && wo !== "beide" && beiBoden(strahl(...o))) ring(...o);
+    if (z) { ring(...o); z.tun(); } else if (!hand && wo !== "beide") beiBoden();
   });
   flaeche.addEventListener("pointercancel", e => { if (wischen && wischen.id !== e.pointerId) return; if (wischen && wischen.traegt) zuruecklegen(); wischen = null; });
   const stelle = e => { const r = flaeche.getBoundingClientRect(); return [(e.clientX - r.left) * breite / (r.width || 1), (e.clientY - r.top) * hoehe / (r.height || 1)]; };
@@ -332,12 +358,12 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     const vorher = letzte, dt = letzte ? t - letzte : 16; letzte = t;
     if (dt > 400) { bilder = []; }                    // App war im Hintergrund
     const schritt = Math.min(dt, 60);
-    ablaeufeWeiter(schritt);
+    ablaeufeWeiter(schritt); laufen(schritt);
     if (Math.abs(untenZiel - k.unten) > .5) { k.unten += (untenZiel - k.unten) * (ruhig.matches ? 1 : 1 - Math.exp(-schritt / 130)); neu(); } else k.unten = untenZiel;
     handHalten(schritt);
     const bewegt = schmutzig; let belebt = false;
     schaerfe(bewegt, t);
-    if (leben.size && !ruhig.matches && t - zuletztBelebt > 28) { belebt = true; lebenszeit += Math.min(.1, (t - zuletztBelebt) / 1000); zuletztBelebt = t; for (const f of leben) f(lebenszeit); neu(); }
+    if (leben.size && !ruhig.matches && t - zuletztBelebt > 28) { belebt = true; lebenszeit += Math.min(.1, (t - zuletztBelebt) / 1000) * BELEBT; zuletztBelebt = t; for (const f of leben) f(lebenszeit); neu(); }
     if (t - puls > 110) {                             // leises Leuchten mit wenigen Bildern
       puls = t;
       const a = ruhig.matches ? .5 : .5 + .5 * Math.sin(t / 900);
@@ -365,12 +391,13 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
 
   flaeche.addEventListener("webglcontextlost", e => { e.preventDefault(); beiVerlust(); });
   flaeche.addEventListener("webglcontextrestored", () => { alt.hof = alt.innen = alt.kirche = true; for (const r of [hof, innen, kirche]) r.neuSpiegeln(); neu(); beiZurueck(); });
-  document.addEventListener("visibilitychange", () => { letzte = 0; bilder = []; if (wischen && wischen.traegt) zuruecklegen(); wischen = null; neu(); });
+  document.addEventListener("visibilitychange", () => { letzte = 0; bilder = []; stab[0] = stab[1] = 0; if (wischen && wischen.traegt) zuruecklegen(); wischen = null; neu(); });
 
   const welt = {
     T, k, hof, innen, kirche, renderer, nebeneinander, fahren, stellen, ablauf, haften, nehmen, loslassen, ablegenBei, zuruecklegen, wege, scheine, neu, groesse, aufSchirm,
     set ziele(z) { ziele = z; }, get ziele() { return ziele; },
-    get hand() { return hand && hand.teil; }, set beiHand(f) { beiHand = f; }, set beiWischen(f) { beiWischen = f; }, set beiBoden(f) { beiBoden = f; },
+    get hand() { return hand && hand.teil; }, set beiHand(f) { beiHand = f; }, set beiWischen(f) { beiWischen = f; }, set beiBoden(f) { beiBoden = f; }, set laufRegel(r) { regel = r; }, set beiStab(f) { beiStab = f; },
+    stab(x, y) { stab[0] = x; stab[1] = y; neu(); },
     get gesperrt() { return gesperrt > 0; }, sperren(an) { gesperrt += an ? 1 : -1; },
     get wo() { return wo; }, set wo(w) { wo = w; neu(); },
     karteHoch(px, sofort) { untenZiel = px; if (sofort) k.unten = px; neu(); },
@@ -385,7 +412,7 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     mat, muster, gleiten, amBoden, set beiBild(f) { beiBild = f; }, get masse() { return [breite, hoehe]; }, kamera,
     get tuerOffen() { return tuerOffen; },
     an() { if (laeuft) return; laeuft = true; letzte = 0; bilder = []; groesse(); requestAnimationFrame(takt); },
-    aus() { laeuft = false; for (const a of [...ablaeufe]) { ablaeufe.delete(a); a.tun(1, 1); a.fertig(); } if (wischen && wischen.traegt) zuruecklegen(); wischen = null; },
+    aus() { laeuft = false; stab[0] = stab[1] = 0; for (const a of [...ablaeufe]) { ablaeufe.delete(a); a.tun(1, 1); a.fertig(); } if (wischen && wischen.traegt) zuruecklegen(); wischen = null; },
     /* Kleine Bewegungen, solange etwas zu sehen ist. Gibt eine Funktion zurück, die sie beendet. */
     lebe(tun) { leben.add(tun); tun(lebenszeit); neu(); return () => leben.delete(tun); },
     get pixelhoehe() { return hoehe * renderer.getPixelRatio(); },

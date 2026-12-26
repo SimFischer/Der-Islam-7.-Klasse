@@ -1,7 +1,7 @@
 /* Zusätze für die 3D-Fassung. Farben und Schrift stehen in stil.css. */
 #spiel { isolation: isolate; }
 #raum { position: absolute; inset: 0; overflow: hidden; background: var(--petrol); }
-#leinwand { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; transition: opacity .25s; }
+#leinwand { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; transition: opacity .4s; }
 #an-dingen { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 #an-dingen > * { position: absolute; left: 0; top: 0; }
 
@@ -19,7 +19,7 @@
 
 /* Texte am unteren Rand */
 .tafel.unten { left: 0; right: 0; top: auto; bottom: 0; width: auto; max-height: 46%; padding: 20px 34px calc(18px + env(safe-area-inset-bottom)); gap: 10px; transform: translateY(102%); border-top: 6px solid var(--holz); }
-.tafel.unten.da { transform: none; transition: transform .5s var(--ruhig), visibility 0s; }
+.tafel.unten.da { transform: none; transition: transform .7s var(--ruhig), visibility 0s; }
 .tafel.unten.sofort { transition: none; }
 .tafel.unten h2 { font-size: 36px; }
 .tafel.unten h2.frage { font-size: 36px; line-height: 1.15; }
@@ -153,13 +153,22 @@
 .plan-ort.links span { left: auto; right: 26px; }
 
 #hand { position: absolute; right: 24px; bottom: calc(var(--karte, 0px) + 20px); min-height: 52px; font-size: 21px; padding: 6px 22px; }
-#zeile { position: absolute; left: 50%; bottom: 26px; transform: translateX(-50%); width: max-content; max-width: 84%; padding: 14px 28px; font-size: 25px; line-height: 1.3; text-align: center; background: var(--creme); color: var(--tinte); border: 4px solid var(--holz); pointer-events: none; }
+#zeile { position: absolute; left: calc(50% + 74px); bottom: 26px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 216px); box-sizing: border-box; padding: 14px 28px; font-size: 25px; line-height: 1.3; text-align: center; background: var(--creme); color: var(--tinte); border: 4px solid var(--holz); pointer-events: none; }
+/* Laufkreis: ziehen und halten, um frei zu gehen */
+#laufkreis { position: absolute; left: calc(22px + env(safe-area-inset-left)); bottom: calc(var(--karte, 0px) + 22px); width: 128px; height: 128px; border-radius: 50%; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: grab;
+  background: rgba(31, 93, 102, .62); border: 4px solid var(--creme); box-shadow: 0 0 0 3px var(--holz); }
+#laufkreis[hidden] { display: none; }
+#laufkreis::before { content: ""; position: absolute; inset: 5px; opacity: .95; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M42 14l8-8 8 8M42 86l8 8 8-8M14 42l-8 8 8 8M86 42l8 8-8 8' fill='none' stroke='%23FBF0DA' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+#laufkreis i { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: var(--gold); border: 4px solid var(--holz); box-sizing: border-box; pointer-events: none; }
+#laufkreis.winkt { animation: laufkreis 1.1s ease-in-out; }
+@keyframes laufkreis { 25%, 75% { box-shadow: 0 0 0 12px var(--gold); } 50% { box-shadow: 0 0 0 3px var(--holz); } }
+body.film #laufkreis { visibility: hidden; }
 #zeile.winkt { animation: winken .7s; }
 @keyframes winken { 30%, 70% { background: var(--gold); } }
 
 /* Fensterläden zwischen Moschee und Kirche */
 #kirchen-laeden { position: absolute; inset: 0; perspective: 1500px; z-index: 1; overflow: hidden; }
-#kirchen-laeden .fluegel { position: absolute; top: 0; bottom: 0; width: 50.1%; background: #8a4d29; box-shadow: inset 0 0 0 16px #6b3a1d, inset 0 0 0 20px #c98b50; transition: transform .85s var(--ruhig); }
+#kirchen-laeden .fluegel { position: absolute; top: 0; bottom: 0; width: 50.1%; background: #8a4d29; box-shadow: inset 0 0 0 16px #6b3a1d, inset 0 0 0 20px #c98b50; transition: transform 1.2s var(--ruhig); }
 #kirchen-laeden .links { left: 0; transform-origin: 0 50%; transform: rotateY(96deg); }
 #kirchen-laeden .rechts { right: 0; transform-origin: 100% 50%; transform: rotateY(-96deg); }
 #kirchen-laeden.zu .fluegel { transform: none; }

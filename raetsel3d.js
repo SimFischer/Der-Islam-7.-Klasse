@@ -18,7 +18,6 @@ const lage = (neig = 0, gier = 0, roll = 0) => new T.Quaternion().setFromEuler(n
 
 export function raetselBauen(k3) {
   const { welt, app, hof, innen, kirche, D, weg, ziel } = k3, I = app.T, warte = app.warte, bau = app.bau;
-  const langsam = ms => app.ruhig.matches ? 200 : ms;
   const kurz = ms => k3.warte(ms);              // false, wenn das Rätsel inzwischen verlassen wurde
 
   /* ================= Werkzeug ================= */
@@ -74,7 +73,7 @@ export function raetselBauen(k3) {
         welt.sperren(false);
         if (drin === noetig) fertig();
       } else {
-        falsch(t, t.hilfe); await warte(langsam(650)); await heim(t);
+        falsch(t, { ...t.hilfe, platz: p.i }); await warte(650); await heim(t);
         welt.sperren(false);
       }
     } });
@@ -139,8 +138,8 @@ export function raetselBauen(k3) {
       /* Das Bild erscheint groß vor dem Regal und sinkt dann in den Buchrücken. */
       const [kx, kr] = t.netz.userData.kreis, ziel = t.netz.position.clone().add(V(kx, 0, tief / 2 + .035).applyQuaternion(q)), vorn = t.netz.position.clone().add(V(0, .06, .62).applyQuaternion(q)), m = stelle(bildMedaille(t.bild), szene, vorn.toArray(), q);
       m.renderOrder = 6; funken(szene, vorn, 14); if (t.marke) t.marke.remove();
-      await welt.ablauf(langsam(520), (_, a) => { const r = 1 - a; m.scale.setScalar(Math.max(.001, .27 * (1 - 2.2 * r ** 3 + 1.2 * r * r))); }); await warte(langsam(520));
-      await welt.ablauf(langsam(520), a => { m.position.lerpVectors(vorn, ziel, a); m.scale.setScalar(.27 + (kr - .27) * a); }); t.netz.userData.zeigen(t.bild); entsorgen(m); welt.neu();
+      await welt.ablauf(520, (_, a) => { const r = 1 - a; m.scale.setScalar(Math.max(.001, .27 * (1 - 2.2 * r ** 3 + 1.2 * r * r))); }); await warte(520);
+      await welt.ablauf(520, a => { m.position.lerpVectors(vorn, ziel, a); m.scale.setScalar(.27 + (kr - .27) * a); }); t.netz.userData.zeigen(t.bild); entsorgen(m); welt.neu();
     }, fertig: () => spiel.geloest(daten.erklaerung) });
     fahre(blick);
   }
@@ -156,15 +155,15 @@ export function raetselBauen(k3) {
       return { netz, nr: i, gross: .26, seite: .18 };
     });
     const falsch = app.hilfe(daten, spiel, () => daten.antworten.forEach((a, i) => { if (a.richtig) teile[i].marke = schild(I.hilfe.loesung, ueber(teile[i].netz, .25), "ding-name zeigen"); }));
-    ablegen({ teile, noetig: 1, passt: t => daten.antworten[t.nr].richtig, falsch,
+    ablegen({ teile, noetig: 1, passt: t => daten.antworten[t.nr].richtig, falsch: t => falsch(daten.antworten[t.nr].tipp),
       plaetze: [{ box: [[-1.1, .9, -.2], [1.1, 3.3, .1]], wo: () => ({ ort: V(0, 1.85, -.08), q: lage() }) }],
       fertig: async () => {
         /* Friede sei mit euch: Das Muster leuchtet auf, die Tür geht einen Spalt auf, Licht fällt in den Hof. */
         welt.sperren(true); const t = teile.find(a => a.fest); teile.forEach(a => { if (!a.fest) a.netz.visible = false; }); hof.staender.visible = false;
         const staub = new Kleinwelt(); let hell = 0; staub.lichter(46, (i, z) => { const a = (z * .07 + i * .618) % 1, u = Math.sin(i * 12.9) * .5; return [u * (.5 + 3 * a), .25 + 1.9 * ((i * .37) % 1) + .15 * Math.sin(z + i), -.1 + a * 3.6, .05 + .03 * Math.sin(i), hell * Math.sin(a * Math.PI) * .7]; }, ["#ffd27a", "#fff0c4", "#ffb648"]); beleben(staub, hof.szene, [0, 0, 0]);
-        await welt.ablauf(langsam(1500), (_, a) => hof.sternlicht(a * 1.05)); await warte(langsam(500));
-        await welt.ablauf(langsam(600), a => { t.netz.scale.setScalar(Math.max(.001, 1 - a)); t.netz.position.z = -.08 + .5 * a; }); t.netz.visible = false; funken(hof.szene, V(0, 1.85, .45), 26);
-        await welt.ablauf(langsam(2300), a => { hell = a; hof.tuerlicht(a, 1); welt.tuer(.4 * a); });
+        await welt.ablauf(1500, (_, a) => hof.sternlicht(a * 1.05)); await warte(500);
+        await welt.ablauf(600, a => { t.netz.scale.setScalar(Math.max(.001, 1 - a)); t.netz.position.z = -.08 + .5 * a; }); t.netz.visible = false; funken(hof.szene, V(0, 1.85, .45), 26);
+        await welt.ablauf(2300, a => { hell = a; hof.tuerlicht(a, 1); welt.tuer(.4 * a); });
         welt.sperren(false); spiel.geloest(daten.erklaerung);
       } });
 
@@ -234,10 +233,10 @@ export function raetselBauen(k3) {
       let gut = 0;
       for (; gut < 4 && folge[gut] === gut; gut++) {
         const s = strahl[gut], nr = gut; s.visible = true;
-        await welt.ablauf(langsam(650), t => { s.scale.y = Math.max(.02, Math.min(1, t * 2)); strom[nr] = t; }); funken(hof.szene, plaetze[nr].ort.clone().add(V(.15, 0, 0)), 10);
+        await welt.ablauf(650, t => { s.scale.y = Math.max(.02, Math.min(1, t * 2)); strom[nr] = t; }); funken(hof.szene, plaetze[nr].ort.clone().add(V(.15, 0, 0)), 10);
       }
       if (gut === 4) { ordnung.fertig = true; teile.forEach(t => { if (t.marke) t.marke.hidden = true; }); spiel.geloest(daten.erklaerung); }
-      else { await warte(langsam(700)); strahl.forEach(n => { n.visible = false; }); strom.fill(0); welt.neu(); falsch(); }
+      else { await warte(700); strahl.forEach(n => { n.visible = false; }); strom.fill(0); welt.neu(); falsch(FEHLER.reihenfolge(daten, folge)); }
       welt.sperren(false);
     });
     fahre("waschen");
@@ -252,15 +251,15 @@ export function raetselBauen(k3) {
     const feld = bau("div", { class: "an-kasse" }); document.getElementById("an-dingen").append(feld); weg(welt.haften(feld, () => V(2.5, .82, .82)));
     RAETSEL.schloss(daten, feld, { ...spiel, async geloest() {
       welt.sperren(true);
-      await welt.ablauf(langsam(700), t => { hof.deckel.rotation.x = -1.15 * t; });
+      await welt.ablauf(700, t => { hof.deckel.rotation.x = -1.15 * t; });
       /* Genau eine von vierzig Münzen fliegt, mit einem Schweif aus Licht. Danach steht auf der Kasse, wofür sie da ist. */
       const a = V(...MUENZE), b = V(2.5, .95, .6), auf = a.clone().add(V(0, .42, .25)), ort = (t, z) => z.copy(a).lerp(b, t).setY(a.y + (b.y - a.y) * t + Math.sin(t * Math.PI) * .75).addScaledVector(V(0, .42, .25), (1 - t) ** 2), p = V();
       let lauf = 0, an = 0; const schweif = new Kleinwelt(); schweif.lichter(34, (i, z) => { if (i > 32) return [m.position.x, m.position.y, m.position.z, .55, an * .55]; ort(Math.max(0, lauf - i * .011), p); return [p.x + .012 * Math.sin(i * 7 + z * 9), p.y + .012 * Math.cos(i * 5 + z * 8), p.z, .085 * (1 - i / 36), lauf - i * .011 > 0 ? an * (1 - i / 33) : 0]; }, ["#ffd36e", "#fff0c4", "#ffb648"]); beleben(schweif, hof.szene, [0, 0, 0]);
-      await welt.ablauf(langsam(900), t => { an = t; m.position.lerpVectors(a, auf, t); m.rotation.x = 1.35 * t; m.rotation.y = t * 6.28; m.scale.setScalar(1 + .7 * t); });
-      await welt.ablauf(langsam(1700), t => { lauf = t; ort(t, m.position); m.rotation.x = 1.35 + t * 11; m.scale.setScalar(1.7 - .7 * t); });
+      await welt.ablauf(900, t => { an = t; m.position.lerpVectors(a, auf, t); m.rotation.x = 1.35 * t; m.rotation.y = t * 6.28; m.scale.setScalar(1 + .7 * t); });
+      await welt.ablauf(1700, t => { lauf = t; ort(t, m.position); m.rotation.x = 1.35 + t * 11; m.scale.setScalar(1.7 - .7 * t); });
       m.visible = false; m.rotation.set(0, 0, 0); m.scale.setScalar(1); an = 0; funken(hof.szene, V(2.5, 1.12, .7), 24);
-      await welt.ablauf(langsam(600), t => { hof.deckel.rotation.x = -1.15 * (1 - t); });
-      const g = beleben(GABEN(), hof.szene, [2.5, 1.156, .6]); funken(hof.szene, V(2.5, 1.3, .7), 14); await welt.ablauf(langsam(700), (_, t) => { const r = 1 - t; g.g.scale.setScalar(Math.max(.001, 1.05 * (1 - 2.2 * r ** 3 + 1.2 * r * r))); kraft(g, t); });
+      await welt.ablauf(600, t => { hof.deckel.rotation.x = -1.15 * (1 - t); });
+      const g = beleben(GABEN(), hof.szene, [2.5, 1.156, .6]); funken(hof.szene, V(2.5, 1.3, .7), 14); await welt.ablauf(700, (_, t) => { const r = 1 - t; g.g.scale.setScalar(Math.max(.001, 1.05 * (1 - 2.2 * r ** 3 + 1.2 * r * r))); kraft(g, t); });
       welt.sperren(false); spiel.geloest(daten.erklaerung3d);
     } });
     fahre("kasse");
@@ -287,13 +286,13 @@ export function raetselBauen(k3) {
         /* Von unten nach oben wird aus rohem Stein eine Säule mit eigenem Muster, dann wächst ihr Sinnbild heraus. */
         const roh = saeule[p.i], [bild, farbe] = SAEULEN[t.nr], neu = beleben(prachtsaeule(1.55, .125, farbe), szene, [X(p.i), .2, z]), a = neu.stoff.uniforms, b = roh.stoff.uniforms, von = dach.rotation.z, nach = .07 * (1 - menge / 5), y = dach.position.y, hoch = 1.55 / 2.6;
         a.seite.value = 1; a.schnitt.value = -1;
-        await welt.ablauf(langsam(1500), q => { a.schnitt.value = b.schnitt.value = -.03 + (hoch + .06) * q; dach.rotation.z = von + (nach - von) * q; dach.position.y = y + .016 * q; });
+        await welt.ablauf(1500, q => { a.schnitt.value = b.schnitt.value = -.03 + (hoch + .06) * q; dach.rotation.z = von + (nach - von) * q; dach.position.y = y + .016 * q; });
         a.schnitt.value = 99; roh.g.visible = false;
         const s = beleben(SINNBILD[bild](), szene, [X(p.i), 1.13, z + .24]); funken(szene, V(X(p.i), 1.35, z + .3), 18);
-        welt.ablauf(langsam(700), (_, q) => { const r = 1 - q; s.g.scale.setScalar(Math.max(.001, .92 * (1 - 2.2 * r ** 3 + 1.2 * r * r))); s.g.rotation.y = r * 3; });
-        if (menge < 5) await welt.ablauf(langsam(600), q => kraft(lampen[menge - 1], q));
+        welt.ablauf(700, (_, q) => { const r = 1 - q; s.g.scale.setScalar(Math.max(.001, .92 * (1 - 2.2 * r ** 3 + 1.2 * r * r))); s.g.rotation.y = r * 3; });
+        if (menge < 5) await welt.ablauf(600, q => kraft(lampen[menge - 1], q));
       },
-      fertig: async () => { const w = dachwelt; funken(szene, V(ort[0], 2.6, z + .3), 34); const { kamera: [a, b, c], blick } = BLICKE.saeulen; welt.fahren([a, b + .25, c + 1.5], [blick[0], blick[1] + .3, blick[2]]); welt.ablauf(langsam(1800), q => kraft(w, q)); spiel.geloest(daten.erklaerung); } });
+      fertig: async () => { const w = dachwelt; funken(szene, V(ort[0], 2.6, z + .3), 34); const { kamera: [a, b, c], blick } = BLICKE.saeulen; welt.fahren([a, b + .25, c + 1.5], [blick[0], blick[1] + .3, blick[2]]); welt.ablauf(1800, q => kraft(w, q)); spiel.geloest(daten.erklaerung); } });
     fahre("saeulen");
   }
 
@@ -342,7 +341,7 @@ export function raetselBauen(k3) {
     });
     spiel.knopf(I.hilfe.pruefen, () => {
       if (gesetzt.includes(null)) return spiel.hinweis([["", I.hilfe.unvollstaendig]]);
-      if (gesetzt.every((g, i) => g === daten.zeiten[daten.marken[i].richtig])) { fertig = true; spiel.geloest(daten.erklaerung); } else falsch();
+      if (gesetzt.every((g, i) => g === daten.zeiten[daten.marken[i].richtig])) { fertig = true; spiel.geloest(daten.erklaerung); } else falsch(FEHLER.himmel(daten, gesetzt));
     });
     welt.sonnenbahn(true); weg(() => welt.sonnenbahn(false)); setzen(welt.zeit, true);
     const [bx, bz] = richtung(sonnenGrad(Math.max(6, Math.min(18, welt.zeit)))); welt.fahren([-2, 1.6, 10], [-2 + bx * 5, 3, 10 + bz * 5]);
@@ -364,12 +363,12 @@ export function raetselBauen(k3) {
     /* Nach der Lösung geht die Sonne unter, die Laternen gehen an, und für alle ist gedeckt. */
     const fastenbrechen = async () => {
       const essen = beleben(abendtafel(), szene, [ort[0], .766, ort[2]]), f = essen.g.scale.x; essen.g.visible = false;
-      gegen.forEach(g => { if (g.el) g.el.hidden = true; welt.ablauf(langsam(500), t => g.karte.scale.setScalar(Math.max(.001, 1 - t))); if (!an[g.i]) welt.gleiten(g.teller, g.platz, lage(), 900); });
-      uhr(18.9, false, langsam(3200)); await welt.ablauf(langsam(1500), () => {});
+      gegen.forEach(g => { if (g.el) g.el.hidden = true; welt.ablauf(500, t => g.karte.scale.setScalar(Math.max(.001, 1 - t))); if (!an[g.i]) welt.gleiten(g.teller, g.platz, lage(), 900); });
+      uhr(18.9, false, 3200); await welt.ablauf(1500, () => {});
       if (!essen.g.parent) return;
-      essen.g.visible = true; welt.ablauf(langsam(900), (_, t) => { const r = 1 - t; essen.g.scale.set(f, f * Math.max(.001, 1 - 2.2 * r ** 3 + 1.2 * r * r), f); });
-      lichter.forEach((l, i) => welt.ablauf(langsam(1400 + i * 500), t => kraft(l, t))); welt.ablauf(langsam(2200), t => kraft(essen, t));
-      const schein = new Kleinwelt(); schein.lichter(4, (i, t, k) => [[-1.35, -.45, .45, 1.35][i], .22, [-.05, .2, .2, -.05][i], 1.7 + .05 * Math.sin(t * 5 + i * 2), .34 * k], "#ff9a3c"); schein.g.traverse(n => { if (n.material) { const u = n.material.uniforms; n.material = n.material.clone(); Object.assign(n.material, { uniforms: u, depthTest: false }); n.material.userData.eigen = true; } }); beleben(schein, szene, [ort[0], .77, ort[2]]); welt.ablauf(langsam(2200), t => kraft(schein, t)); funken(szene, V(ort[0], .95, ort[2] - .1), 26);
+      essen.g.visible = true; welt.ablauf(900, (_, t) => { const r = 1 - t; essen.g.scale.set(f, f * Math.max(.001, 1 - 2.2 * r ** 3 + 1.2 * r * r), f); });
+      lichter.forEach((l, i) => welt.ablauf(1400 + i * 500, t => kraft(l, t))); welt.ablauf(2200, t => kraft(essen, t));
+      const schein = new Kleinwelt(); schein.lichter(4, (i, t, k) => [[-1.35, -.45, .45, 1.35][i], .22, [-.05, .2, .2, -.05][i], 1.7 + .05 * Math.sin(t * 5 + i * 2), .34 * k], "#ff9a3c"); schein.g.traverse(n => { if (n.material) { const u = n.material.uniforms; n.material = n.material.clone(); Object.assign(n.material, { uniforms: u, depthTest: false }); n.material.userData.eigen = true; } }); beleben(schein, szene, [ort[0], .77, ort[2]]); welt.ablauf(2200, t => kraft(schein, t)); funken(szene, V(ort[0], .95, ort[2] - .1), 26);
     };
     const gegen = daten.antworten.map((a, i) => {
       const x = ort[0] + (i % 3 - 1) * 1.02, z = ort[2] + (i < 3 ? -.82 : .16), karte = stelle(tafel(a.text, .92, .24, { schrift: .1 }), szene, [x, .87, z], lage(-.35, 0));
@@ -384,7 +383,7 @@ export function raetselBauen(k3) {
       if (!g.el) g.el = schild(r ? daten.urteilRichtig : daten.urteilFalsch, ueber(g.karte, .16), "ding-name zeigen");
       return true;
     });
-    spiel.knopf(I.hilfe.pruefen, () => { if (an.every((w, i) => w === !!daten.antworten[i].richtig)) { fertig = true; fastenbrechen(); spiel.geloest(daten.erklaerung3d); } else falsch(); });
+    spiel.knopf(I.hilfe.pruefen, () => { if (an.every((w, i) => w === !!daten.antworten[i].richtig)) { fertig = true; fastenbrechen(); spiel.geloest(daten.erklaerung3d); } else falsch(FEHLER.mehrfach(daten, an)); });
     fahre("tisch");
   }
 
@@ -414,11 +413,11 @@ export function raetselBauen(k3) {
     spiel.knopf(I.hilfe.pruefen, async () => {
       if (fertig || welt.gesperrt) return;
       if (!amTeppich) { amTeppich = true; karteKnopf.textContent = daten.zurKarte; ortsnamen.forEach(el => { el.hidden = true; }); await fahre("teppich"); return; }
-      const g = grad(); if (g < daten.von || g > daten.bis) return falsch();
+      const g = grad(); if (g < daten.von || g > daten.bis) return falsch(FEHLER.kompass(daten, g));
       fertig = true; zeile.remove(); welt.sperren(true);
-      const a = Math.atan2(Math.sin(t.rotation.y), Math.cos(t.rotation.y)); await welt.ablauf(langsam(500), q => { t.rotation.y = a * (1 - q); });
+      const a = Math.atan2(Math.sin(t.rotation.y), Math.cos(t.rotation.y)); await welt.ablauf(500, q => { t.rotation.y = a * (1 - q); });
       welt.sperren(false);
-      const l = linie(6.3), w = new Kleinwelt(); w.lichter(40, (i, t, k) => { const a = (t * .16 + i / 40) % 1; return [.09 * Math.sin(i * 2.4 + a * 5), .05 + .1 * Math.abs(Math.sin(i * 1.7)), -6.9 - a * 6.2, .07 + .05 * Math.sin(i), Math.sin(a * Math.PI) * k]; }, ["#ffd36e", "#fff0c8"]); beleben(w, innen.szene, [0, 0, 0]); welt.ablauf(langsam(2500), q => kraft(w, q)); welt.fahren([0, 2.1, -3.2], [0, .9, -14]); await welt.ablauf(langsam(1800), q => { l.scale.z = Math.max(.01, q); });
+      const l = linie(6.3), w = new Kleinwelt(); w.lichter(40, (i, t, k) => { const a = (t * .16 + i / 40) % 1; return [.09 * Math.sin(i * 2.4 + a * 5), .05 + .1 * Math.abs(Math.sin(i * 1.7)), -6.9 - a * 6.2, .07 + .05 * Math.sin(i), Math.sin(a * Math.PI) * k]; }, ["#ffd36e", "#fff0c8"]); beleben(w, innen.szene, [0, 0, 0]); welt.ablauf(2500, q => kraft(w, q)); welt.fahren([0, 2.1, -3.2], [0, .9, -14]); await welt.ablauf(1800, q => { l.scale.z = Math.max(.01, q); });
       spiel.geloest(daten.erklaerung3d);
     });
     fahre("teppich");
@@ -446,7 +445,7 @@ export function raetselBauen(k3) {
       if (i !== f.richtig) {
         fehler++; const z0 = z(i); welt.ablauf(500, (q, t) => { p.netz.position.z = z0 + Math.sin((t === undefined ? q : t) * Math.PI * 4) * .05 * (1 - q); });
         if (fehler > 1) kugeln[f.richtig].el.classList.add("zeigen");
-        return spiel.hinweis([["", H.falsch], [H.tipp, f.tipp]]);
+        return spiel.hinweis([["", H.falsch], [`„${daten.antworten[i]}“`, daten.antwortTipps[i]], [H.tipp, f.tipp]]);
       }
       wartet = true; p.fest = true; p.el.classList.remove("zeigen"); fehler = 0;
       const t = (nr * 10 + 5) / 40;
@@ -470,7 +469,7 @@ export function raetselBauen(k3) {
     const hilfe = k3.suchhilfe(() => fertig ? [] : da.filter(d => d.a.richtig).map(d => d.n.position));
     da.forEach(d => ziel({ art: "knopf", get box() { return kasten(d.n); }, aktiv: () => !fertig && k3.suchtGerade(), tun: async () => {
       if (welt.k.ort.distanceTo(d.n.position) > 6.6) return spiel.hinweis([["", D.naeher]]);
-      if (!d.a.richtig) { const r = new T.Quaternion(), achse = V(0, 0, 1); welt.ablauf(600, q => { d.n.quaternion.copy(d.fest).multiply(r.setFromAxisAngle(achse, Math.sin(q * Math.PI * 4) * .06 * (1 - q))); }); return falsch(); }
+      if (!d.a.richtig) { const r = new T.Quaternion(), achse = V(0, 0, 1); welt.ablauf(600, q => { d.n.quaternion.copy(d.fest).multiply(r.setFromAxisAngle(achse, Math.sin(q * Math.PI * 4) * .06 * (1 - q))); }); return falsch(d.a.tipp); }
       fertig = true; hilfe.gefunden(); k3.suchen(false); if (d.el) d.el.hidden = true;
       await welt.gleiten(d.n, vorAugen(1.6), welt.kamera.quaternion.clone(), 1000);
       spiel.geloest(daten.erklaerung);
@@ -541,7 +540,7 @@ export function raetselBauen(k3) {
       for (let i = 0; i < n; i++) {
         if (!await kurz(i ? 90 : 350) || !scheiben[i].parent) return;
         const w = modelle[i](), g = w.g; w.bild(6); g.scale.setScalar(.001); scheiben[i].add(g); welten[i] = w; if (paare[i].fertig) w.kraft = 1;
-        welt.ablauf(langsam(750), (_, t) => { const q = 1 - t; g.scale.setScalar(Math.max(.001, 1 + 2.2 * -(q ** 3) + 1.2 * q * q)); });
+        welt.ablauf(750, (_, t) => { const q = 1 - t; g.scale.setScalar(Math.max(.001, 1 + 2.2 * -(q ** 3) + 1.2 * q * q)); });
       }
     })();
     /* Zu Beginn drehen sich alle kurz und zeigen so, dass man sie drehen kann. */
@@ -554,7 +553,7 @@ export function raetselBauen(k3) {
       return { i, einzeln: true, box: [box.min.toArray(), box.max.toArray()], wo: () => ({ ort: punkt(X(i), Y.platz, .13), q }) };
     });
     ablegen({ teile, plaetze, passt: (t, p) => t.nr === p.i, falsch,
-      beiPassend: async (t, p) => { const g = scheiben[p.i], a = g.rotation.y, ziel = winkel + Math.PI * 2 * Math.ceil((a - winkel) / Math.PI / 2 + .3); funken(szene, punkt(X(p.i), oben + .4, -.2)); if (!welten[p.i]) paare[p.i].fertig = true; await welt.ablauf(langsam(1300), x => { g.rotation.y = a + (ziel - a) * x; if (welten[p.i]) kraft(welten[p.i], x); }); },
+      beiPassend: async (t, p) => { const g = scheiben[p.i], a = g.rotation.y, ziel = winkel + Math.PI * 2 * Math.ceil((a - winkel) / Math.PI / 2 + .3); funken(szene, punkt(X(p.i), oben + .4, -.2)); if (!welten[p.i]) paare[p.i].fertig = true; await welt.ablauf(1300, x => { g.rotation.y = a + (ziel - a) * x; if (welten[p.i]) kraft(welten[p.i], x); }); },
       fertig: () => spiel.geloest(daten.erklaerung) });
     fahre(blick);
   }
@@ -595,7 +594,7 @@ export function raetselBauen(k3) {
     const falsch = app.hilfeEinzeln(daten, spiel, t => { if (!t.marke) t.marke = schild(daten.spalten[t.spalte], ueber(t.netz, h * .5), "ding-name zeigen"); });
     ablegen({ teile, falsch, passt: (t, p) => t.spalte === p.i,
       plaetze: [0, 1].map(i => { const x = ort[0] + (i ? L : -L); return { i, box: [[x - .7, .8, ort[2] - .4], [x + .7, 2.2, ort[2] + .2]], wo: () => ({ ort: stand(i, liegt[i].length), q: lage() }) }; }),
-      beiPassend: async (t, p) => { liegt[p.i].push(t); ruhig = false; const a = kipp, z = (liegt[1].length - liegt[0].length) * .055; funken(szene, t.netz.position, 10); await welt.ablauf(langsam(1100), (_, x) => stellen(a + (z - a) * (1 - Math.cos(x * 11) * Math.exp(-x * 4.2)) + (x === 1 ? (z - a) * Math.cos(11) * Math.exp(-4.2) : 0))); soll = z; ruhig = true; },
+      beiPassend: async (t, p) => { liegt[p.i].push(t); ruhig = false; const a = kipp, z = (liegt[1].length - liegt[0].length) * .055; funken(szene, t.netz.position, 10); await welt.ablauf(1100, (_, x) => stellen(a + (z - a) * (1 - Math.cos(x * 11) * Math.exp(-x * 4.2)) + (x === 1 ? (z - a) * Math.cos(11) * Math.exp(-4.2) : 0))); soll = z; ruhig = true; },
       fertig: () => { funken(szene, V(ort[0], hoch + .2, ort[2]), 30); spiel.geloest(daten.erklaerung3d); } });
     fahre("rollen");
   }
@@ -618,7 +617,7 @@ export function raetselBauen(k3) {
     const falsch = app.hilfeEinzeln(daten, spiel, t => { if (!t.marke) t.marke = schild(daten.spalten[t.spalte], ueber(t.netz, h * .5), "ding-name zeigen"); });
     ablegen({ teile, falsch, passt: (t, p) => t.spalte === p.i,
       plaetze: daten.spalten.map((_, i) => ({ i, box: [[ort[0] + X(i) - .62, 1, ort[2] - .15], [ort[0] + X(i) + .62, 2.6, ort[2] + .15]], wo() { return { ort: V(ort[0] + X(i), yKette(this.menge || 0), ort[2]), q: lage() }; } })),
-      beiPassend: async (t, p) => { const a = (p.menge - 1) / 3; funken(szene, V(ort[0] + X(p.i), 2.2, ort[2] + .2), 10); await welt.ablauf(langsam(700), x => lampen[p.i].hell(a + x / 3)); },
+      beiPassend: async (t, p) => { const a = (p.menge - 1) / 3; funken(szene, V(ort[0] + X(p.i), 2.2, ort[2] + .2), 10); await welt.ablauf(700, x => lampen[p.i].hell(a + x / 3)); },
       fertig: () => spiel.geloest(daten.erklaerung) });
     fahre("gruppen");
   }
@@ -629,7 +628,7 @@ export function raetselBauen(k3) {
     const vorher = schein.visible, uebrig = [innen.gebetsteppich, ...hof.fluegel]; schein.visible = false; uebrig.forEach(n => { n.visible = false; }); weg(() => { schein.visible = vorher; uebrig.forEach(n => { n.visible = true; }); });
     [lichtBild(["#3f5fae", "#6c4a9c", "#2f7fa8", "#8a5aa8"], "#e6e9ff", false), lichtBild(["#e0a23a", "#f0bf55", "#cf8a2c", "#f3cd74"], "#fff3cf", true)].forEach((bild, i) => {
       const n = stelle(new T.Mesh(new T.CircleGeometry(R, 72), farbig("#fff", { map: bild, transparent: true, opacity: 0, depthWrite: false })), szene, [i ? M : -M, .04 + i * .004, Z], lage(-W, 0)); n.renderOrder = 2 + i;
-      warte(500 + i * 700).then(() => { if (n.parent) welt.ablauf(langsam(1200), t => { n.material.opacity = .74 * t; n.scale.setScalar(.6 + .4 * t); }); });
+      warte(500 + i * 700).then(() => { if (n.parent) welt.ablauf(1200, t => { n.material.opacity = .74 * t; n.scale.setScalar(.6 + .4 * t); }); });
     });
     daten.spalten.forEach((t, i) => stelle(tafel(t, 1.12, .27, { grund: "#1f5d66", tinte: "#fbf0da", rand: "#f4b557", holz: false, schrift: .16 }), szene, [XS[i] * 1.02, .16, Z - (i === 1 ? 1.62 : 1.42)], lage(-.75, 0)));
     const reihen = daten.spalten.map((_, i) => daten.karten.filter(k => k.spalte === i).length);
@@ -665,7 +664,7 @@ export function raetselBauen(k3) {
     spiel.knopf(I.hilfe.pruefen, async () => {
       if (welt.gesperrt || ordnung.fertig) return;
       if (!ordnung.voll()) return spiel.hinweis([["", D.fehltNoch]]);
-      if (ordnung.folge().some((t, i) => teile[t].nr !== i)) return falsch();
+      if (ordnung.folge().some((t, i) => teile[t].nr !== i)) return falsch(FEHLER.reihenfolge(daten, ordnung.folge().map(t => teile[t].nr)));
       ordnung.fertig = true; welt.sperren(true); teile.forEach(t => { if (t.marke) t.marke.hidden = true; });
       /* Stufe für Stufe erscheint ein kleines Bild. Ein Lichtband wandert mit nach oben. */
       const orte = plaetze.map(p => V(X - .12, p.ort.y - h / 2 + .012, p.ort.z + .655)), band = new Kleinwelt(), kurve = new T.CatmullRomCurve3(orte.map(o => o.clone().add(V(-.19, -.01, 0)))); let weit = 0, nah = -1;
@@ -677,8 +676,8 @@ export function raetselBauen(k3) {
         moebel(szene, [x, y, z], -W, s => { s.dazu(drechsel([[0, -.012], [.166, -.012], [.177, -.006], [.177, 0], [0, 0]], 40), "holz", { farbe: "#7a4526" }); s.dazu(new T.TorusGeometry(.175, .0035, 6, 44), "messing", { farbe: F.gold, dreh: [W, 0, 0] }); for (const v of [-1, 1]) s.dazu(rohr([[v * .07, -.012, .06], [v * .07, -.05, .03], [v * .07, -.1, -.085]], .006, 12, 6), "messing", { farbe: F.gold }); });
         const w = beleben(LEBENSBILDER[i](), szene, [x, y + .001, z], lage(0, -W)); w.g.scale.setScalar(.001);
         schild(daten.teile[i].danach, V(x - .16, y - .055, z), "ding-name zeigen"); funken(szene, V(x - .05, y + .1, z), 12);
-        await welt.ablauf(langsam(750), (_, t) => { const r = 1 - t; w.g.scale.setScalar(Math.max(.001, .5 * (1 - 2.2 * r ** 3 + 1.2 * r * r))); weit = (i + t) / 6; kraft(w, t); });
-        await warte(langsam(500));
+        await welt.ablauf(750, (_, t) => { const r = 1 - t; w.g.scale.setScalar(Math.max(.001, .5 * (1 - 2.2 * r ** 3 + 1.2 * r * r))); weit = (i + t) / 6; kraft(w, t); });
+        await warte(500);
         ziel({ art: "knopf", radius: .16, punkt: () => V(x, y + .07, z), aktiv: () => ordnung.fertig && !welt.gesperrt, tun: () => { nah = nah === i ? -1 : i; if (nah < 0) fahre("kanzel"); else welt.fahren([x - .72, y + .3, z + .02], [x, y + .04, z]); } });
       }
       weit = 1; await fahre("kanzel"); funken(szene, orte[5].clone(), 26);
@@ -704,7 +703,7 @@ export function raetselBauen(k3) {
     alle.forEach(a => ziel({ art: "knopf", radius: .16, punkt: () => a.p, aktiv: () => !a.fest, tun: async () => {
       if (!gewaehlt || gewaehlt.seite === a.seite) return waehle(gewaehlt === a ? null : a);
       const g = gewaehlt; waehle(null);
-      if (g.nr !== a.nr) { const nr = (g.seite ? a : g).nr; return falsch(nr, { name: daten.paare[nr][0], tipp: daten.tippsEinzeln[nr] }); }
+      if (g.nr !== a.nr) { const nr = (g.seite ? g : a).nr; return falsch(nr, { name: daten.paare[nr][1], tipp: daten.tippsEinzeln[nr] }); }
       for (const x of [g, a]) { x.fest = true; x.el.textContent = daten.paare[x.nr][x.seite]; x.el.classList.add("fest"); }
       /* Das Leseband fliegt in einem Bogen zu seinem zweiten Namen. */
       const u = g.seite ? a : g, o = g.seite ? g : a, mitte = u.p.clone().lerp(o.p, .5).add(V(0, .3, .32)), kurve = new T.QuadraticBezierCurve3(u.p.clone().add(V(0, .03, .01)), mitte, o.p.clone().add(V(0, .09, .02))), p = [], uv = [], fa = [], idx = [], n = 60, rand = new T.Color("#ffc44e"), innenF = new T.Color(farben[u.nr]);
@@ -712,7 +711,7 @@ export function raetselBauen(k3) {
       const geo = new T.BufferGeometry(); geo.setAttribute("position", new T.Float32BufferAttribute(p, 3)); geo.setAttribute("uv", new T.Float32BufferAttribute(uv, 2)); geo.setAttribute("farbe", new T.Float32BufferAttribute(fa, 3)); geo.setIndex(idx); geo.computeVertexNormals();
       const band = new Kleinwelt({ sonne: [-.3, .6, .8], sonneF: "#ffe2b0", stark: .9, himmel: "#f0e0c8", boden: "#a07050", hell: .75 }); band.dazu(geo, "#fff", { art: ART.stoff }); const netz = band.netz(); let kopf = 0;
       band.lichter(1, () => { const k = kurve.getPoint(kopf); return [k.x, k.y, k.z + .02, .3, kopf < 1 ? .9 : 0]; }, "#ffd27a"); beleben(band, szene, [0, 0, 0]);
-      welt.ablauf(langsam(1100), t => { kopf = t; netz.geometry.setDrawRange(0, Math.round(t * n) * 18); if (t === 1) funken(szene, o.p, 14); });
+      welt.ablauf(1100, t => { kopf = t; netz.geometry.setDrawRange(0, Math.round(t * n) * 18); if (t === 1) funken(szene, o.p, 14); });
       if (--offen === 0) spiel.geloest(daten.erklaerung);
     } }));
     fahre("namen");
@@ -724,7 +723,7 @@ export function raetselBauen(k3) {
   const buchstabe = i => stelle(tafel(I.stationen[NUMMERN[i]].buchstabe, .46, .46, { grund: "#f4b557", rand: "#7a4526", tinte: "#2e211b", holz: false, schrift: .34 }), innen.szene, [LIEGT[i][0], .05, LIEGT[i][1]], lage(-W + .12, LIEGT[i][2]));
   function ersterBlick(weiter) {
     const daten = FI.raetsel[1], feld = bau("div", {}), spiel = aufgabe(daten, weiter, { feld });
-    RAETSEL.fragen(daten, feld, spiel, "", i => { const n = buchstabe(i), y = n.position.y; welt.ablauf(langsam(900), t => { n.position.y = y + (1 - t) * 1.3; n.scale.setScalar(.3 + .7 * t); }); });
+    RAETSEL.fragen(daten, feld, spiel, "", i => { const n = buchstabe(i), y = n.position.y; welt.ablauf(900, t => { n.position.y = y + (1 - t) * 1.3; n.scale.setScalar(.3 + .7 * t); }); });
     fahre("lichtfleck");
   }
   function wort(weiter) {
@@ -741,7 +740,7 @@ export function raetselBauen(k3) {
       await welt.gleiten(t.netz, platz(frei), q, 500);
       if (!letzter || !teile.every(x => x.feld >= 0)) return;
       if (teile.every(x => x.text === loesung[x.feld])) { fertig = true; soll.forEach(e => { e.hidden = true; }); if (await kurz(500)) spiel.geloest(FI.erklaerung); return; }
-      falsch(); await warte(langsam(600)); teile.forEach(x => { if (x.text !== loesung[x.feld]) { x.feld = -1; heim(x); } });
+      falsch(FEHLER.wort(daten, loesung.map((_, f) => teile.find(x => x.feld === f).text))); await warte(600); teile.forEach(x => { if (x.text !== loesung[x.feld]) { x.feld = -1; heim(x); } });
     } }));
     fahre("lichtfleck");
   }

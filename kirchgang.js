@@ -54,8 +54,8 @@ export function kirchgangBauen(k3) {
     });
     const stellen = () => { sterne.forEach(n => { n.visible = !fertig && Math.hypot(n.position.x - welt.k.ort.x, n.position.z - welt.k.ort.z) > 1.3; }); welt.neu(); };
 
-    spielfeld.boden = p => { if (fertig || !p || Math.hypot(p[0] - welt.k.ort.x, p[1] - welt.k.ort.z) < .3) return false; k3.hingehen(p).then(stellen); return true; };
-    weg(() => { spielfeld.boden = null; });
+    spielfeld.laeuft = () => stellen();
+    weg(() => { spielfeld.laeuft = null; });
 
     const stand = () => menge > 1 ? [["", `${I.raum3d.gefundenZahl} ${gefunden.size} / ${menge}`]] : [];
     const zeigen = name => schild(W.namen[name], dinge[name][0]);
@@ -69,7 +69,7 @@ export function kirchgangBauen(k3) {
       }
       gefunden.add(name); schild(W.namen[name], box);
       if (gefunden.size < menge) return spiel.hinweis([["", W.dinge[name]], ...stand()]);
-      fertig = true; stellen(); spiel.geloest(daten.gefunden);
+      fertig = true; spielfeld.laeuft = null; stellen(); spiel.geloest(daten.gefunden);
       if (menge === 1) { const v = ORTE[nr].vergleich.kirche; await fahrt(v.kamera, v.blick); }
     } });
 
@@ -100,6 +100,6 @@ export function kirchgangBauen(k3) {
     document.getElementById("an-dingen").after(bild); weg(() => bild.remove());
     return () => app.unten(app.vergleichsFrage(nr, weiter), "vergleich");
   }
-  const spielfeld = { suchen, vergleichen, boden: null };
+  const spielfeld = { suchen, vergleichen, laeuft: null };
   return spielfeld;
 }

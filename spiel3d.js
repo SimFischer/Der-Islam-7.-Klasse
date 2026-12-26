@@ -4,7 +4,7 @@ import { weltBauen } from "./welt.js";
 import { raetselBauen } from "./raetsel3d.js";
 import { kirchgangBauen } from "./kirchgang.js";
 import { abspannBauen } from "./abspann.js";
-import { pfad, standplatz, vorbereiten } from "./gehwege.js";
+import { frei, pfad, vorbereiten } from "./gehwege.js";
 export { phase } from "./himmel.js";
 
 export function spielBauen(app) {
@@ -45,39 +45,55 @@ export function spielBauen(app) {
     stand().punkt = p; app.speichern();
     zeigen();
   }
-  /* Tipp auf den Boden: genau dorthin. Gemerkt wird der nächste Stern. */
-  const marke = new welt.T.Mesh(new welt.T.RingGeometry(.15, .22, 32), new welt.T.MeshBasicMaterial({ color: "#ffe39a", transparent: true, opacity: .9, depthWrite: false, toneMapped: false }));
-  marke.rotation.x = -Math.PI / 2; marke.renderOrder = 3;
-  async function hingehen([x, z]) {
-    const szene = welt.wo === "kirche" ? kirche : z > -.3 ? hof : innen;
-    marke.position.set(x, .045, z); szene.szene.add(marke); welt.neu();
-    await fahrt([x, AUGENHOEHE, z]);
-    marke.removeFromParent(); welt.neu();
-  }
   const naechsterStern = () => {
-    const z = k.ort.z, raum = z > .45 ? "hof" : z < -.95 ? "gebetsraum" : "tuer";
+    const z = k.ort.z, raum = sucht ? ORTE[nr].raum : z > .45 ? "hof" : z < -.95 ? "gebetsraum" : "tuer";
     return Object.keys(WEGPUNKTE).filter(p => WEGPUNKTE[p].raum === raum).sort((a, b) => fern(a) - fern(b))[0];
   };
-  function bodenTipp({ auge, richtung }) {
-    if (welt.wo === "kirche") return kirchgang.boden ? kirchgang.boden(standplatz("kirche", auge, richtung)) : false;
-    if (modus !== "gehen" && !sucht) return false;
-    const ziel = standplatz("moschee", auge, richtung, !geloest(1) || sucht);
-    if (!ziel || Math.hypot(ziel[0] - k.ort.x, ziel[1] - k.ort.z) < .3) return false;
-    if (ziel[1] < .45 && k.ort.z > .45 && !alleSchuhe()) { zeile(D.schuhe, "schuhe", true); return true; }
-    gelerntHaben("gehen");
-    if ($("zeile").dataset.art === "schuhe" && alleSchuhe()) zeile("");
-    sterneAus();
-    hingehen(ziel).then(() => { stand().punkt = naechsterStern(); app.speichern(); zeigen(); });
-    return true;
-  }
-  welt.beiBoden = bodenTipp; vorbereiten();
+  /* Laufkreis: frei umhergehen, der Finger gibt Richtung und Tempo vor. Gemerkt wird der nächste Stern. */
+  let gemahnt = 0;
+  welt.laufRegel = {
+    an: () => !welt.hand && (welt.wo === "kirche" ? !!kirchgang.laeuft : welt.wo === "moschee" && (modus === "gehen" || sucht)),
+    darf(x, z) {
+      if (welt.wo === "kirche") return frei("kirche", x, z, false, .38);
+      if (geloest(1) && !sucht && !alleSchuhe() && k.ort.z > .4 && z < .75 && Math.abs(x) < .9) {
+        if (performance.now() - gemahnt > 2500) { gemahnt = performance.now(); zeile(D.schuhe, "schuhe", true); }
+        return false;
+      }
+      return frei("moschee", x, z, !geloest(1) || sucht, .38);
+    },
+    weiter(angehalten) {
+      if (welt.wo === "kirche") return kirchgang.laeuft();
+      gelerntHaben("gehen");
+      if ($("zeile").dataset.art === "schuhe" && alleSchuhe()) zeile("");
+      const p = naechsterStern();
+      if (p !== stand().punkt || angehalten) { stand().punkt = p; zeigen(); } else sterneStellen();
+      if (angehalten) app.speichern();
+    }
+  };
+  const laufkreis = $("laufkreis"), knubbel = laufkreis.firstElementChild;
+  let finger = null;
+  const lenken = e => {
+    const r = laufkreis.getBoundingClientRect(), weit = r.width * .36; let x = (e.clientX - r.left - r.width / 2) / weit, y = (e.clientY - r.top - r.height / 2) / weit;
+    const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; }
+    knubbel.style.transform = `translate(${x * weit}px, ${y * weit}px)`;
+    if (l < .18) welt.stab(0, 0); else welt.stab(x, -y);
+  };
+  const halten = () => { finger = null; knubbel.style.transform = ""; welt.stab(0, 0); };
+  laufkreis.addEventListener("pointerdown", e => { e.preventDefault(); finger = e.pointerId; try { laufkreis.setPointerCapture(finger); } catch (f) { /* geht auch ohne */ } lenken(e); });
+  laufkreis.addEventListener("pointermove", e => { if (e.pointerId === finger) lenken(e); });
+  for (const n of ["pointerup", "pointercancel", "lostpointercapture"]) laufkreis.addEventListener(n, e => { if (e.pointerId === finger) halten(); });
+  welt.beiStab = da => { laufkreis.hidden = !da; if (!da) halten(); };
+  /* Wer auf den leeren Boden tippt, sieht, womit man geht. */
+  welt.beiBoden = () => { if (laufkreis.hidden) return; laufkreis.classList.remove("winkt"); laufkreis.getBoundingClientRect(); laufkreis.classList.add("winkt"); };
+  vorbereiten();
   const sterneAus = () => { for (const n of Object.values(welt.wege)) n.visible = false; for (const s of Object.values(welt.scheine)) s.visible = false; welt.neu(); };
 
+  const sterneStellen = () => { for (const [p, n] of Object.entries(welt.wege)) n.visible = (modus === "gehen" || sucht) && erreichbar(p); };
   /* Stellt alles so hin, wie es zum Spielstand passt. */
   function zeigen() {
-    const frei = modus === "gehen";
-    for (const [p, n] of Object.entries(welt.wege)) n.visible = (frei || sucht) && erreichbar(p);
-    for (const [n, s] of Object.entries(welt.scheine)) s.visible = frei && !geloest(Number(n)) && raumDa(ORTE[n].raum);
+    const geht = modus === "gehen";
+    sterneStellen();
+    for (const [n, s] of Object.entries(welt.scheine)) s.visible = geht && !geloest(Number(n)) && raumDa(ORTE[n].raum);
     if (!sortiert) for (const [name, d] of Object.entries(DINGE)) {
       if (welt.hand && welt.hand.netz === d.netz) continue;
       const weg = d.schuh === undefined ? geloest(1) || alleSchuhe() : schuheDrin(d.schuh), l = weg ? d.ende : d.anfang;
@@ -159,7 +175,7 @@ export function spielBauen(app) {
     return { gefunden() { zeit = 0; aus(); } };
   }
   const k3 = {
-    welt, app, hof, innen, kirche, D, DINGE, weg, aufraeumen, suchhilfe, fahrt, hingehen,
+    welt, app, hof, innen, kirche, D, DINGE, weg, aufraeumen, suchhilfe, fahrt,
     ziel(z) {
       const war = z.aktiv, da = lauf; z.aktiv = () => da === lauf && welt.wo === (z.kirche ? "kirche" : "moschee") && war();
       ziele.push(z); weg(() => ziele.splice(ziele.indexOf(z), 1));
@@ -196,7 +212,7 @@ export function spielBauen(app) {
   }
   let raetselNr = 0;
   async function starten(i) {
-    if (nr === 1 && i === 0 && welt.tuerOffen) { const von = welt.tuerOffen; await welt.ablauf(ruhig.matches ? 300 : 1600, t => welt.tuer(von * (1 - t))); }
+    if (nr === 1 && i === 0 && welt.tuerOffen) { const von = welt.tuerOffen; await welt.ablauf(1600, t => welt.tuer(von * (1 - t))); }
     schritt = "raetsel"; raetselNr = i;
     const liste = r3.spiele[nr];
     liste[i](() => {
@@ -227,9 +243,9 @@ export function spielBauen(app) {
     welt.sperren(true);
     await welt.fahren([0, 1.55, 4.8], [0, 1.75, -8]);
     const von = welt.tuerOffen; hof.tuerlicht(von, Math.max(.35, von > 0 ? 1 : 0));
-    await welt.ablauf(ruhig.matches ? 300 : 3400, t => { hof.tuerlicht(t, .35 + .75 * Math.sin(Math.min(1, t * 1.25) * Math.PI / 2)); welt.tuer(von + (1 - von) * t); });
+    await welt.ablauf(3000, t => { hof.tuerlicht(t, .35 + .75 * Math.sin(Math.min(1, t * 1.25) * Math.PI / 2)); welt.tuer(von + (1 - von) * t); });
     await warte(700);
-    await welt.ablauf(ruhig.matches ? 200 : 900, t => { hof.tuerlicht(1, 1.1 - .75 * t); welt.neu(); });
+    await welt.ablauf(900, t => { hof.tuerlicht(1, 1.1 - .75 * t); welt.neu(); });
     welt.sperren(false);
     await zurKirche();
   }

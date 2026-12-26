@@ -1,4 +1,4 @@
-/* Wo man stehen und gehen kann. Ein Tipp auf den Boden führt genau dorthin, um Möbel herum und nie durch eine Wand.
+/* Wo man stehen und gehen kann. Zu den Sternen geht es um Möbel herum und nie durch eine Wand. Mit dem Laufkreis hält man davor an.
    Jede Zeile ist ein Hindernis: [x von, x bis, z von, z bis, Höhe]. Maße in Metern wie in stationen.js. */
 const HINDERNISSE = {
   moschee: [
@@ -21,7 +21,7 @@ const HINDERNISSE = {
     [-4.75, -4.2, -1.1, -.55, 1], [2, 3, -1.1, -.55, 1]
   ]
 };
-const TUER_ZU = [-1, 1, -.5, .35, 9], KOERPER = .42, RASTER = .2, ZU_HOCH = 1.2;
+const TUER_ZU = [-1, 1, -.5, .35, 9], KOERPER = .42, RASTER = .2;
 const FELD = { moschee: [-7.4, 7.4, -13.8, 13.2], kirche: [-4.8, 4.8, -13, -.4] };
 
 const liste = (raum, zu) => zu && raum === "moschee" ? [...HINDERNISSE.moschee, TUER_ZU] : HINDERNISSE[raum];
@@ -78,18 +78,4 @@ export function pfad(raum, a, b, zu = false) {
   const weg = [a];
   for (let i = 0; i < roh.length - 1;) { let j = roh.length - 1; while (j > i + 1 && !gerade(raum, roh[i], roh[j], zu)) j--; weg.push(roh[j]); i = j; }
   return weg;
-}
-/* Wohin führt ein Tipp? Der Blick läuft vom Auge bis zum Boden oder bis zum ersten Hindernis. Davor bleibt man stehen. */
-export function standplatz(raum, auge, richtung, zu = false) {
-  if (richtung.y > -.001) return null;
-  const alle = liste(raum, zu), bis = Math.min(40, auge.y / -richtung.y), flach = Math.hypot(richtung.x, richtung.z);
-  let t = bis;
-  for (let s = 0; s < bis; s += .05 / Math.max(.05, flach)) {
-    const y = auge.y + richtung.y * s;
-    if (alle.some(h => y < h[4] && !abstand(h, auge.x + richtung.x * s, auge.z + richtung.z * s))) { if (y > ZU_HOCH) return null; t = s; break; }
-  }
-  const x = auge.x + richtung.x * t, z = auge.z + richtung.z * t;
-  if (frei(raum, x, z, zu)) return [x, z];
-  const n = netz(raum, zu), { weit } = wegeAb(n, naechster(n, auge.x, auge.z)), i = naechster(n, x, z, j => weit[j] < Infinity);
-  return i < 0 ? null : n.punkt(i);
 }

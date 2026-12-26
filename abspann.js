@@ -40,7 +40,7 @@ export function abspannBauen({ welt, app, ruhig }) {
   let schluss = null, vorbei = false;
   const oder = v => vorbei ? Promise.resolve() : Promise.race([v, schluss]);
   const pause = ms => oder(new Promise(r => setTimeout(r, ms)));
-  const zeit = (s, tun) => oder(welt.ablauf(s * 1000, (_, t) => { if (!vorbei) tun(t); }));
+  const zeit = (s, tun) => oder(welt.ablauf(s * 1000, (_, t) => { if (!vorbei) tun(t); }, true));
 
   async function fahrt({ dauer, orte, blicke }) {
     const a = new T.CatmullRomCurve3(orte.map(p => new T.Vector3(...p))), b = new T.CatmullRomCurve3(blicke.map(p => new T.Vector3(...p)));

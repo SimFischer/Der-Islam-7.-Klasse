@@ -209,7 +209,7 @@
     bau("p", { class: "gross" }, T.start.nachfrage),
     bau("div", { class: "knoepfe" }, knopf(T.start.nachfrageJa, einstieg), knopf(T.start.zurueck, startSeite, "leise"))
   ]);
-  async function laedenAuf() { $("fenster").classList.add("offen"); await warte(ruhig.matches ? 600 : 1500); }
+  async function laedenAuf() { $("fenster").classList.add("offen"); await warte(ruhig.matches ? 600 : 1900); }
   async function einstieg() {
     stand = leer(); speichern();
     await Promise.all([laedenAuf(), startText([bau("p", { class: "gross" }, T.einstieg.text), knopf(T.einstieg.knopf, hinein)])]);
@@ -217,7 +217,7 @@
   async function hinein() {
     ansicht();
     $("start").classList.add("hinein");
-    await warte(ruhig.matches ? 50 : 1000);
+    await warte(ruhig.matches ? 50 : 1300);
     $("start").classList.add("weg");
     await warte(700);
     $("start").hidden = true;
@@ -411,7 +411,7 @@
     const l = $("kirchen-laeden");
     l.hidden = false; l.getBoundingClientRect();
     l.classList.toggle("zu", zu);
-    await warte(ruhig.matches ? 380 : 900);
+    await warte(ruhig.matches ? 380 : 1250);
     if (!zu) l.hidden = true;
   }
 

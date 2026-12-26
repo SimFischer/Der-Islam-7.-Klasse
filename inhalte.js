@@ -102,7 +102,7 @@ const INHALTE = {
 
   kirche: {
     titel: `Und in der Kirche?`,
-    umsehen: `Seht euch in der Kirche um. Tippt auf den Boden, dann geht ihr dorthin. Tippt an, was ihr gefunden habt.`,
+    umsehen: `Seht euch in der Kirche um. Geht mit dem Kreis unten links oder tippt auf einen Stern. Tippt an, was ihr gefunden habt.`,
     markiert: `Dort ist es. Geht hin und tippt es an.`,
     hier: `In der Moschee`,
     dort: `In der Kirche`,
@@ -207,6 +207,7 @@ const INHALTE = {
     anleitung: `Tippt die Buchstaben nacheinander an oder zieht sie auf ihren Platz.`,
     unvollstaendig: `Legt erst alle acht Buchstaben.`,
     loesungswort: `NACHBARN`,
+    genau: { anfang: `Schon der erste Buchstabe passt nicht.`, einer: `Der erste Buchstabe stimmt schon.`, mehrere: `Die ersten # Buchstaben stimmen schon.` },
     tipps: [
       `So kann man Menschen nennen, die nebeneinander wohnen.`,
       `Es beginnt mit N und endet mit N.`
@@ -223,7 +224,7 @@ const INHALTE = {
      ---------------------------------------------------------------- */
   raum3d: {
     bauen: `Die Moschee wird gebaut.`,
-    anfang: `Wischt, um euch umzusehen. Tippt auf den Boden, dann geht ihr dorthin. Die Sterne zeigen euch gute Plätze.`,
+    anfang: `Wischt, um euch umzusehen. Geht mit dem Kreis unten links. Oder tippt auf einen Stern am Boden, dann geht ihr dorthin.`,
     schuhe: `Stellt eure Schuhe ins Regal.`,
     schuheZiel: `Tippt auf das Regal.`,
     schuheFertig: `Jetzt könnt ihr hineingehen.`,
@@ -492,9 +493,9 @@ const INHALTE = {
           schild: `Salam aleikum`,
           frage: `Ein Schild an der Tür sagt: „Salam aleikum“. Was antwortet ihr?`,
           antworten: [
-            { text: `Id mubarak` },
+            { text: `Id mubarak`, tipp: `Id mubarak wünscht man sich an einem Fest.` },
             { text: `Wa aleikum as-salam`, richtig: true },
-            { text: `Ramadan mubarak` }
+            { text: `Ramadan mubarak`, tipp: `Ramadan mubarak wünscht man sich im Fastenmonat.` }
           ],
           tipps: [
             `Der Gruß bedeutet: Friede sei mit euch.`,
@@ -531,9 +532,9 @@ const INHALTE = {
         links: `Schuhe ausziehen`, rechts: `Hut oder Mütze abnehmen`,
         frage: `Schuhe aus, Hut ab. Was ist an beiden Orten gleich?`,
         antworten: [
-          { text: `Man macht es sich bequem.` },
+          { text: `Man macht es sich bequem.`, tipp: `Ohne Hut sitzt man nicht bequemer. Es geht um etwas anderes.` },
           { text: `Man zeigt Respekt vor dem Ort.`, richtig: true },
-          { text: `Man schützt sich vor Regen.` }
+          { text: `Man schützt sich vor Regen.`, tipp: `Drinnen regnet es nicht. Es geht um etwas anderes.` }
         ],
         tipps: [
           `Überlegt, warum man die Schuhe auszieht oder den Hut abnimmt.`,
@@ -565,6 +566,9 @@ const INHALTE = {
           ],
           anfang: [2, 3, 0, 1],
           platz: `Platz`,
+          // Passt ein Bild nicht, geht es um den ersten falschen Platz: "zuFrueh" gehört zu dem Bild, das dort hängt, "gesucht" zu dem Platz
+          zuFrueh: [``, `Mit den Händen und Armen fängt man nicht an.`, `Der Kopf hängt noch zu weit vorn.`, `Die Füße kommen ganz zum Schluss.`],
+          gesucht: [`Zuerst wäscht man, was man im Spiegel als Erstes sieht.`, `Nach dem Gesicht kommt das, womit man alles anfasst.`, `Vor den Füßen kommt etwas, das ganz oben ist.`],
           tipps: [
             `Der Kopf kommt später, als man denkt.`,
             `Das Gesicht kommt zuerst, die Füße zuletzt.`
@@ -582,8 +586,8 @@ const INHALTE = {
         frage: `Muslime waschen sich immer wieder, bevor sie beten. Wie oft wird ein Christ getauft?`,
         antworten: [
           { text: `einmal im Leben`, richtig: true },
-          { text: `jeden Sonntag` },
-          { text: `jedes Jahr zu Ostern` }
+          { text: `jeden Sonntag`, tipp: `Sonntags ist Gottesdienst. Dabei wird aber nicht jeder noch einmal getauft.` },
+          { text: `jedes Jahr zu Ostern`, tipp: `Ostern feiert man jedes Jahr. Die Taufe gilt aber länger als ein Jahr.` }
         ],
         tipps: [
           `Viele Christen werden als Baby getauft.`,
@@ -605,6 +609,15 @@ const INHALTE = {
           frage: `Frau Yıldız besitzt genug und gibt Zakat. Wie viel gibt sie von 4000 Euro Erspartem?`,
           loesung: "100",
           einheit: `Euro`,
+          genau: {
+            0: `Frau Yıldız besitzt genug. Etwas gibt sie also ab.`,
+            1: `Gefragt ist nach Euro, nicht nach Münzen.`,
+            40: `40 Euro sind erst ein Prozent.`,
+            80: `80 Euro sind zwei Prozent. Es fehlt noch ein halbes.`,
+            120: `120 Euro sind drei Prozent. Das ist ein halbes zu viel.`,
+            wenig: `Das ist zu wenig. Rechnet erst ein Prozent von 4000 Euro aus.`,
+            viel: `Das ist zu viel. Rechnet erst ein Prozent von 4000 Euro aus.`
+          },
           tipps: [
             `Rechnet erst ein Prozent aus.`,
             `Ein Prozent sind 40 Euro. Ihr braucht zweieinhalb davon.`
@@ -619,13 +632,13 @@ const INHALTE = {
           frage3d: `Das Dach steht schief. Welche fünf Säulen tragen den Islam?`,
           anleitung3d: `Tippt ein Brett an und dann eine Säule.`,
           antworten: [
-            { text: `Salat: Gebet`, richtig: true },
+            { text: `Salat: Gebet`, richtig: true, fehlt: `Es fehlt noch etwas, das viele Muslime fünfmal am Tag tun.` },
             { text: `Hidschab: Kopftuch`, tipp: `Ist das etwas, das man tut, oder ein Kleidungsstück?` },
-            { text: `Hadsch: Pilgerfahrt`, richtig: true },
-            { text: `Zakat: Abgabe`, richtig: true },
-            { text: `Schahada: Bekenntnis`, richtig: true },
+            { text: `Hadsch: Pilgerfahrt`, richtig: true, fehlt: `Es fehlt noch eine Reise.` },
+            { text: `Zakat: Abgabe`, richtig: true, fehlt: `Es fehlt noch etwas, das mit Geld zu tun hat.` },
+            { text: `Schahada: Bekenntnis`, richtig: true, fehlt: `Es fehlt noch ein Satz, den man spricht.` },
             { text: `Minarett: Turm`, tipp: `Ist das etwas, das man tut, oder ein Bauwerk?` },
-            { text: `Saum: Fasten`, richtig: true }
+            { text: `Saum: Fasten`, richtig: true, fehlt: `Es fehlt noch etwas, das zum Ramadan gehört.` }
           ],
           urteilFalsch: `keine der fünf Säulen`,
           tipps: [
@@ -643,8 +656,8 @@ const INHALTE = {
         links: `Zakat, einmal im Jahr`, rechts: `Kollekte im Gottesdienst`,
         frage: `Frau Yıldız gibt 100 Euro Zakat. Wie viel muss Herr Petersen in die Kollekte geben?`,
         antworten: [
-          { text: `auch 100 Euro` },
-          { text: `2,5 Prozent vom Ersparten` },
+          { text: `auch 100 Euro`, tipp: `Frau Yıldız muss rechnen. Steht am Korb auch ein Betrag?` },
+          { text: `2,5 Prozent vom Ersparten`, tipp: `Diese Regel gehört zur Zakat, also zum Islam.` },
           { text: `Das entscheidet er selbst.`, richtig: true }
         ],
         tipps: [
@@ -667,8 +680,14 @@ const INHALTE = {
           anleitung3d: `Zieht die Sonne über den Himmel und setzt beide Marken.`,
           zeiten: [`Mitternacht`, `Morgendämmerung`, `Sonnenaufgang`, `Mittag`, `Nachmittag`, `Sonnenuntergang`, `Nacht`],
           marken: [
-            { name: `Beginn`, richtig: 1 },   // Morgendämmerung (gezählt ab 0)
-            { name: `Ende`, richtig: 5 }      // Sonnenuntergang
+            { name: `Beginn`, richtig: 1, tipps: {
+              Nacht: `In der Nacht darf man noch essen. Es beginnt etwas später.`, Mitternacht: `Um Mitternacht darf man noch essen. Es beginnt später.`, Abenddämmerung: `Am Abend darf man essen.`,
+              Sonnenaufgang: `Wenn die Sonne zu sehen ist, wird schon gefastet. Es beginnt etwas früher.`, Sonnenuntergang: `Da geht der Tag zu Ende. Habt ihr Beginn und Ende verwechselt?`,
+              sonst: `Dann ist es längst hell und es wird schon gefastet. Es beginnt viel früher.` } },   // Morgendämmerung (gezählt ab 0)
+            { name: `Ende`, richtig: 5, tipps: {
+              Nacht: `So lange muss niemand warten. Es endet früher.`, Mitternacht: `So lange muss niemand warten. Es endet früher.`, Abenddämmerung: `Fast. Es endet etwas früher.`,
+              Morgendämmerung: `Am Morgen fängt der Fastentag erst an.`, Sonnenaufgang: `Am Morgen hat der Fastentag erst angefangen.`,
+              sonst: `Dann steht die Sonne noch am Himmel. Es endet später.` } }      // Sonnenuntergang
           ],
           tipps: [
             `Gegessen wird im Ramadan jeden Tag, aber nicht zu jeder Zeit.`,
@@ -683,12 +702,12 @@ const INHALTE = {
           frage3d: `Es ist Mittag im Ramadan. Wer muss nicht fasten?`,
           anleitung3d: `Tippt die Platzkarten an und stellt dort einen Teller hin.`,
           antworten: [
-            { text: `ein kleines Kind`, richtig: true },
-            { text: `ein gesunder Erwachsener` },
-            { text: `eine Schwangere`, richtig: true },
-            { text: `eine Reisende`, richtig: true },
-            { text: `eine gesunde Studentin` },
-            { text: `ein Kranker`, richtig: true }
+            { text: `ein kleines Kind`, richtig: true, fehlt: `Es fehlt noch jemand, der zu jung zum Fasten ist.` },
+            { text: `ein gesunder Erwachsener`, tipp: `Wer erwachsen und gesund ist, für den gilt das Fasten.` },
+            { text: `eine Schwangere`, richtig: true, fehlt: `Es fehlt noch jemand, der Kraft für zwei braucht.` },
+            { text: `eine Reisende`, richtig: true, fehlt: `Es fehlt noch jemand, der unterwegs ist.` },
+            { text: `eine gesunde Studentin`, tipp: `Sie ist erwachsen und gesund. Lernen ist kein Grund, nicht zu fasten.` },
+            { text: `ein Kranker`, richtig: true, fehlt: `Es fehlt noch jemand, der erst wieder gesund werden soll.` }
           ],
           urteilRichtig: `muss nicht fasten`,
           urteilFalsch: `fastet`,
@@ -709,9 +728,9 @@ const INHALTE = {
         links: `Fasten im Ramadan`, rechts: `Fastenzeit vor Ostern`,
         frage: `Lea isst bis Ostern keine Süßigkeiten, Emir fastet im Ramadan. Beide sitzen mittags in der Mensa. Was passiert?`,
         antworten: [
-          { text: `Beide essen nichts.` },
+          { text: `Beide essen nichts.`, tipp: `Lea verzichtet nur auf Süßigkeiten.` },
           { text: `Lea isst zu Mittag, Emir wartet bis zum Abend.`, richtig: true },
-          { text: `Emir isst zu Mittag, Lea wartet bis Ostern.` }
+          { text: `Emir isst zu Mittag, Lea wartet bis Ostern.`, tipp: `Im Ramadan isst Emir tagsüber nichts. Und Lea verzichtet nur auf Süßigkeiten.` }
         ],
         tipps: [
           `Worauf verzichtet Lea genau?`,
@@ -737,6 +756,12 @@ const INHALTE = {
           hier: `Schleswig-Holstein`,
           dort: `Mekka`,
           grad: 134, von: 115, bis: 155,
+          genau: {
+            jetzt: `Der Teppich zeigt jetzt nach`, rechts: `Fast. Dreht den Teppich noch ein Stück nach rechts.`, links: `Fast. Dreht den Teppich noch ein Stück nach links.`,
+            Süden: `Das ist nicht ganz falsch, Mekka liegt aber auch ein Stück im Osten.`, Osten: `Das ist nicht ganz falsch, Mekka liegt aber auch ein Stück im Süden.`,
+            Südwesten: `Süden stimmt schon, Westen noch nicht.`, Nordosten: `Osten stimmt schon, Norden noch nicht.`,
+            sonst: `Auf der Karte liegt Mekka aber in einer anderen Richtung.`
+          },
           tipps: [
             `Sucht auf der Karte erst uns und dann Mekka.`,
             `Mekka liegt südlich und östlich von hier.`
@@ -761,11 +786,19 @@ const INHALTE = {
           rechtsAnfang: [3, 1, 4, 0, 2],
           // Ein eigener Tipp für jedes Paar, in derselben Reihenfolge wie oben
           tippsEinzeln: [
-            `Das macht man, bevor die Pilgerfahrt richtig losgeht.`,
+            `Das tut man, bevor die Pilgerfahrt richtig losgeht.`,
             `Dafür braucht man ein Gebäude, um das man im Kreis gehen kann.`,
             `Dafür braucht man zwei Orte. Achtet auf das kleine Wort „und“.`,
             `Dafür braucht man viel Platz und bleibt lange dort.`,
             `Achtet auf das Modell: Wo stehen Säulen?`
+          ],
+          // Zweiter Tipp: etwas über den Ort, an dem die Tafel falsch hing
+          platzTipps: [
+            `Vor Mekka machen sich die Pilger erst bereit.`,
+            `Die Kaaba ist ein großer Würfel auf einem freien Platz.`,
+            `Safa und Marwa sind zwei Hügel.`,
+            `Arafat ist eine weite Ebene.`,
+            `In Mina stehen drei Säulen.`
           ],
           tipps: [
             `Die Kaaba ist ein großer Würfel, Safa und Marwa sind zwei Hügel, und in Mina stehen drei Säulen.`,
@@ -786,6 +819,7 @@ const INHALTE = {
             { text: `Elaha`, spalte: 3, tipp: `So ähnlich könnte Jesus Gott genannt haben.` },
             { text: `Allah`, spalte: 0, tipp: `In welcher Sprache ist der Koran geschrieben?` }
           ],
+          platzTipps: [`Arabisch ist die Sprache des Korans.`, `Maltesisch ist mit Arabisch verwandt. Das Wort klingt fast wie Allah.`, `Hebräisch ist die Sprache des Alten Testaments.`, `Aramäisch war die Sprache Jesu.`],
           tipps: [
             `Maltesisch stammt vom Arabischen ab. Die beiden Wörter klingen fast gleich.`,
             `Elohim steht im Alten Testament, Elaha gehört zur Sprache Jesu.`
@@ -813,8 +847,8 @@ const INHALTE = {
         frage: `Beide Räume zeigen in eine Richtung. Warum zeigen viele alte Kirchen nach Osten?`,
         antworten: [
           { text: `Dort geht die Sonne auf.`, richtig: true },
-          { text: `Dort liegt Rom.` },
-          { text: `Dort liegt die Kaaba.` }
+          { text: `Dort liegt Rom.`, tipp: `Rom liegt von hier aus im Süden.` },
+          { text: `Dort liegt die Kaaba.`, tipp: `Nach der Kaaba richten sich Muslime beim Beten, nicht Christen.` }
         ],
         tipps: [
           `Seht euch das große Fenster über dem Altar an. Was scheint morgens hindurch?`,
@@ -835,6 +869,7 @@ const INHALTE = {
           frage: `Welcher der 99 Namen passt zu diesem Moment?`,
           anleitung3d: `Tippt die Perle mit dem passenden Namen an.`,
           antworten: [`Der König`, `Der Allhörende`, `Der Schöpfer`, `Der Ewige`, `Der Vergebende`, `Der Gerechte`],
+          antwortTipps: [`Ein König herrscht. Geht es hier um Macht?`, `Wer alles hört, dem entgeht kein Laut. Geht es hier ums Hören?`, `Der Schöpfer hat die Welt gemacht. Geht es hier darum?`, `Ewig heißt ohne Anfang und Ende. Geht es hier um Zeit?`, `Wer vergibt, verzeiht. Braucht hier jemand Verzeihung?`, `Wer gerecht ist, hilft gegen Unrecht. Geht es hier darum?`],
           fragen: [
             { text: `Samira hat ihre Schwester angelogen. Jetzt tut es ihr leid.`, richtig: 4, tipp: `Sie wünscht sich, dass Gott ihr nicht mehr böse ist.` },
             { text: `Yusuf liegt nachts im Gras und staunt, wie viele Sterne es gibt.`, richtig: 2, tipp: `Er fragt sich, wer das alles gemacht hat.` },
@@ -872,10 +907,10 @@ const INHALTE = {
           kirche3d: `Hier passt die Kachel. Tippt auf das leere Feld.`,
           frage: `Eine gehört nicht zu den 99 Namen. Welche?`,
           antworten: [
-            { text: `Der Barmherzige` },
-            { text: `Der Vergebende` },
+            { text: `Der Barmherzige`, tipp: `Der Barmherzige gehört dazu. Mit diesem Namen beginnen fast alle Suren.` },
+            { text: `Der Vergebende`, tipp: `Der Vergebende gehört dazu. Denkt an Samira und ihre Schwester.` },
             { text: `Der Vater`, richtig: true },
-            { text: `Der Schöpfer` }
+            { text: `Der Schöpfer`, tipp: `Der Schöpfer gehört dazu. Denkt an Yusuf und die Sterne.` }
           ],
           urteilFalsch: `gehört dazu`,
           urteilRichtig: `gehört nicht dazu`,
@@ -896,8 +931,8 @@ const INHALTE = {
         links: `99 schöne Namen`, rechts: `viele Bilder aus der Bibel`,
         frage: `Welchen Satz können Christen und Muslime beide sagen?`,
         antworten: [
-          { text: `Gott ist unser Vater.` },
-          { text: `Gott hat genau 99 Namen.` },
+          { text: `Gott ist unser Vater.`, tipp: `„Der Vater“ gehört nicht zu den 99 Namen.` },
+          { text: `Gott hat genau 99 Namen.`, tipp: `Die 99 Namen gehören zum Islam. Die Bibel zählt ihre Bilder für Gott nicht.` },
           { text: `Kein Wort kann Gott ganz beschreiben.`, richtig: true }
         ],
         tipps: [
@@ -929,6 +964,8 @@ const INHALTE = {
           ],
           anfang: [2, 4, 0, 5, 1, 3],
           platz: `Stufe`,
+          zuFrueh: [``, `Vor der Heirat muss noch etwas anderes kommen.`, `Als Mohammed die erste Offenbarung empfängt, ist er schon verheiratet.`, `Nach Medina geht Mohammed erst, als er schon Prophet ist.`, `Zurückkehren kann nur, wer vorher weggegangen ist.`, `Der Tod steht am Ende des Lebens.`],
+          gesucht: [`Womit fängt jedes Leben an?`, `Chadidscha ist schon an seiner Seite, bevor er Prophet wird.`, `Was macht Mohammed in Mekka zum Propheten?`, `Wohin geht Mohammed, als es für ihn in Mekka zu gefährlich wird?`, `Was geschieht nach den Jahren in Medina, kurz vor seinem Tod?`],
           tipps: [
             `Als er heiratet, ist er noch kein Prophet.`,
             `Medina kommt nach der ersten Offenbarung und vor der Rückkehr.`
@@ -967,9 +1004,9 @@ const INHALTE = {
         links: `Minbar`, rechts: `Kanzel`,
         frage: `Der Imam und die Pastorin sind Nachbarn. An welchen Tagen predigen sie meistens?`,
         antworten: [
-          { text: `beide am Sonntag` },
+          { text: `beide am Sonntag`, tipp: `Für die Pastorin stimmt das. Muslime treffen sich aber an einem anderen Tag.` },
           { text: `der Imam am Freitag, die Pastorin am Sonntag`, richtig: true },
-          { text: `der Imam am Samstag, die Pastorin am Freitag` }
+          { text: `der Imam am Samstag, die Pastorin am Freitag`, tipp: `Der Freitag stimmt, aber nicht für die Pastorin.` }
         ],
         tipps: [
           `Wann treffen sich Muslime zum gemeinsamen Gebet? Das stand am Anfang der Station.`,
@@ -1000,11 +1037,18 @@ const INHALTE = {
           ],
           rechtsAnfang: [2, 4, 1, 0, 3],
           tippsEinzeln: [
-            `Dorthin zog sich Mohammed zum Nachdenken zurück, weg von der Stadt.`,
+            `Dabei war Mohammed allein und weit weg von der Stadt.`,
             `Sie ist Mohammeds Frau. Wo hört sie ihm zu, als er zitternd heimkommt?`,
             `Dafür braucht man Menschen, die zuhören. Wo sind viele?`,
             `Papier kannte man dort noch nicht. Worauf konnte man schreiben?`,
             `Das ist der letzte Schritt. Was liegt am Ende auf dem Buchständer?`
+          ],
+          platzTipps: [
+            `In die Höhle zog sich Mohammed zum Nachdenken zurück.`,
+            `Zu Hause war seine Familie.`,
+            `Mitten in Mekka waren viele Menschen.`,
+            `Auf Knochen und Leder kann man schreiben.`,
+            `Das Buch gab es erst ganz zum Schluss.`
           ],
           tipps: [
             `Es beginnt in der Höhle und endet mit dem Buch.`,
@@ -1075,8 +1119,8 @@ const INHALTE = {
         frage: `Christen glauben, dass Jesus Gottes Sohn ist. Was glauben Muslime über Jesus?`,
         antworten: [
           { text: `Er ist ein wichtiger Prophet.`, richtig: true },
-          { text: `Er hat den Koran geschrieben.` },
-          { text: `Er kommt in ihrem Buch nicht vor.` }
+          { text: `Er hat den Koran geschrieben.`, tipp: `Für Muslime ist der Koran Gottes Wort. Mohammed trug ihn vor, nicht Jesus.` },
+          { text: `Er kommt in ihrem Buch nicht vor.`, tipp: `Doch. Im Koran heißt er Isa.` }
         ],
         tipps: [
           `Welcher Name aus dem Koran gehörte zu Jesus?`,

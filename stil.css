@@ -50,13 +50,13 @@ h2 { font-size: 38px; }
 .aussicht { background: var(--honig) 50% 50% no-repeat; }
 .aussicht img { position: absolute; left: 10.8%; top: 13.6%; width: 78%; }
 .laeden { perspective: calc(var(--fh) * 1.6); perspective-origin: 50% 50%; }
-.laden { transition: transform 1.7s var(--ruhig), filter 1.7s, opacity .6s; backface-visibility: visible; }
+.laden { transition: transform 2.2s var(--ruhig), filter 2.2s, opacity .6s; backface-visibility: visible; }
 .laden.links  { transform-origin: 18% 50%; clip-path: polygon(18% 91%, 18% 37%, 18.6% 33%, 20.4% 29.2%, 24% 25.6%, 29% 22.4%, 35% 19.7%, 41.5% 17.2%, 49.8% 14.2%, 49.8% 91%); }
 .laden.rechts { transform-origin: 80.6% 50%; clip-path: polygon(80.6% 91%, 80.6% 37%, 80% 33%, 78.6% 29.2%, 75.4% 25.6%, 70.6% 22.4%, 64.6% 19.7%, 58.1% 17.2%, 49.8% 14.2%, 49.8% 91%); }
 .offen .laden { filter: brightness(.62); }
 .offen .laden.links  { transform: rotateY(84deg); }
 .offen .laden.rechts { transform: rotateY(-84deg); }
-#start .fenster { transition: transform 1.5s var(--ruhig); transform-origin: 62% 65%; }
+#start .fenster { transition: transform 1.9s var(--ruhig); transform-origin: 62% 65%; }
 #start.hinein .fenster { transform: scale(5.5); }
 #start.hinein .start-text { opacity: 0; }
 #start.weg { transition: opacity .7s; }

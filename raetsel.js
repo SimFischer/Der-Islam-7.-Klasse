@@ -79,14 +79,16 @@ const BILDCHEN = {
 };
 
 /* Zählt Fehler: Tipp 1, Tipp 2, dann die Lösung zum Nachstellen.
+   "fall" sind Sätze, die genau zu dem Fehler passen, der gerade gemacht wurde. Ohne sie gelten die allgemeinen Tipps.
    Gibt loesungZeigen true zurück, wurde nur ein einzelnes Teil verraten. */
 function hilfe(daten, spiel, loesungZeigen) {
   let fehler = 0;
   const T = INHALTE.hilfe;
-  return function falsch() {
+  return function falsch(fall) {
     fehler++;
     if (fehler < 3) {
-      spiel.hinweis([["", T.falsch], ...daten.tipps.slice(0, fehler).map((t, i) => [`${T.tipp} ${i + 1}`, t])]);
+      const genau = [].concat(fall || []).filter(Boolean), tipps = genau.length ? [...genau, ...daten.tipps.slice(genau.length === 1 ? 1 : 2)] : daten.tipps;
+      spiel.hinweis([["", T.falsch], ...tipps.slice(0, fehler).map((t, i) => [`${T.tipp} ${i + 1}`, t])]);
     } else {
       if (loesungZeigen() === true) return spiel.hinweis([["", T.falsch], ["", T.einzeln]]);
       spiel.hinweis([[T.loesung, daten.loesung && daten.art !== "schloss" ? daten.loesung : daten.erklaerung], ["", T.selbst]]);
@@ -94,15 +96,49 @@ function hilfe(daten, spiel, loesungZeigen) {
   };
 }
 
+/* Was genau ist falsch? Daraus wird der passende Tipp. */
+const FEHLER = {
+  /* folge: Nummer des Teils auf jedem Platz. Es geht immer um die erste Stelle, die nicht stimmt. */
+  reihenfolge(daten, folge) {
+    const i = folge.findIndex((t, j) => t !== j), p = daten.platz;
+    const gut = i < 1 ? "" : (i === 1 ? `${p} 1 stimmt schon. ` : `${p} 1 ${i === 2 ? "und" : "bis"} ${i} stimmen schon. `);
+    return [gut + daten.zuFrueh[folge[i]], daten.gesucht[i]];
+  },
+  /* an: welche Antworten gewählt sind. Erst geht es um das, was zu viel ist, dann um das, was fehlt. */
+  mehrfach(daten, an) {
+    const zuviel = daten.antworten.find((a, i) => an[i] && !a.richtig), fehlt = daten.antworten.find((a, i) => !an[i] && a.richtig);
+    return zuviel ? [`„${zuviel.text}“: ${zuviel.tipp}`, daten.tipps[0]] : [fehlt.fehlt || fehlt.tipp, daten.tipps[1]];
+  },
+  /* gesetzt: Name der Tageszeit für Beginn und Ende */
+  himmel(daten, gesetzt) {
+    const i = daten.marken.findIndex((m, j) => gesetzt[j] !== daten.zeiten[m.richtig]), m = daten.marken[i];
+    return [`${m.name}: ${m.tipps[gesetzt[i]] || m.tipps.sonst}`, daten.tipps[1]];
+  },
+  kompass(daten, grad) {
+    const K = daten.genau, fehlt = ((daten.grad - grad) % 360 + 540) % 360 - 180, name = daten.richtungen[Math.round(grad / 45) % 8];
+    if (Math.abs(fehlt) < 45) return [fehlt > 0 ? K.rechts : K.links, daten.tipps[1]];
+    return [`${K.jetzt} ${name}. ${K[name] || K.sonst}`, daten.tipps[0]];
+  },
+  schloss(daten, zahl) {
+    const Z = daten.genau;
+    return [Z[zahl] || (zahl < Number(daten.loesung) ? Z.wenig : Z.viel), daten.tipps[1]];
+  },
+  wort(daten, buchstaben) {
+    const i = [...daten.loesungswort].findIndex((b, j) => buchstaben[j] !== b);
+    return [i < 1 ? daten.genau.anfang : i === 1 ? daten.genau.einer : daten.genau.mehrere.replace("#", i), daten.tipps[0]];
+  }
+};
+
 /* Für Rätsel mit vielen Teilen: Jedes Teil hat seine eigenen Tipps. Nach drei
    Fehlern mit demselben Teil wird nur dieses eine Teil verraten. */
 function hilfeEinzeln(daten, spiel, zeigen) {
   const fehler = new Map(), T = INHALTE.hilfe;
-  return function falsch(teil, { name, tipp } = {}) {
+  return function falsch(teil, { name, tipp, platz } = {}) {
     const n = (fehler.get(teil) || 0) + 1, kopf = [name ? `„${name}“` : "", T.falsch];
     fehler.set(teil, n);
     if (n > 2) { zeigen(teil); return spiel.hinweis([kopf, ["", T.einzeln]]); }
-    const tipps = tipp ? [tipp, daten.tipps[0]] : daten.tipps;
+    /* platz: der falsche Platz, auf den das Teil gelegt wurde */
+    const tipps = tipp ? [tipp, (daten.platzTipps && daten.platzTipps[platz]) || daten.tipps[0]] : daten.tipps;
     spiel.hinweis([kopf, ...tipps.slice(0, n).map((t, i) => [`${T.tipp} ${i + 1}`, t])]);
   };
 }
@@ -131,7 +167,7 @@ const RAETSEL = {
           spiel.geloest(daten.erklaerung);
         } else {
           urteil(k, "falsch", daten.urteilFalsch || "passt nicht");
-          falsch();
+          falsch(a.tipp);
         }
       });
       return k;
@@ -211,7 +247,7 @@ const RAETSEL = {
     spiel.knopf(INHALTE.hilfe.pruefen, () => {
       gewaehlt = -1;
       if (folge.every((t, i) => t === i)) { fertig = true; spiel.geloest(daten.erklaerung); }
-      else falsch();
+      else falsch(FEHLER.reihenfolge(daten, folge));
       malen();
     });
   },
@@ -241,7 +277,7 @@ const RAETSEL = {
     feld.append(kasten);
     spiel.knopf(INHALTE.hilfe.pruefen, () => {
       if (ziffern.join("") === daten.loesung) { fertig = true; kasten.classList.add("offen"); spiel.geloest(daten.erklaerung); }
-      else falsch();
+      else falsch(FEHLER.schloss(daten, Number(ziffern.join(""))));
     });
   },
 
@@ -284,7 +320,7 @@ const RAETSEL = {
     spiel.knopf(INHALTE.hilfe.pruefen, () => {
       if (ort.includes(-1)) return spiel.hinweis([["", INHALTE.hilfe.unvollstaendig]]);
       if (ort.every((o, i) => o === daten.marken[i].richtig)) { fertig = true; spiel.geloest(daten.erklaerung); }
-      else falsch();
+      else falsch(FEHLER.himmel(daten, ort.map(o => daten.zeiten[o])));
       malen();
     });
   },
@@ -305,7 +341,7 @@ const RAETSEL = {
     feld.append(bau("div", { class: "wahlen" }, ...knoepfe));
     spiel.knopf(INHALTE.hilfe.pruefen, () => {
       if (an.every((w, i) => w === !!daten.antworten[i].richtig)) { fertig = true; knoepfe.forEach(k => k.classList.remove("zeigen")); spiel.geloest(daten.erklaerung); }
-      else falsch();
+      else falsch(FEHLER.mehrfach(daten, an));
       malen();
     });
   },
@@ -356,7 +392,7 @@ const RAETSEL = {
     spiel.knopf(INHALTE.hilfe.pruefen, () => {
       const g = norm(grad);
       if (g >= daten.von && g <= daten.bis) { drehe(daten.grad); fertig = true; kasten.classList.add("zeigt"); spiel.geloest(daten.erklaerung); }
-      else falsch();
+      else falsch(FEHLER.kompass(daten, g));
     });
   },
 
@@ -386,7 +422,7 @@ const RAETSEL = {
       if (!gewaehlt || gewaehlt.seite === p.seite) return waehle(p === gewaehlt ? null : p);
       const g = gewaehlt;
       waehle(null);
-      if (g.nr !== p.nr) { const nr = (g.seite ? p : g).nr; return falsch(nr, { name: daten.paare[nr][0], tipp: daten.tippsEinzeln && daten.tippsEinzeln[nr] }); }
+      if (g.nr !== p.nr) { const [platz, nr] = g.seite ? [p.nr, g.nr] : [g.nr, p.nr]; return falsch(nr, { name: daten.paare[nr][1], tipp: daten.tippsEinzeln && daten.tippsEinzeln[nr], platz }); }
       verbunden.push([linie(), g, p]);
 
       for (const x of [g, p]) { x.fest = true; x.k.classList.add("fest"); x.k.querySelector(".zahl").innerHTML = '<svg viewBox="0 0 24 24" aria-label="verbunden"><path d="M4 13l5 6L20 5" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
@@ -414,7 +450,7 @@ const RAETSEL = {
     function legen(i, f) {
       gewaehlt = -1; malen();
       if (karten[i].disabled) return;
-      if (daten.karten[i].spalte !== f) return falsch(i, { name: daten.karten[i].text, tipp: daten.karten[i].tipp });
+      if (daten.karten[i].spalte !== f) return falsch(i, { name: daten.karten[i].text, tipp: daten.karten[i].tipp, platz: f });
       karten[i].disabled = true; karten[i].textContent = daten.karten[i].text; faecher[f].append(karten[i]);
       if (--offen === 0) spiel.geloest(daten.erklaerung);
     }
@@ -433,7 +469,7 @@ const RAETSEL = {
       if (i !== f.richtig) {
         fehler++; knoepfe[i].classList.add("falsch");
         if (fehler > 1 || daten.antworten.length === 2) knoepfe[f.richtig].classList.add("zeigen");
-        return spiel.hinweis([["", H.falsch], [H.tipp, f.tipp || f.erklaerung]]);
+        return spiel.hinweis([["", H.falsch], ...(daten.antwortTipps ? [[`„${a}“`, daten.antwortTipps[i]]] : []), [H.tipp, f.tipp || f.erklaerung]]);
       }
       wartet = true; knoepfe.forEach(k => k.classList.remove("falsch", "zeigen")); knoepfe[i].classList.add("richtig");
       if (beiRichtig) beiRichtig(nr);
@@ -484,7 +520,7 @@ const RAETSEL = {
     spiel.knopf(INHALTE.hilfe.pruefen, () => {
       if (liegt.includes(-1)) return spiel.hinweis([["", daten.unvollstaendig]]);
       if (liegt.every((i, f) => daten.buchstaben[i] === ziel[f])) { fertig = true; reihe.classList.add("fertig"); spiel.geloest(daten.erklaerung); }
-      else falsch();
+      else falsch(FEHLER.wort(daten, liegt.map(i => daten.buchstaben[i])));
       malen();
     });
   }
