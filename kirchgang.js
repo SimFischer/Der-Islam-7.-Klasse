@@ -59,7 +59,11 @@ export function kirchgangBauen(k3) {
     for (const [name, boxen] of Object.entries(dinge)) for (const box of boxen) ziel({ art: "knopf", kirche: true, box, aktiv: () => !fertig, tun: async () => {
       if (gefunden.has(name)) return;
       if (!daten.finden.includes(name)) return spiel.hinweis([["", (daten.anders && daten.anders[name]) || W.dinge[name]], ...stand()]);
-      if (welt.k.ort.distanceTo(mitteVon(box)) > NAHE_GENUG) return spiel.hinweis([["", I.raum3d.naeher], ...stand()]);
+      if (welt.k.ort.distanceTo(mitteVon(box)) > NAHE_GENUG) {       // zu weit weg: erst zum nächsten Stern gehen
+        const m = mitteVon(box), [x, z] = Object.values(WEGE).sort((a, b) => Math.hypot(a[0] - m.x, a[1] - m.z) - Math.hypot(b[0] - m.x, b[1] - m.z))[0];
+        await welt.fahren([x, AUGENHOEHE, z], m.toArray()); stellen();
+        if (fertig || gefunden.has(name)) return;
+      }
       gefunden.add(name); schild(W.namen[name], box);
       if (gefunden.size < menge) return spiel.hinweis([["", W.dinge[name]], ...stand()]);
       fertig = true; stellen(); spiel.geloest(daten.gefunden);

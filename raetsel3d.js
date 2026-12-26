@@ -177,7 +177,7 @@ export function raetselBauen(k3) {
     const teile = daten.antworten.map(a => {
       const t = { netz: k3.DINGE[a.ding].netz, ding: k3.DINGE[a.ding], richtig: !!a.richtig, hilfe: { name: a.text, tipp: a.tipp }, gross: .75, schraeg: .5, ...mehr[a.ding] };
       t.netz.position.copy(t.ding.anfang.ort); t.netz.quaternion.copy(t.ding.anfang.q);
-      t.schrift = schild(a.text, ueber(t.netz, a.ding === "kette" ? -.12 : a.ding === "rolle" ? .17 : a.ding === "ball" ? -.3 : -.22));
+      t.schrift = schild(a.text, ueber(t.netz, a.ding === "kette" ? -.12 : a.ding === "rolle" ? .17 : a.ding === "ball" ? .24 : -.22));
       return t;
     });
     schild(daten.ziele[0], V(-2.5, 1.55, .6), "schild platz"); schild(daten.ziele[1], V(1.74, .74, .5), "schild platz");

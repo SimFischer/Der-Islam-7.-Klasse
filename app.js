@@ -198,6 +198,13 @@
       knopf(T.weiterspielen.knopf, weiterSeite, "leise"),
       bonusOffen() ? knopf(T.bonus.knopf, zumBonus, "leise") : null)
   ]);
+  /* Nur auf dem iPad: So füllt das Spiel den ganzen Bildschirm. */
+  const vollbildSeite = () => startText([
+    bau("h2", { class: "vollbild-hilfe" }, T.vollbild.titel),
+    bau("ol", { class: "gross" }, ...T.vollbild.schritte.map(s => bau("li", {}, s))),
+    bau("p", {}, T.vollbild.stand),
+    knopf(T.start.zurueck, startSeite, "leise")
+  ]);
   const nachfragen = () => startText([
     bau("p", { class: "gross" }, T.start.nachfrage),
     bau("div", { class: "knoepfe" }, knopf(T.start.nachfrageJa, einstieg), knopf(T.start.zurueck, startSeite, "leise"))
@@ -680,14 +687,16 @@
   }, { passive: false });
   for (const n of ["gesturestart", "gesturechange", "contextmenu", "dragstart", "dblclick"]) document.addEventListener(n, e => e.preventDefault(), { passive: false });
 
-  window.addEventListener("resize", () => {
+  const angepasst = () => {
     if (spiel3d && !$("spiel").hidden && in3d()) { spiel3d.welt.groesse(); hoeheMelden(); }
     if (!$("einfach").hidden) {
       if (nah) for (const [e, z] of [["moschee-bild", stelle(nah)], ["kirchen-bild", stelle(nah).kirche]]) kamera($(e), z, false);
       else $("wahl").childNodes.forEach(k => k.ausschnitt && k.ausschnitt());
     }
     document.querySelectorAll(".wand").forEach(muster);
-  });
+  };
+  window.addEventListener("resize", angepasst);
+  if (window.ResizeObserver) new ResizeObserver(() => { if (spiel3d && in3d() && !$("spiel").hidden) { spiel3d.welt.groesse(); hoeheMelden(); } }).observe($("raum"));
 
   document.title = T.titel;
   document.querySelector("#drehen p").textContent = T.drehen;
@@ -695,8 +704,9 @@
   $("laden-nochmal").addEventListener("click", laden);
   $("pause-knopf").addEventListener("click", einmal(pause));
   $("stern-knopf").addEventListener("click", einmal(grosserStern));
-  const vollStart = vollbildKnopf("ecke"), vollSpiel = vollbildKnopf();
-  if (vollStart) { $("start").append(vollStart); $("pause-knopf").before(vollSpiel); }
+  const vollStart = vollbildKnopf("ecke", () => { if (!$("start-text").querySelector(".vollbild-hilfe")) vollbildSeite(); }), vollSpiel = vollbildKnopf();
+  if (vollStart) $("start").append(vollStart);
+  if (vollSpiel) $("pause-knopf").before(vollSpiel);
   muster($("laden"));
   laden();
 })();

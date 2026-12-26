@@ -81,7 +81,7 @@ const ORTE = {
 /* Von hier aus löst man die einzelnen Rätsel.
    ort und winkel: dort steht das Gestell, das nur für dieses Rätsel aufgebaut wird */
 const BLICKE = {
-  sortieren:   { kamera: [-0.55, 1.75, 5.1],  blick: [-0.55, 0.75, 0.6] },
+  sortieren:   { kamera: [-0.55, 1.75, 4.6],  blick: [-0.55, 0.75, 0.6] },
   waschen:     { kamera: [-4.82, 1.78, 7],    blick: [-7.8, 0.9, 7] },
   kasse:       { kamera: [3.15, 1.65, 2.75],  blick: [3.15, 0.95, 0.5] },
   saeulen:     { kamera: [1.2, 1.5, 7.75],    blick: [1.2, 1.12, 4.5], ort: [1.2, 0, 4.5], winkel: 0 },

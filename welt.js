@@ -7,7 +7,8 @@ import { gebetsraumBauen } from "./gebetsraum.js";
 import { kircheBauen } from "./kirche3d.js";
 import { himmelBauen, sonnenGrad } from "./himmel.js";
 
-const NACHMITTAG = 15.7, SICHT = 62, TIPPEN = 10, FINGER = 48;
+const NACHMITTAG = 15.7, SICHT = 62, FINGER = 52, STERN = [104, 72];     // Trefferflächen in Punkten: mindestens so groß wie ein Finger, Sterne größer
+const ZIEHEN = 14, KURZ = 300, WACKELN = 34, DANEBEN = 32;     // ab wann ein Finger zieht, wie weit ein kurzer Tipp verrutschen und danebenliegen darf
 const sanft = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const kurz = w => Math.atan2(Math.sin(w), Math.cos(w));
 
@@ -32,7 +33,10 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     breite = flaeche.clientWidth || 1; hoehe = flaeche.clientHeight || 1;
     renderer.setSize(breite, hoehe, false);
     kamera.aspect = breite / hoehe; neu();
+    if (laeuft) zeichnen();                            // sofort, damit Bild, Schilder und Trefferflächen immer zusammenpassen
   }
+  /* Ohne Vollbild ändert Safari die Höhe, manchmal ohne Bescheid zu geben. */
+  const massePruefen = () => { if (flaeche.clientWidth && (flaeche.clientWidth !== breite || flaeche.clientHeight !== hoehe)) groesse(); };
 
   /* ---------------- Bewegungen ---------------- */
   const ablaeufe = new Set(), leben = new Set();
@@ -61,7 +65,7 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
       k.ort.copy(nach); k.gier = ziel.gier; k.nick = ziel.nick; neu(); flaeche.style.opacity = 1;
       await new Promise(r => setTimeout(r, 260));
     } else {
-      const ms = Math.max(1000, Math.min(2000, von.o.distanceTo(nach) * 230), Math.min(2600, Math.abs(dg) * 1150));
+      const ms = Math.max(750, Math.min(1600, von.o.distanceTo(nach) * 190), Math.min(2200, Math.abs(dg) * 1000));
       await ablauf(ms, t => { k.ort.lerpVectors(von.o, nach, t); k.gier = von.g + dg * t; k.nick = von.n + (ziel.nick - von.n) * t; });
     }
     gesperrt--;
@@ -83,19 +87,47 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     e = e.filter(Boolean);
     if (!e.length) return null;
     let x1 = Math.min(...e.map(p => p[0])), x2 = Math.max(...e.map(p => p[0])), y1 = Math.min(...e.map(p => p[1])), y2 = Math.max(...e.map(p => p[1]));
-    const fx = Math.max(0, FINGER - (x2 - x1)) / 2, fy = Math.max(0, FINGER - (y2 - y1)) / 2;
-    return { x1: x1 - fx, x2: x2 + fx, y1: y1 - fy, y2: y2 + fy };
+    return { x1, x2, y1, y2 };
+  }
+  /* Wie weit liegt eine Stelle neben der Fläche? 0 heißt: mitten drin */
+  const daneben = (r, x, y) => Math.hypot(Math.max(r.x1 - x, 0, x - r.x2), Math.max(r.y1 - y, 0, y - r.y2));
+  /* Steht das Schild eines Dings unter dem Finger, ist das Ding gemeint. */
+  function amSchild(x, y, liste) {
+    const o = flaeche.getBoundingClientRect();
+    for (const s of schilder) {
+      if (s.el.hidden || s.el.style.visibility === "hidden") continue;
+      const e = s.el.getBoundingClientRect(), p = s.punkt(), q = p && aufSchirm(p.x, p.y, p.z);
+      if (!q || !e.width || daneben({ x1: e.left - o.left, x2: e.right - o.left, y1: e.top - o.top, y2: e.bottom - o.top }, x, y) > 8) continue;
+      let best = null, weit = 110;
+      for (const { z, r } of liste) { const d = daneben(r, ...q); if (z.art !== "weg" && d < weit) { weit = d; best = z; } }
+      if (best) return best;
+    }
+    return null;
   }
   function treffer(x, y, passt = () => true) {
-    let best = null, klein = Infinity;
-    for (const z of ziele) {
-      if (!z.aktiv() || !passt(z)) continue;
-      const r = rahmen(z);
-      if (!r || x < r.x1 || x > r.x2 || y < r.y1 || y > r.y2) continue;
-      const f = (r.x2 - r.x1) * (r.y2 - r.y1);
-      if (f < klein) { klein = f; best = z; }
+    const liste = [];
+    for (const z of ziele) { if (!z.aktiv() || !passt(z)) continue; const r = rahmen(z); if (r) liste.push({ z, r, d: daneben(r, x, y) }); }
+    /* Kleines gewinnt vor Großem, Genaues vor Ungefährem. */
+    let best = null, klein = Infinity, nah = null, weit = DANEBEN;
+    for (const { z, r, d } of liste) {
+      const weg = z.art === "weg", [fb, fh] = weg ? STERN : [FINGER, FINGER], b = Math.max(fb, r.x2 - r.x1), h = Math.max(fh, r.y2 - r.y1);
+      if (Math.abs(x - (r.x1 + r.x2) / 2) <= b / 2 && Math.abs(y - (r.y1 + r.y2) / 2) <= h / 2) { const wert = Math.sqrt(b * h) + d * (weg ? 1.5 : 4); if (wert < klein) { klein = wert; best = { z, d }; } }
+      else if (d < weit) { weit = d; nah = z; }
     }
+    if (best && best.d === 0) return best.z;
+    return amSchild(x, y, liste) || (best ? best.z : nah);
+  }
+  /* Auch ein Tipp auf den Boden zählt: Es geht zum nächsten Stern bei dieser Stelle. */
+  function sternBei(x, y) {
+    const p = amBoden(x, y); if (!p || hand) return null;
+    let best = null, weit = Math.min(3.4, Math.hypot(p.x - k.ort.x, p.z - k.ort.z));
+    for (const z of ziele) if (z.art === "weg" && z.aktiv()) { const q = z.punkt(), d = Math.hypot(q.x - p.x, q.z - p.z); if (d < weit) { weit = d; best = z; } }
     return best;
+  }
+  /* Kleiner Ring unter dem Finger: Der Tipp ist angekommen. */
+  function ring(x, y) {
+    const r = document.createElement("i"); r.className = "tipp-ring"; r.style.left = x + "px"; r.style.top = y + "px";
+    flaeche.after(r); setTimeout(() => r.remove(), 450);
   }
 
   /* ---------------- Tragen: immer nur ein Teil ---------------- */
@@ -135,20 +167,23 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
 
   /* ---------------- Finger ---------------- */
   let wischen = null, beiWischen = () => {};
+  const anHand = p => !!hand && Math.abs(p[0] - handSeite()) < 100 && Math.abs(p[1] - handHoehe()) < 70;
+  /* Es zählt immer der zuletzt aufgesetzte Finger. So stört eine Hand nicht, die am Rand aufliegt. */
   flaeche.addEventListener("pointerdown", e => {
-    if (!e.isPrimary || !laeuft) return;
+    if (!laeuft || (e.button || 0) > 0 || (wischen && wischen.traegt)) return;
+    massePruefen();
     try { flaeche.setPointerCapture(e.pointerId); } catch (f) { /* geht auch ohne */ }
     const p = stelle(e);
-    wischen = { x: p[0], y: p[1], sx: p[0], sy: p[1], gezogen: false, teil: gesperrt ? null : treffer(...p, z => z.art === "teil"), griff: gesperrt ? null : treffer(...p, z => z.art === "griff") };
+    wischen = { id: e.pointerId, seit: performance.now(), x: p[0], y: p[1], sx: p[0], sy: p[1], gezogen: false, anHand: anHand(p), teil: gesperrt ? null : treffer(...p, z => z.art === "teil"), griff: gesperrt ? null : treffer(...p, z => z.art === "griff") };
   });
   flaeche.addEventListener("pointermove", e => {
-    const w = wischen; if (!w || !e.isPrimary) return;
+    const w = wischen; if (!w || e.pointerId !== w.id) return;
     const p = stelle(e);
     if (!w.gezogen) {
-      if (Math.hypot(p[0] - w.sx, p[1] - w.sy) < TIPPEN) return;
+      if (Math.hypot(p[0] - w.sx, p[1] - w.sy) < ZIEHEN) return;
       w.gezogen = true;
       if (w.teil && w.teil.teil && (!hand || hand.teil !== w.teil.teil)) nehmen(w.teil.teil);
-      w.traegt = !!w.teil && !!hand;
+      w.traegt = (!!w.teil || w.anHand) && !!hand;
       if (w.griff && !w.traegt) w.griff.start(w.sx, w.sy);
     }
     if (w.traegt) { if (hand) hand.finger = [p[0], p[1] - 24]; neu(); return; }
@@ -167,20 +202,24 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     w.x = p[0]; w.y = p[1];
   });
   flaeche.addEventListener("pointerup", e => {
-    const w = wischen; wischen = null; if (!w || !e.isPrimary) return;
-    const p = stelle(e);
+    const w = wischen; if (!w || e.pointerId !== w.id) return;
+    wischen = null;
+    const p = stelle(e), weg = Math.hypot(p[0] - w.sx, p[1] - w.sy);
     if (w.traegt) {
-      const z = treffer(...p, q => q.art === "ziel");
-      if (hand) { hand.finger = null; if (z) z.tun(); else zuruecklegen(); }
+      if (!hand) return;
+      hand.finger = null; neu();
+      const z = weg < WACKELN && !w.anHand ? null : treffer(...p, q => q.art === "ziel") || treffer(p[0], p[1] - 30, q => q.art === "ziel");
+      if (z) z.tun(); else if (weg >= WACKELN && !w.anHand) zuruecklegen();     // nur gewackelt: Das Teil bleibt in der Hand.
       return;
     }
-    if (w.gezogen || gesperrt || Math.hypot(p[0] - w.sx, p[1] - w.sy) >= TIPPEN) return;
-    const z = treffer(...p);
-    if (hand && !(z && z.art === "ziel") && Math.abs(p[0] - handSeite()) < 90 && Math.abs(p[1] - handHoehe()) < 48) return void zuruecklegen();
-    if (z) z.tun();
+    /* Ein kurzer Tipp darf etwas verrutschen. */
+    if (gesperrt || (w.gezogen && (weg >= WACKELN || performance.now() - w.seit > KURZ))) return;
+    const o = [w.sx, w.sy], z = treffer(...o) || sternBei(...o);
+    if (!(z && z.art === "ziel") && anHand(o)) return void zuruecklegen();
+    if (z) { ring(...o); z.tun(); }
   });
-  flaeche.addEventListener("pointercancel", () => { if (wischen && wischen.traegt) zuruecklegen(); wischen = null; });
-  const stelle = e => { const r = flaeche.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  flaeche.addEventListener("pointercancel", e => { if (wischen && wischen.id !== e.pointerId) return; if (wischen && wischen.traegt) zuruecklegen(); wischen = null; });
+  const stelle = e => { const r = flaeche.getBoundingClientRect(); return [(e.clientX - r.left) * breite / (r.width || 1), (e.clientY - r.top) * hoehe / (r.height || 1)]; };
 
   /* ---------------- Schilder aus HTML, die an Dingen haften ---------------- */
   const schilder = new Set();

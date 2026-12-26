@@ -16,6 +16,16 @@ const INHALTE = {
     nachfrageJa: `Trotzdem neu anfangen`
   },
 
+  vollbild: {
+    titel: `Im ganzen Bildschirm spielen`,
+    schritte: [
+      `Tippt in Safari auf „Teilen“, das Viereck mit dem Pfeil nach oben.`,
+      `Wählt „Zum Home-Bildschirm“ und dann „Hinzufügen“.`,
+      `Startet das Spiel von jetzt an über das neue Symbol auf dem Home-Bildschirm.`
+    ],
+    stand: `Dort beginnt ein eigener Spielstand. Habt ihr schon gespielt, gebt dort euren Code ein.`
+  },
+
   laden: {
     text: `Die Bilder werden geladen.`,
     fehler: `Das WLAN macht gerade Pause. Wartet kurz und versucht es noch einmal.`,
