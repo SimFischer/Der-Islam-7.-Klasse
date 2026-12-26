@@ -102,7 +102,7 @@ const INHALTE = {
 
   kirche: {
     titel: `Und in der Kirche?`,
-    umsehen: `Seht euch in der Kirche um. Über die Sterne am Boden könnt ihr gehen. Tippt an, was ihr gefunden habt.`,
+    umsehen: `Seht euch in der Kirche um. Tippt auf den Boden, dann geht ihr dorthin. Tippt an, was ihr gefunden habt.`,
     markiert: `Dort ist es. Geht hin und tippt es an.`,
     hier: `In der Moschee`,
     dort: `In der Kirche`,
@@ -223,7 +223,7 @@ const INHALTE = {
      ---------------------------------------------------------------- */
   raum3d: {
     bauen: `Die Moschee wird gebaut.`,
-    anfang: `Wischt, um euch umzusehen. Tippt auf einen Stern am Boden, um dorthin zu gehen.`,
+    anfang: `Wischt, um euch umzusehen. Tippt auf den Boden, dann geht ihr dorthin. Die Sterne zeigen euch gute Plätze.`,
     schuhe: `Stellt eure Schuhe ins Regal.`,
     schuheZiel: `Tippt auf das Regal.`,
     schuheFertig: `Jetzt könnt ihr hineingehen.`,

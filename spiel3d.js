@@ -4,6 +4,7 @@ import { weltBauen } from "./welt.js";
 import { raetselBauen } from "./raetsel3d.js";
 import { kirchgangBauen } from "./kirchgang.js";
 import { abspannBauen } from "./abspann.js";
+import { pfad, standplatz, vorbereiten } from "./gehwege.js";
 export { phase } from "./himmel.js";
 
 export function spielBauen(app) {
@@ -31,16 +32,45 @@ export function spielBauen(app) {
   welt.beiWischen = () => gelerntHaben("schauen");
 
   /* ---------------- Gehen ---------------- */
-  const erreichbar = p => WEGPUNKTE[punkt()].zu.includes(p) && (WEGPUNKTE[p].raum === "hof" || geloest(1)) && (!sucht || WEGPUNKTE[p].raum === WEGPUNKTE[punkt()].raum);
+  /* Mit Tür, Wänden und Möbeln: Es geht außen herum. */
+  const fahrt = (ort, blick) => welt.fahren(ort, blick, pfad(welt.wo, [k.ort.x, k.ort.z], [ort[0], ort[2]]));
+  const fern = p => Math.hypot(WEGPUNKTE[p].ort[0] - k.ort.x, WEGPUNKTE[p].ort[1] - k.ort.z);
+  const erreichbar = p => (p === punkt() ? fern(p) > 1.1 : WEGPUNKTE[punkt()].zu.includes(p)) && (WEGPUNKTE[p].raum === "hof" || geloest(1)) && (!sucht || WEGPUNKTE[p].raum === WEGPUNKTE[punkt()].raum);
   async function gehen(p) {
     if (p === "tuer" && WEGPUNKTE[punkt()].raum === "hof" && !alleSchuhe()) { zeile(D.schuhe, "schuhe", true); return; }
     gelerntHaben("gehen");
     if ($("zeile").dataset.art === "schuhe" && alleSchuhe()) zeile("");
     sterneAus();
-    await welt.fahren(augen(p));
+    await fahrt(augen(p));
     stand().punkt = p; app.speichern();
     zeigen();
   }
+  /* Tipp auf den Boden: genau dorthin. Gemerkt wird der nächste Stern. */
+  const marke = new welt.T.Mesh(new welt.T.RingGeometry(.15, .22, 32), new welt.T.MeshBasicMaterial({ color: "#ffe39a", transparent: true, opacity: .9, depthWrite: false, toneMapped: false }));
+  marke.rotation.x = -Math.PI / 2; marke.renderOrder = 3;
+  async function hingehen([x, z]) {
+    const szene = welt.wo === "kirche" ? kirche : z > -.3 ? hof : innen;
+    marke.position.set(x, .045, z); szene.szene.add(marke); welt.neu();
+    await fahrt([x, AUGENHOEHE, z]);
+    marke.removeFromParent(); welt.neu();
+  }
+  const naechsterStern = () => {
+    const z = k.ort.z, raum = z > .45 ? "hof" : z < -.95 ? "gebetsraum" : "tuer";
+    return Object.keys(WEGPUNKTE).filter(p => WEGPUNKTE[p].raum === raum).sort((a, b) => fern(a) - fern(b))[0];
+  };
+  function bodenTipp({ auge, richtung }) {
+    if (welt.wo === "kirche") return kirchgang.boden ? kirchgang.boden(standplatz("kirche", auge, richtung)) : false;
+    if (modus !== "gehen" && !sucht) return false;
+    const ziel = standplatz("moschee", auge, richtung, !geloest(1) || sucht);
+    if (!ziel || Math.hypot(ziel[0] - k.ort.x, ziel[1] - k.ort.z) < .3) return false;
+    if (ziel[1] < .45 && k.ort.z > .45 && !alleSchuhe()) { zeile(D.schuhe, "schuhe", true); return true; }
+    gelerntHaben("gehen");
+    if ($("zeile").dataset.art === "schuhe" && alleSchuhe()) zeile("");
+    sterneAus();
+    hingehen(ziel).then(() => { stand().punkt = naechsterStern(); app.speichern(); zeigen(); });
+    return true;
+  }
+  welt.beiBoden = bodenTipp; vorbereiten();
   const sterneAus = () => { for (const n of Object.values(welt.wege)) n.visible = false; for (const s of Object.values(welt.scheine)) s.visible = false; welt.neu(); };
 
   /* Stellt alles so hin, wie es zum Spielstand passt. */
@@ -129,7 +159,7 @@ export function spielBauen(app) {
     return { gefunden() { zeit = 0; aus(); } };
   }
   const k3 = {
-    welt, app, hof, innen, kirche, D, DINGE, weg, aufraeumen, suchhilfe,
+    welt, app, hof, innen, kirche, D, DINGE, weg, aufraeumen, suchhilfe, fahrt, hingehen,
     ziel(z) {
       const war = z.aktiv, da = lauf; z.aktiv = () => da === lauf && welt.wo === (z.kirche ? "kirche" : "moschee") && war();
       ziele.push(z); weg(() => ziele.splice(ziele.indexOf(z), 1));
@@ -146,7 +176,7 @@ export function spielBauen(app) {
     },
     zumSuchen() {
       const [x, , z] = augen(punkt());
-      return welt.fahren(augen(punkt()), ORTE[nr].raum === "hof" ? (z < 5 ? [0, 1, 13] : [0, 1, 0]) : [x < 0 ? 6.9 : -6.9, 1.9, -7]);
+      return fahrt(augen(punkt()), ORTE[nr].raum === "hof" ? (z < 5 ? [0, 1, 13] : [0, 1, 0]) : [x < 0 ? 6.9 : -6.9, 1.9, -7]);
     }
   };
   const r3 = raetselBauen(k3), kirchgang = kirchgangBauen(k3);
@@ -162,7 +192,7 @@ export function spielBauen(app) {
     betreten(n);
     const s = T.stationen[n];
     unten([bau("h2", {}, s.name), bau("p", { class: "wissen" }, s.wissen), fuss(knopf(geloest(n) ? D.nochmal : T.hilfe.zumRaetsel, () => starten(0)), knopf(D.verlassen, verlassen, "leise"))]);
-    await welt.fahren(ORTE[n].kamera, ORTE[n].blick);
+    await fahrt(ORTE[n].kamera, ORTE[n].blick);
   }
   let raetselNr = 0;
   async function starten(i) {
@@ -186,7 +216,7 @@ export function spielBauen(app) {
     welt.tuer(geloest(1) ? 1 : 0);
     if (n === 4) r3.uhr(welt.NACHMITTAG, false, 1400);
     modus = "zurueck"; nr = 0; zeigen(); sterneAus();
-    if (vorher.punkt === punkt()) await welt.fahren(vorher.ort, vorher.blick); else await welt.fahren(augen(punkt()), blickNach());
+    if (vorher.punkt === punkt()) await fahrt(vorher.ort, vorher.blick); else await fahrt(augen(punkt()), blickNach());
     modus = "gehen"; zeigen();
     if (geloest(1) && !alleSchuhe() && raumDa("hof")) zeile(D.schuhe, "schuhe");
   }

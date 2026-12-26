@@ -34,7 +34,7 @@ const WEGE = { eingang: [0, -2], mitte: [0, -7.3], vorne: [0, -12] };
 const NAHE_GENUG = 9.5;
 
 export function kirchgangBauen(k3) {
-  const { welt, app, innen, kirche, weg, ziel } = k3, I = app.T, W = I.kirche, bau = app.bau;
+  const { welt, app, innen, kirche, weg, ziel, fahrt } = k3, I = app.T, W = I.kirche, bau = app.bau;
   const mitteVon = b => new T.Vector3((b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2, (b[0][2] + b[1][2]) / 2);
   const schild = (text, box) => { const p = mitteVon(box); p.y = box[1][1] + .14; weg(welt.haften(app.schild(text, "ding-name zeigen"), () => welt.wo === "kirche" ? p : null)); };
 
@@ -49,10 +49,13 @@ export function kirchgangBauen(k3) {
       const n = new T.Mesh(new T.PlaneGeometry(.78, .78), welt.wege.eingang.material);
       n.rotation.x = -Math.PI / 2; n.position.set(x, .035, z); n.renderOrder = 3; kirche.szene.add(n);
       weg(() => { n.removeFromParent(); n.geometry.dispose(); });
-      ziel({ art: "weg", kirche: true, liegt: true, radius: .36, punkt: () => n.position, aktiv: () => !fertig && n.visible, tun: async () => { await welt.fahren([x, AUGENHOEHE, z]); stellen(); } });
+      ziel({ art: "weg", kirche: true, liegt: true, radius: .36, punkt: () => n.position, aktiv: () => !fertig && n.visible, tun: async () => { await fahrt([x, AUGENHOEHE, z]); stellen(); } });
       return n;
     });
     const stellen = () => { sterne.forEach(n => { n.visible = !fertig && Math.hypot(n.position.x - welt.k.ort.x, n.position.z - welt.k.ort.z) > 1.3; }); welt.neu(); };
+
+    spielfeld.boden = p => { if (fertig || !p || Math.hypot(p[0] - welt.k.ort.x, p[1] - welt.k.ort.z) < .3) return false; k3.hingehen(p).then(stellen); return true; };
+    weg(() => { spielfeld.boden = null; });
 
     const stand = () => menge > 1 ? [["", `${I.raum3d.gefundenZahl} ${gefunden.size} / ${menge}`]] : [];
     const zeigen = name => schild(W.namen[name], dinge[name][0]);
@@ -61,13 +64,13 @@ export function kirchgangBauen(k3) {
       if (!daten.finden.includes(name)) return spiel.hinweis([["", (daten.anders && daten.anders[name]) || W.dinge[name]], ...stand()]);
       if (welt.k.ort.distanceTo(mitteVon(box)) > NAHE_GENUG) {       // zu weit weg: erst zum nächsten Stern gehen
         const m = mitteVon(box), [x, z] = Object.values(WEGE).sort((a, b) => Math.hypot(a[0] - m.x, a[1] - m.z) - Math.hypot(b[0] - m.x, b[1] - m.z))[0];
-        await welt.fahren([x, AUGENHOEHE, z], m.toArray()); stellen();
+        await fahrt([x, AUGENHOEHE, z], m.toArray()); stellen();
         if (fertig || gefunden.has(name)) return;
       }
       gefunden.add(name); schild(W.namen[name], box);
       if (gefunden.size < menge) return spiel.hinweis([["", W.dinge[name]], ...stand()]);
       fertig = true; stellen(); spiel.geloest(daten.gefunden);
-      if (menge === 1) { const v = ORTE[nr].vergleich.kirche; await welt.fahren(v.kamera, v.blick); }
+      if (menge === 1) { const v = ORTE[nr].vergleich.kirche; await fahrt(v.kamera, v.blick); }
     } });
 
     app.unten([bau("h2", { class: "frage" }, daten.suche), hinweis, fuss], "suche");
@@ -97,5 +100,6 @@ export function kirchgangBauen(k3) {
     document.getElementById("an-dingen").after(bild); weg(() => bild.remove());
     return () => app.unten(app.vergleichsFrage(nr, weiter), "vergleich");
   }
-  return { suchen, vergleichen };
+  const spielfeld = { suchen, vergleichen, boden: null };
+  return spielfeld;
 }

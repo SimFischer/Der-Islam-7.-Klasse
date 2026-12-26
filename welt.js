@@ -55,8 +55,26 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
   }
   const blickAuf = (von, ziel) => { const x = ziel[0] - von[0], y = ziel[1] - von[1], z = ziel[2] - von[2]; return { gier: Math.atan2(-x, -z), nick: Math.atan2(y, Math.hypot(x, z)) }; };
 
+  /* Gleichmäßig an den Punkten entlang, die Ecken leicht abgerundet */
+  function strecke(von, nach, weg) {
+    let p = (weg || []).slice(1, -1).map(([x, z]) => new T.Vector3(x, 0, z));
+    p = [von.clone(), ...p, nach.clone()];
+    for (let i = p.length - 2; i > 0; i--) {
+      const a = p[i], r = Math.min(.35, a.distanceTo(p[i - 1]) / 3, a.distanceTo(p[i + 1]) / 3), zu = q => a.clone().add(q.clone().sub(a).setY(0).setLength(r));
+      p.splice(i, 1, zu(p[i - 1]), zu(p[i + 1]));
+    }
+    const l = [0]; for (let i = 1; i < p.length; i++) l.push(l[i - 1] + Math.hypot(p[i].x - p[i - 1].x, p[i].z - p[i - 1].z, p.length > 2 ? 0 : p[i].y - p[i - 1].y));
+    const lang = l[l.length - 1];
+    return { lang, an(t, o) {
+      const s = t * lang; let i = 1; while (i < p.length - 1 && l[i] < s) i++;
+      const u = l[i] > l[i - 1] ? (s - l[i - 1]) / (l[i] - l[i - 1]) : 1;
+      o.lerpVectors(p[i - 1], p[i], t >= 1 ? 1 : u); o.y = von.y + (nach.y - von.y) * t;
+    } };
+  }
+
   let gesperrt = 0;
-  async function fahren(ort, blick) {
+  /* weg: Punkte [x, z] am Boden, wenn es nicht geradeaus geht */
+  async function fahren(ort, blick, weg) {
     const ziel = blick ? blickAuf(ort, blick) : { gier: k.gier, nick: k.nick * .35 };
     const von = { o: k.ort.clone(), g: k.gier, n: k.nick }, nach = new T.Vector3(...ort), dg = kurz(ziel.gier - k.gier);
     gesperrt++; wischen = null;
@@ -65,8 +83,8 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
       k.ort.copy(nach); k.gier = ziel.gier; k.nick = ziel.nick; neu(); flaeche.style.opacity = 1;
       await new Promise(r => setTimeout(r, 260));
     } else {
-      const ms = Math.max(750, Math.min(1600, von.o.distanceTo(nach) * 190), Math.min(2200, Math.abs(dg) * 1000));
-      await ablauf(ms, t => { k.ort.lerpVectors(von.o, nach, t); k.gier = von.g + dg * t; k.nick = von.n + (ziel.nick - von.n) * t; });
+      const bahn = strecke(von.o, nach, weg), ms = Math.max(weg && bahn.lang < 2 ? 520 : 750, Math.min(weg ? 2600 : 1600, bahn.lang * (weg ? 230 : 190)), Math.min(2200, Math.abs(dg) * 1000));
+      await ablauf(ms, t => { bahn.an(t, k.ort); k.gier = von.g + dg * t; k.nick = von.n + (ziel.nick - von.n) * t; });
     }
     gesperrt--;
   }
@@ -104,9 +122,18 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     }
     return null;
   }
+  /* Zeigt der Finger wirklich auf die Station? Weiter weg darf man mehr danebenliegen. Sonst ist der Boden daneben gemeint. */
+  const kiste = new T.Box3(), linie = new T.Ray();
+  function gemeint(z, s) {
+    if (z.art !== "station") return true;
+    const [a, b] = z.box; kiste.makeEmpty().expandByPoint(v.set(...a)).expandByPoint(v.set(...b));
+    const mehr = .12 + .035 * kiste.distanceToPoint(s.auge), flach = kiste.max.y <= .3;     // ein Teppich liegt flach am Boden
+    kiste.expandByScalar(mehr); if (flach) kiste.max.y = .05;
+    return kiste.containsPoint(s.auge) || !!linie.set(s.auge, s.richtung).intersectBox(kiste, v);
+  }
   function treffer(x, y, passt = () => true) {
-    const liste = [];
-    for (const z of ziele) { if (!z.aktiv() || !passt(z)) continue; const r = rahmen(z); if (r) liste.push({ z, r, d: daneben(r, x, y) }); }
+    const liste = [], s = strahl(x, y);
+    for (const z of ziele) { if (!z.aktiv() || !passt(z) || !gemeint(z, s)) continue; const r = rahmen(z); if (r) liste.push({ z, r, d: daneben(r, x, y) }); }
     /* Kleines gewinnt vor Großem, Genaues vor Ungefährem. */
     let best = null, klein = Infinity, nah = null, weit = DANEBEN;
     for (const { z, r, d } of liste) {
@@ -117,13 +144,9 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     if (best && best.d === 0) return best.z;
     return amSchild(x, y, liste) || (best ? best.z : nah);
   }
-  /* Auch ein Tipp auf den Boden zählt: Es geht zum nächsten Stern bei dieser Stelle. */
-  function sternBei(x, y) {
-    const p = amBoden(x, y); if (!p || hand) return null;
-    let best = null, weit = Math.min(3.4, Math.hypot(p.x - k.ort.x, p.z - k.ort.z));
-    for (const z of ziele) if (z.art === "weg" && z.aktiv()) { const q = z.punkt(), d = Math.hypot(q.x - p.x, q.z - p.z); if (d < weit) { weit = d; best = z; } }
-    return best;
-  }
+  /* Sonst zählt der Boden: Wohin es geht, entscheidet das Spiel. */
+  let beiBoden = () => false;
+  const strahl = (x, y) => ({ auge: kamera.position.clone(), richtung: new T.Vector3(x / breite * 2 - 1, 1 - y / hoehe * 2, .5).unproject(kamera).sub(kamera.position).normalize() });
   /* Kleiner Ring unter dem Finger: Der Tipp ist angekommen. */
   function ring(x, y) {
     const r = document.createElement("i"); r.className = "tipp-ring"; r.style.left = x + "px"; r.style.top = y + "px";
@@ -214,9 +237,9 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     }
     /* Ein kurzer Tipp darf etwas verrutschen. */
     if (gesperrt || (w.gezogen && (weg >= WACKELN || performance.now() - w.seit > KURZ))) return;
-    const o = [w.sx, w.sy], z = treffer(...o) || sternBei(...o);
+    const o = [w.sx, w.sy], z = treffer(...o);
     if (!(z && z.art === "ziel") && anHand(o)) return void zuruecklegen();
-    if (z) { ring(...o); z.tun(); }
+    if (z) { ring(...o); z.tun(); } else if (!hand && wo !== "beide" && beiBoden(strahl(...o))) ring(...o);
   });
   flaeche.addEventListener("pointercancel", e => { if (wischen && wischen.id !== e.pointerId) return; if (wischen && wischen.traegt) zuruecklegen(); wischen = null; });
   const stelle = e => { const r = flaeche.getBoundingClientRect(); return [(e.clientX - r.left) * breite / (r.width || 1), (e.clientY - r.top) * hoehe / (r.height || 1)]; };
@@ -347,7 +370,7 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
   const welt = {
     T, k, hof, innen, kirche, renderer, nebeneinander, fahren, stellen, ablauf, haften, nehmen, loslassen, ablegenBei, zuruecklegen, wege, scheine, neu, groesse, aufSchirm,
     set ziele(z) { ziele = z; }, get ziele() { return ziele; },
-    get hand() { return hand && hand.teil; }, set beiHand(f) { beiHand = f; }, set beiWischen(f) { beiWischen = f; },
+    get hand() { return hand && hand.teil; }, set beiHand(f) { beiHand = f; }, set beiWischen(f) { beiWischen = f; }, set beiBoden(f) { beiBoden = f; },
     get gesperrt() { return gesperrt > 0; }, sperren(an) { gesperrt += an ? 1 : -1; },
     get wo() { return wo; }, set wo(w) { wo = w; neu(); },
     karteHoch(px, sofort) { untenZiel = px; if (sofort) k.unten = px; neu(); },
