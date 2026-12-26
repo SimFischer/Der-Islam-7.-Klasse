@@ -15,7 +15,8 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
   const renderer = new T.WebGLRenderer({ canvas: flaeche, antialias: true, powerPreference: "high-performance" });
   renderer.autoClear = false; renderer.info.autoReset = false;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
-  let dichte = Math.min(window.devicePixelRatio || 1, 1.5);
+  const HOECHSTENS = Math.min(window.devicePixelRatio || 1, 1.5), MINDESTENS = Math.min(.8, HOECHSTENS);
+  let dichte = HOECHSTENS;                             // so fein wird gezeichnet, solange sich das Bild bewegt
   renderer.setPixelRatio(dichte);
 
   const muster = musterBauen(), mat = materialien(muster);
@@ -255,13 +256,13 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
   /* ---------------- Uhrwerk und Leistung ---------------- */
   let letzte = 0, puls = 0, gezeichnet = 0, bilder = [], langsam = 0, gesenkt = 0, angeboten = false, ruckler = 0;
   const verlauf = [];
-  /* Auf langsameren Geräten wird etwas gröber gezeichnet, solange sich das Bild bewegt. Im Stehen ist es wieder scharf. */
-  let grob = false, ruheSeit = 0, schwer = false;
+  /* Bewegt sich das Bild, wird so fein gezeichnet, wie das Gerät es flüssig schafft. Im Stehen ist es wieder ganz scharf. */
+  let jetzt = dichte, ruheSeit = 0, deckel = HOECHSTENS, schnell = 0;
   function schaerfe(bewegt, t) {
-    if (bewegt) ruheSeit = t;
-    const soll = dichte > 1 && schwer && t - ruheSeit < 160;
-    if (soll === grob) return;
-    grob = soll; renderer.setPixelRatio(grob ? 1 : dichte); renderer.setSize(breite, hoehe, false); schmutzig = true;
+    if (bewegt || (leben.size && !ruhig.matches)) ruheSeit = t;
+    const soll = t - ruheSeit < 160 ? dichte : HOECHSTENS;
+    if (soll === jetzt) return;
+    jetzt = soll; renderer.setPixelRatio(jetzt); renderer.setSize(breite, hoehe, false); schmutzig = true;
   }
   function takt(t) {
     if (!laeuft) return;
@@ -272,9 +273,9 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     ablaeufeWeiter(schritt);
     if (Math.abs(untenZiel - k.unten) > .5) { k.unten += (untenZiel - k.unten) * (ruhig.matches ? 1 : 1 - Math.exp(-schritt / 130)); neu(); } else k.unten = untenZiel;
     handHalten(schritt);
-    const bewegt = schmutzig;
+    const bewegt = schmutzig; let belebt = false;
     schaerfe(bewegt, t);
-    if (leben.size && !ruhig.matches && t - zuletztBelebt > 28) { lebenszeit += Math.min(.1, (t - zuletztBelebt) / 1000); zuletztBelebt = t; for (const f of leben) f(lebenszeit); neu(); }
+    if (leben.size && !ruhig.matches && t - zuletztBelebt > 28) { belebt = true; lebenszeit += Math.min(.1, (t - zuletztBelebt) / 1000); zuletztBelebt = t; for (const f of leben) f(lebenszeit); neu(); }
     if (t - puls > 110) {                             // leises Leuchten mit wenigen Bildern
       puls = t;
       const a = ruhig.matches ? .5 : .5 + .5 * Math.sin(t / 900);
@@ -282,7 +283,7 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
       for (const s of Object.values(scheine)) s.material.opacity = .1 + .26 * a;
       if (wo !== "beide") neu();
     }
-    if (schmutzig || leistung) { schmutzig = false; zeichnen(); if ((bewegt || leistung) && gezeichnet === vorher) messen(dt, t); gezeichnet = t; }
+    if (schmutzig || leistung) { schmutzig = false; zeichnen(); if ((bewegt || belebt || leistung) && gezeichnet === vorher) messen(dt, t); gezeichnet = t; }
   }
   function messen(dt, t) {
     if (dt > 400) return;
@@ -293,11 +294,11 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     if (summe < 1000) return;
     const fps = bilder.length * 1000 / summe; bilder = [];
     verlauf.push([t, fps]); while (verlauf.length && verlauf[0][0] < t - 60000) verlauf.shift();
-    if (fps < 48) schwer = true;
-    if (dichte > 1 && fps < 27) { if (++langsam >= 2) { dichte = 1; grob = false; renderer.setPixelRatio(1); groesse(); langsam = 0; gesenkt = t; } }
-    else if (dichte <= 1 && fps < 20) { if (t - gesenkt > 2000 && ++langsam >= 5 && !angeboten) { angeboten = true; beiLangsam(); } }
-    else langsam = 0;
-    if (leistung) leistung({ fps, tief: Math.min(...verlauf.map(x => x[1])), aufrufe: renderer.info.render.calls, dreiecke: renderer.info.render.triangles, dichte });
+    /* Ziel sind mindestens 35 Bilder in der Sekunde: zu langsam wird stufenweise gröber, sehr flüssig wieder feiner. */
+    if (fps < 34 && dichte > MINDESTENS) { schnell = 0; if (++langsam >= 2) { dichte = Math.max(MINDESTENS, dichte * (fps < 24 ? .75 : .88)); deckel = dichte; langsam = 0; gesenkt = t; } }
+    else if (fps < 20 && dichte <= MINDESTENS) { if (t - gesenkt > 2000 && ++langsam >= 5 && !angeboten) { angeboten = true; beiLangsam(); } }
+    else { langsam = 0; if (fps > 52 && dichte < HOECHSTENS) { if (++schnell >= 4) { schnell = 0; if (dichte < deckel || t - gesenkt > 25000) { dichte = Math.min(HOECHSTENS, dichte * 1.12); deckel = Math.max(deckel, dichte); gesenkt = t; } } } else schnell = 0; }
+    if (leistung) leistung({ fps, tief: Math.min(...verlauf.map(x => x[1])), aufrufe: renderer.info.render.calls, dreiecke: renderer.info.render.triangles, dichte: Math.round(jetzt * 100) / 100 });
   }
 
   flaeche.addEventListener("webglcontextlost", e => { e.preventDefault(); beiVerlust(); });
@@ -312,10 +313,11 @@ export function weltBauen(flaeche, { ruhig, leistung, beiVerlust, beiZurueck, be
     get wo() { return wo; }, set wo(w) { wo = w; neu(); },
     karteHoch(px, sofort) { untenZiel = px; if (sofort) k.unten = px; neu(); },
     get zeit() { return zeit; },
+    sonnenbahn(an) { himmel.bahn(an); himmel.stellen(zeit, hof); alt.hof = true; neu(); },
     zeitStellen(h) { zeit = h; himmel.stellen(h, hof); alt.hof = true; neu(); },
     sonnenBlick(h) { const w = (sonnenGrad(h) - 134) * Math.PI / 180; return -w; },
     tuer(t) {
-      tuerOffen = t; hof.fluegel[0].rotation.y = t * 1.75; hof.fluegel[1].rotation.y = -t * 1.75;
+      tuerOffen = t; hof.fluegel[0].rotation.y = t * 1.75; hof.fluegel[1].rotation.y = -t * 1.75; hof.tuerlicht(t);
       alt.hof = true; neu();
     },
     mat, muster, gleiten, amBoden, set beiBild(f) { beiBild = f; }, get masse() { return [breite, hoehe]; }, kamera,

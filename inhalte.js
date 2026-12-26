@@ -1038,15 +1038,15 @@ const INHALTE = {
           frage: `Bibel, Koran oder beide? Räumt das Regal ein.`,
           spalten: [`Bibel`, `beide`, `Koran`],
           karten: [
-            { text: `Noah baut ein Schiff`, spalte: 1, tipp: `Denkt an die Lesebänder. Zu welchem Namen gehörte Nuh?` },
-            { text: `114 Suren auf Arabisch`, spalte: 2, tipp: `Welches Buch ist in Suren eingeteilt?` },
-            { text: `Jesus stirbt am Kreuz`, spalte: 0, tipp: `Welches Zeichen steht in der Kirche auf dem Altar?` },
-            { text: `Josef wird in den Brunnen geworfen`, spalte: 1, tipp: `Im anderen Buch heißt er Yusuf.` },
-            { text: `Maria bringt ihr Kind unter einer Palme zur Welt`, spalte: 2, tipp: `Und wo wird Jesus in der Weihnachtsgeschichte geboren?` },
-            { text: `66 Bücher von vielen Menschen`, spalte: 0, tipp: `Welches Buch ist wie eine kleine Bibliothek?` },
-            { text: `Gott erschafft Adam`, spalte: 1, tipp: `Wer nennt Gott den Schöpfer? Nur eine Religion?` },
-            { text: `Paulus schreibt Briefe`, spalte: 0, tipp: `Paulus war Christ und schrieb an die ersten Gemeinden.` },
-            { text: `Lange Suren stehen vorn, kurze hinten`, spalte: 2, tipp: `Welches Buch ist in Suren eingeteilt?` }
+            { text: `Noah baut ein Schiff`, bild: "schiff", spalte: 1, tipp: `Denkt an die Lesebänder. Zu welchem Namen gehörte Nuh?` },
+            { text: `114 Suren auf Arabisch`, bild: "suren", spalte: 2, tipp: `Welches Buch ist in Suren eingeteilt?` },
+            { text: `Jesus stirbt am Kreuz`, bild: "kreuz", spalte: 0, tipp: `Welches Zeichen steht in der Kirche auf dem Altar?` },
+            { text: `Josef wird in den Brunnen geworfen`, bild: "brunnen", spalte: 1, tipp: `Im anderen Buch heißt er Yusuf.` },
+            { text: `Maria bringt ihr Kind unter einer Palme zur Welt`, bild: "palme", spalte: 2, tipp: `Und wo wird Jesus in der Weihnachtsgeschichte geboren?` },
+            { text: `66 Bücher von vielen Menschen`, bild: "buecher", spalte: 0, tipp: `Welches Buch ist wie eine kleine Bibliothek?` },
+            { text: `Gott erschafft Adam`, bild: "erde", spalte: 1, tipp: `Wer nennt Gott den Schöpfer? Nur eine Religion?` },
+            { text: `Paulus schreibt Briefe`, bild: "brief", spalte: 0, tipp: `Paulus war Christ und schrieb an die ersten Gemeinden.` },
+            { text: `Lange Suren stehen vorn, kurze hinten`, bild: "zeilen", spalte: 2, tipp: `Welches Buch ist in Suren eingeteilt?` }
           ],
           tipps: [
             `Fragt euch: Kenne ich das aus der Kirche, aus der Moschee oder aus beiden?`,

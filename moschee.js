@@ -1,7 +1,7 @@
 /* Hof und Gebetsraum. Beide haben ihre eigene Szene mit eigenem Licht.
    Durch die offene Tür sieht man von einer in die andere. */
 import * as T from "./vendor/three/three.module.min.js";
-import { zufall, tafel } from "./muster.js";
+import { zufall, zierTafel } from "./muster.js";
 import { spiegelraum } from "./kirchenstoffe.js";
 import { drechsel, eckig, relief, rohr } from "./feinformen.js";
 import { hofEinrichten, dingeBauen } from "./einrichtung.js";
@@ -13,6 +13,11 @@ export const TAFEL_Y = [1.32, .85, .38];      // Höhen der drei Holztafeln an d
 
 const HELL = "#f3e4c6", ROT = "#c88a62";
 
+/* Münze mit Rand und Stern */
+function praegen(s, x, y, z, farbe, dreh, beide) {
+  s.dazu(drechsel([[0, 0], [.041, 0], [.0435, .0025], [.0435, .0145], [.041, .017], [.0355, .017], [.034, .0142], [0, .0142]], 18), "messing", { farbe, ort: [x, y, z] });
+  s.dazu(flach(sternForm(.024)), "farbe", { farbe: "#fbdc8e", ort: [x, y + .0156, z], dreh: [-W, 0, dreh] }); if (beide) s.dazu(flach(sternForm(.024)), "farbe", { farbe: "#fbdc8e", ort: [x, y - .0008, z], dreh: [W, 0, dreh] });
+}
 export function hofBauen(mat, renderer) {
   const szene = new T.Scene();
   szene.environment = spiegelraum(renderer); szene.environmentIntensity = .7;
@@ -90,7 +95,7 @@ export function hofBauen(mat, renderer) {
   s.brett(1.2, .06, .62, [3.75, .74, .65]);
   for (const x of [3.22, 4.28]) for (const z of [.42, .88]) s.brett(.07, .72, .07, [x, .36, z], { farbe: F.brettDunkel });
   s.kasten(1.1, .1, .5, "holz", [3.75, .67, .65], { farbe: F.brettDunkel });
-  for (let i = 0; i < 39; i++) s.saeule(.043, .043, .016, "farbe", [3.24 + (i % 10) * .113, .778, .47 + Math.floor(i / 10) * .118], { farbe: i % 3 ? "#e0a63e" : "#d3942f" }, 12);
+  for (let i = 0; i < 39; i++) praegen(s, 3.24 + (i % 10) * .113, .77, .47 + Math.floor(i / 10) * .118, i % 3 ? "#e8b04a" : "#d89a34", i * .7);
   /* Station 4: geschnitztes Fenster mit Mondsichel */
   keilsteine(s, [7, 1.5, 1.95, 2.72], .15, .06, [HELL, F.petrolHell], { ort: [7.8, 0, 0], dreh: RECHTS }, { u: 1 });
   s.kasten(.36, .12, 2, "farbe", [7.68, .95, 7], { farbe: F.sand, kante: true });
@@ -125,7 +130,7 @@ export function hofBauen(mat, renderer) {
   const deckel = new T.Group(), dk = new Sammler(mat);
   dk.brett(.64, .07, .48, [0, 0, .24], { farbe: F.brettDunkel }); dk.kasten(.2, .012, .035, "farbe", [0, .038, .24], { farbe: "#2a150a" });
   dk.bauen(deckel); deckel.position.set(2.5, 1.12, .36); szene.add(deckel);
-  const muenze = new T.Group(), mu = new Sammler(mat); mu.saeule(.043, .043, .016, "farbe", [0, 0, 0], { farbe: "#e0a63e" }, 12); mu.bauen(muenze);
+  const muenze = new T.Group(), mu = new Sammler(mat); praegen(mu, 0, -.008, 0, "#f0b84e", .3, true); mu.bauen(muenze);
   muenze.position.set(3.24 + 9 * .113, .778, .47 + 3 * .118); szene.add(muenze);
 
   /* Ranken auf den Mauern */
@@ -166,6 +171,26 @@ export function hofBauen(mat, renderer) {
     return g;
   });
 
+  /* Sternmuster auf den Türflügeln: leuchtet beim richtigen Gruß auf, von der Mitte nach außen. */
+  const leucht = (farbe, mehr) => new T.MeshBasicMaterial({ color: farbe, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, ...mehr });
+  const umriss = sternForm(.105); umriss.holes.push(sternForm(.082)); const innen = sternForm(.034), musterGeo = [new T.ShapeGeometry(umriss), new T.ShapeGeometry(innen)];
+  const musterFeld = [-1, 1].map(seite => {
+    const orte = []; for (let j = 0; j < 14; j++) for (let i = 0; i < 4; i++) { const x = .125 + i * .226, y = .2 + j * .226, rand = y > 2 ? 1 - ((y - 2) / 1.32) ** 1.7 : 1; if (x + .06 < rand) orte.push([-seite * (1 - x), y, Math.hypot(x, y - 1.85)]); }
+    return musterGeo.map((geo, n) => { const netz = new T.InstancedMesh(geo, leucht(n ? "#fff0bd" : "#ffb642"), orte.length); netz.position.z = .095; netz.visible = false; netz.frustumCulled = false; fluegel[seite < 0 ? 0 : 1].add(netz); return { netz, orte }; });
+  }).flat(), mm = new T.Matrix4();
+  const sternlicht = (welle, hell = 1) => { for (const { netz, orte } of musterFeld) { netz.visible = hell > .01 && welle > 0; netz.material.opacity = hell * .85; orte.forEach(([x, y, d], i) => { const k = Math.max(0, Math.min(1, welle * 2.6 - d)), g = k * (1.35 - .35 * k); netz.setMatrixAt(i, mm.makeScale(g || .0001, g || .0001, 1).setPosition(x, y, 0)); }); netz.instanceMatrix.needsUpdate = true; } };
+  /* Warmes Licht, das durch die offene Tür in den Hof fällt */
+  const faecher = new T.BufferGeometry(), LS = 12, LZ = 8, lp = new Float32Array((LS + 1) * (LZ + 1) * 3), lf = new Float32Array(lp.length), li = [];
+  for (let j = 0; j <= LZ; j++) for (let i = 0; i <= LS; i++) if (i < LS && j < LZ) { const o = j * (LS + 1) + i; li.push(o, o + LS + 1, o + 1, o + 1, o + LS + 1, o + LS + 2); }
+  faecher.setAttribute("position", new T.BufferAttribute(lp, 3)); faecher.setAttribute("color", new T.BufferAttribute(lf, 3)); faecher.setIndex(li);
+  const boden = new T.Mesh(faecher, leucht("#ffa544", { vertexColors: true })); boden.position.y = .022; boden.frustumCulled = false; boden.visible = false; boden.renderOrder = 2; szene.add(boden);
+  let glanz = .35;
+  const tuerlicht = (t, k = glanz) => {
+    glanz = k; const w = Math.min(1, t * 1.75 / W), breit = 1 - Math.cos(w * W) * .995; boden.visible = t > .001 && k > .01;
+    for (let j = 0; j <= LZ; j++) for (let i = 0; i <= LS; i++) { const o = (j * (LS + 1) + i) * 3, u = i / LS * 2 - 1, v = j / LZ, h = (1 - u * u) ** .8 * (1 - v) ** 1.5 * k; lp[o] = u * (breit * .97 + v * 1.7 * (.25 + .75 * breit)); lp[o + 2] = -.3 + v * 5.2; lf[o] = lf[o + 1] = lf[o + 2] = h; }
+    faecher.attributes.position.needsUpdate = faecher.attributes.color.needsUpdate = true;
+  };
+
   /* Der erloschene Stern über der Tür. Jede Zacke ist ein eigenes Teil. */
   const stern = new T.Group(), sr = .5;
   stern.position.set(0, 4.5, .07);
@@ -193,12 +218,12 @@ export function hofBauen(mat, renderer) {
   for (const y of TAFEL_Y) st.brett(2.04, .05, .13, [0, y - .225, .05], { farbe: F.brettDunkel });
   st.bauen(staender); staender.position.set(-.35, 0, 1.9); staender.visible = false; szene.add(staender);
   const tafeln = TAFEL_Y.map((y, i) => {
-    const g = tafel(INHALTE.stationen[1].raetsel[0].antworten[i].text, 1.9, .4, { schrift: .19 });
+    const g = zierTafel(INHALTE.stationen[1].raetsel[0].antworten[i].text, 1.9, .4);
     g.position.set(-.35, y, 1.97); g.visible = false; szene.add(g); return g;
   });
   const dinge = dingeBauen(mat, szene);
 
-  return { szene, netze, sonne, himmelslicht, fluegel, stern, zacken, schuhe, staender, tafeln, dinge, deckel, muenze, TUER, neuSpiegeln() { szene.environment = spiegelraum(renderer); } };
+  return { szene, netze, sonne, himmelslicht, fluegel, stern, zacken, schuhe, staender, tafeln, sternlicht, tuerlicht, dinge, deckel, muenze, TUER, neuSpiegeln() { szene.environment = spiegelraum(renderer); } };
 }
 
 /* ---------- Kleinteile ---------- */

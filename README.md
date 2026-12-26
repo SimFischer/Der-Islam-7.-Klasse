@@ -52,6 +52,7 @@ So braucht ein iPad beim ersten Start nur wenige Abrufe statt über 30. Danach l
 | Gebäude und Gegenstände | `moschee.js` (Hof), `gebetsraum.js`, `kirche3d.js`, `bauteile.js`, `feinformen.js` |
 | Kleine Welten auf den Drehscheiben (Kaaba, Hira, Mekka und andere) | `modelle.js`, Baukasten dazu `kleinwelt.js` |
 | Fünf Säulen mit Sinnbildern, Glaslampen, Perlen, gedeckter Tisch | `kleinode.js` |
+| Sechs kleine Bilder zu Mohammeds Leben, Gaben auf der Spendenkasse | `lebensbilder.js` |
 | Oberflächen und Fensterlicht der Moschee | `moscheestoffe.js` |
 | Oberflächen und Fensterlicht der Kirche | `kirchenstoffe.js` |
 | Besuch in der Kirche und Vergleich | `kirchgang.js` |

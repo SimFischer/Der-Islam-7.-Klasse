@@ -18,7 +18,7 @@ export class Sammler {
   /* uv: "welt" legt das Muster in Metern an, "holz" lässt die Maserung längs laufen, "eigen" behält die Form */
   dazu(geo, stoff, { farbe = "#ffffff", ort = [0, 0, 0], dreh = [0, 0, 0], uv, streuung = 0 } = {}) {
     if (stoff === "farbe" && this.mat.messing) stoff = farbe === F.messing || farbe === F.gold ? "messing" : farbe === F.stein || farbe === F.sand ? "marmor" : stoff;
-    const g = geo.index ? geo.toNonIndexed() : geo.clone();
+    const g = geo.clone();
     const mat = this.mat[stoff];
     uv = uv || (stoff === "holz" ? "holz" : mat.userData.meter && mat.map ? "welt" : "eigen");
     const [mu, mv] = mat.userData.meter || [1, 1];
@@ -69,18 +69,31 @@ export class Sammler {
 
   bauen(ziel, { wirft = false, faengt = false } = {}) {
     const fertig = {};
-    for (const [stoff, liste] of Object.entries(this.teile)) {
-      const g = new T.BufferGeometry();
-      for (const [name, n] of [["position", 3], ["normal", 3], ["uv", 2], ["color", 3]]) {
-        const alle = new Float32Array(liste.reduce((s, t) => s + t.attributes.position.count * n, 0));
-        let i = 0;
-        for (const t of liste) { alle.set(t.attributes[name].array, i); i += t.attributes.position.count * n; }
-        g.setAttribute(name, new T.BufferAttribute(alle, n));
+    const ecken = g => g.index ? g.index.count : g.attributes.position.count;
+    for (const [stoff, alle] of Object.entries(this.teile)) {
+      /* Große Mengen werden nach Ort in Stücke geteilt. Was hinter der Kamera liegt, wird dann gar nicht erst gezeichnet. */
+      const flach = this.mat[stoff].transparent, stuecke = new Map();
+      if (!flach && alle.reduce((s, g) => s + ecken(g), 0) > 30000) for (const g of alle) {
+        g.computeBoundingSphere(); const { x, z } = g.boundingSphere.center, ort = Math.floor(x / 5.5 + .5) + "|" + Math.floor(z / 5.5 + .5);
+        if (!stuecke.has(ort)) stuecke.set(ort, []); stuecke.get(ort).push(g);
+      } else stuecke.set("", alle);
+      for (const liste of stuecke.values()) {
+        const g = new T.BufferGeometry(), menge = liste.reduce((s, t) => s + t.attributes.position.count, 0);
+        for (const [name, n] of [["position", 3], ["normal", 3], ["uv", 2], ["color", 3]]) {
+          const werte = new Float32Array(menge * n);
+          let i = 0;
+          for (const t of liste) { werte.set(t.attributes[name].array, i); i += t.attributes.position.count * n; }
+          g.setAttribute(name, new T.BufferAttribute(werte, n));
+        }
+        const folge = new (menge > 65535 ? Uint32Array : Uint16Array)(liste.reduce((s, t) => s + ecken(t), 0));
+        let i = 0, ab = 0;
+        for (const t of liste) { const n = ecken(t), x = t.index && t.index.array; for (let j = 0; j < n; j++) folge[i++] = ab + (x ? x[j] : j); ab += t.attributes.position.count; }
+        g.setIndex(new T.BufferAttribute(folge, 1));
+        const netz = new T.Mesh(g, this.mat[stoff]);
+        netz.castShadow = wirft && !flach; netz.receiveShadow = faengt && !flach;
+        if (flach) netz.renderOrder = 1;
+        ziel.add(netz); fertig[stoff] = netz;
       }
-      const netz = new T.Mesh(g, this.mat[stoff]), flach = this.mat[stoff].transparent;
-      netz.castShadow = wirft && !flach; netz.receiveShadow = faengt && !flach;
-      if (flach) netz.renderOrder = 1;
-      ziel.add(netz); fertig[stoff] = netz;
     }
     if (this.linien.length) {
       const alle = new Float32Array(this.linien.reduce((s, l) => s + l.attributes.position.array.length, 0));

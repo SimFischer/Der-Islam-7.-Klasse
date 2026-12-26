@@ -30,21 +30,22 @@ export function phase(h, namen) {
 }
 
 export function himmelBauen(szene) {
-  const u = { oben: { value: new T.Color() }, unten: { value: new T.Color() }, schein: { value: new T.Color() }, sonne: { value: new T.Vector3() }, mond: { value: new T.Vector3() }, tag: { value: 1 }, nacht: { value: 0 } };
+  const u = { oben: { value: new T.Color() }, unten: { value: new T.Color() }, schein: { value: new T.Color() }, sonne: { value: new T.Vector3() }, mond: { value: new T.Vector3() }, seit: { value: new T.Vector3(1, 0, 0) }, tag: { value: 1 }, nacht: { value: 0 }, mondHell: { value: 0 } };
   const kuppel = new T.Mesh(new T.SphereGeometry(90, 24, 16), new T.ShaderMaterial({
     side: T.BackSide, depthWrite: false, uniforms: u,
     vertexShader: "varying vec3 r; void main(){ r = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
-    fragmentShader: `varying vec3 r; uniform vec3 oben, unten, schein, sonne, mond; uniform float tag, nacht;
+    fragmentShader: `varying vec3 r; uniform vec3 seit; uniform vec3 oben, unten, schein, sonne, mond; uniform float mondHell, tag, nacht;
       void main(){
         vec3 d = normalize(r); float h = max(d.y, 0.);
         vec3 f = mix(unten, oben, pow(smoothstep(0., .85, h), .62));
         float nah = max(dot(normalize(vec3(d.x, .0001, d.z)), normalize(vec3(sonne.x, .0001, sonne.z))), 0.);
         f = mix(f, schein, (1. - nacht) * pow(nah, 5.) * exp(-h * 3.4) * .75);
         float w = dot(d, sonne);
-        f = mix(f, schein, tag * .55 * smoothstep(.965, 1., w));
-        f = mix(f, vec3(1., .86, .5), tag * smoothstep(.9984, .9988, w));
-        float m = smoothstep(.9984, .9988, dot(d, mond)) * (1. - smoothstep(.9984, .9988, dot(d, normalize(mond + vec3(.018, .016, .018)))));
-        f = mix(f, vec3(.99, .87, .63), m * nacht);
+        f = mix(f, schein, tag * .55 * pow(max(w, 0.), 60.));
+        float strahl = .5 + .5 * sin(atan(dot(d, seit), d.y - sonne.y) * 16.); f += vec3(.5, .3, .08) * tag * smoothstep(.982, .9985, w) * (.35 + .65 * strahl) * .7;
+        f = mix(f, mix(schein, vec3(1., .95, .72), .6), tag * smoothstep(.9974, .9978, w));
+        float m = smoothstep(.9979, .9983, dot(d, mond)) * (1. - smoothstep(.9979, .9983, dot(d, normalize(mond + vec3(.021, .019, .021)))));
+        f += vec3(.11, .12, .13) * mondHell * nacht * pow(max(dot(d, mond), 0.), 160.); f = mix(f, vec3(1., .91, .7), m * mondHell);
         gl_FragColor = vec4(f, 1.);
         #include <colorspace_fragment>
       }`
@@ -57,9 +58,20 @@ export function himmelBauen(szene) {
   sterne.renderOrder = -1;
   szene.add(kuppel, sterne);
 
+  /* Sonnenort zu einer Uhrzeit. Die Scheibe steht etwas tiefer als das Licht, damit man sie ohne Kopfverrenken sieht. */
+  const sonnenOrt = (h, ziel) => { const [x, z] = richtung(sonnenGrad(h)), s = (15 + Math.sin((h - 6) / 12 * Math.PI) * 27) * BOGEN; return ziel.set(x * Math.cos(s), Math.sin(s), z * Math.cos(s)); };
+  /* Der Weg der Sonne als Kette aus Lichtpunkten, nur im Rätsel zu sehen. Was hinter ihr liegt, leuchtet hell. */
+  const PUNKTE = 49, bg = new T.BufferGeometry(), bp = new Float32Array(PUNKTE * 3), bf = new Float32Array(PUNKTE * 3), sv = new T.Vector3();
+  for (let i = 0; i < PUNKTE; i++) sonnenOrt(6 + i / 4, sv).multiplyScalar(84).toArray(bp, i * 3);
+  bg.setAttribute("position", new T.BufferAttribute(bp, 3)); bg.setAttribute("color", new T.BufferAttribute(bf, 3));
+  const weg = new T.Points(bg, new T.PointsMaterial({ size: 5, sizeAttenuation: false, vertexColors: true, transparent: true, opacity: .9, depthWrite: false, toneMapped: false })); weg.visible = false; weg.frustumCulled = false; weg.renderOrder = -1; szene.add(weg);
+  const wegMalen = h => { for (let i = 0; i < PUNKTE; i++) { const s = 6 + i / 4, da = s <= h; bf[i * 3] = 1; bf[i * 3 + 1] = da ? .8 : .95; bf[i * 3 + 2] = da ? .36 : .84; } bg.attributes.color.needsUpdate = true; };
+
+
   const a = new T.Color(), b = new T.Color();
   return {
-    mitnehmen(p) { kuppel.position.copy(p); sterne.position.copy(p); },
+    mitnehmen(p) { kuppel.position.copy(p); sterne.position.copy(p); weg.position.copy(p); },
+    bahn(an) { weg.visible = an; },
     stellen(h, hof) {
       let i = 0; while (i < STUFEN.length - 2 && STUFEN[i + 1][0] <= h) i++;
       const A = STUFEN[i], B = STUFEN[i + 1], t = (h - A[0]) / (B[0] - A[0]);
@@ -69,11 +81,11 @@ export function himmelBauen(szene) {
       hof.sonne.intensity = zahl(6); farbe(hof.sonne.color, 7);
       sterne.material.opacity = zahl(8); sterne.visible = zahl(8) > .02; u.nacht.value = zahl(8);
       const [x, zz] = richtung(sonnenGrad(h)), hoch = Math.sin((h - 6) / 12 * Math.PI);
-      // Die Scheibe steht etwas tiefer als das Licht, damit man sie ohne Kopfverrenken sieht.
-      const s = (9 + hoch * 33) * BOGEN;
-      u.sonne.value.set(x * Math.cos(s), Math.sin(s), zz * Math.cos(s));
+      sonnenOrt(h, u.sonne.value); u.seit.value.set(-u.sonne.value.z, 0, u.sonne.value.x).normalize(); if (weg.visible) wegMalen(h);
       u.tag.value = Math.max(0, Math.min(1, (h - 5.6) / .3, (18.6 - h) / .3));
-      const [mx, mz] = richtung(205); u.mond.value.set(mx * .84, .47, mz * .84).normalize();
+      /* Der Mond geht nach der Sonne auf und sinkt vor dem Morgen. Die Sterne wandern langsam mit. */
+      const auf = (a, b) => { const q = Math.max(0, Math.min(1, (h - a) / (b - a))); return q * q * (3 - 2 * q); }, steht = h > 12 ? auf(18.2, 20.2) : 1 - auf(3.6, 5.2), [mx, mz] = richtung(205 - (1 - steht) * (h > 12 ? 24 : -24));
+      u.mond.value.set(mx * .84, -.02 + .49 * steht, mz * .84).normalize(); u.mondHell.value = Math.min(1, steht * 3); sterne.rotation.y = -(h > 12 ? h - 24 : h) * .06;
       const hell = h > 5.4 && h < 18.9, l = Math.max(10, hoch * 58) * BOGEN;
       if (hell) hof.sonne.position.set(x * Math.cos(l), Math.sin(l), zz * Math.cos(l)); else hof.sonne.position.set(.45, .8, .4);
       hof.sonne.position.multiplyScalar(34).add(hof.sonne.target.position);

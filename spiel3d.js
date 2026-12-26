@@ -166,7 +166,7 @@ export function spielBauen(app) {
   }
   let raetselNr = 0;
   async function starten(i) {
-    if (nr === 1 && i === 0 && welt.tuerOffen) await tuerBewegen(1, 0, 1600);
+    if (nr === 1 && i === 0 && welt.tuerOffen) { const von = welt.tuerOffen; await welt.ablauf(ruhig.matches ? 300 : 1600, t => welt.tuer(von * (1 - t))); }
     schritt = "raetsel"; raetselNr = i;
     const liste = r3.spiele[nr];
     liste[i](() => {
@@ -192,13 +192,14 @@ export function spielBauen(app) {
   }
 
   /* ---- Station 1: Die Tür geht auf ---- */
-  const tuerBewegen = (von, nach, ms) => welt.ablauf(ruhig.matches ? 300 : ms, t => welt.tuer(von + (nach - von) * t));
   async function tuerAuf() {
     schritt = "tuer"; stand().schuhe = [0, 1]; app.speichern(); sortiert = false; zeigen(); unten(null);
     welt.sperren(true);
     await welt.fahren([0, 1.55, 4.8], [0, 1.75, -8]);
-    await tuerBewegen(0, 1, 3200);
-    await warte(1100);
+    const von = welt.tuerOffen; hof.tuerlicht(von, Math.max(.35, von > 0 ? 1 : 0));
+    await welt.ablauf(ruhig.matches ? 300 : 3400, t => { hof.tuerlicht(t, .35 + .75 * Math.sin(Math.min(1, t * 1.25) * Math.PI / 2)); welt.tuer(von + (1 - von) * t); });
+    await warte(700);
+    await welt.ablauf(ruhig.matches ? 200 : 900, t => { hof.tuerlicht(1, 1.1 - .75 * t); welt.neu(); });
     welt.sperren(false);
     await zurKirche();
   }

@@ -4,11 +4,12 @@
 import * as T from "./vendor/three/three.module.min.js";
 import { F, Sammler, sternForm, flach } from "./bauteile.js";
 import { TAFEL_Y } from "./moschee.js";
-import { tafel, tafelBild, brettMit, kachelBild } from "./muster.js";
-import { richtung } from "./himmel.js";
+import { tafel, tafelBild, brettMit, kachelBild, buchRuecken, bildMedaille } from "./muster.js";
+import { richtung, sonnenGrad } from "./himmel.js";
 import { deckenrand, drechsel, relief, rohr } from "./feinformen.js";
 import { SPRACHEN, ENTSTEHUNG, PILGERWEG } from "./modelle.js";
 import { ART, Kleinwelt, kleineZeit } from "./kleinwelt.js";
+import { GABEN, LEBENSBILDER } from "./lebensbilder.js";
 import { SINNBILD, abendtafel, dattelteller, glaslampe, kuppeldach, perle, prachtsaeule, rohsaeule, tischlaterne } from "./kleinode.js";
 
 const W = Math.PI / 2, V = (...a) => new T.Vector3(...a);
@@ -124,24 +125,31 @@ export function raetselBauen(k3) {
     daten.spalten.forEach((t, i) => stelle(tafel(t.replace(": ", ": | "), b, kopfH, { grund: "#1f5d66", tinte: "#fbf0da", rand: "#f4b557", holz: false, schrift: eng ? .1 : .14 }), szene, punkt(xS(i), yKopf, .04).toArray(), q));
     const farben = ["#94342a", "#1f5d66", "#7a4526", "#35577d", "#5c6b38", "#8a4a5c"];
     const teile = daten.karten.map((k, i) => {
-      const netz = buch ? brettMit(tafelBild(k.text, b - .04, h, { grund: farben[i % 6], tinte: "#fff3d8", rand: "#f4b557", holz: false, schrift: .11 }), b - .04, h, tief) : tafel(k.text, b, h, { schrift: eng ? .15 : .115 });
+      const netz = buch ? buchRuecken(k.text, b - .04, h, tief, farben[i % 6]) : tafel(k.text, b, h, { schrift: eng ? .15 : .115 });
       stelle(netz, szene, punkt(xV(i), yVorne(vorne - 1 - Math.floor(i / jeReihe)), buch ? .3 : .22).toArray(), q);
-      return { netz, spalte: k.spalte, hoch: h * .5, hilfe: { name: k.text, tipp: k.tipp }, gross: .34, seite: .5 };
+      return { netz, bild: buch && k.bild, spalte: k.spalte, hoch: h * .5, hilfe: { name: k.text, tipp: k.tipp }, gross: .34, seite: .5 };
     });
     const falsch = app.hilfeEinzeln(daten, spiel, t => { if (!t.marke) t.marke = schild(daten.spalten[t.spalte].split(":")[0], ueber(t.netz, t.hoch), "ding-name zeigen"); });
     const plaetze = daten.spalten.map((_, i) => {
       const e = [punkt(xS(i) - b / 2, yPlatz(reihen - 1) - h / 2, -.1), punkt(xS(i) + b / 2, yKopf + kopfH / 2, .2)], box = new T.Box3().setFromPoints(e);
       return { spalte: i, box: [box.min.toArray(), box.max.toArray()], wo() { return { ort: punkt(xS(i), yPlatz(Math.min(reihen - 1, this.menge || 0)), buch ? .03 : 0), q }; } };
     });
-    ablegen({ teile, plaetze, passt: (t, p) => t.spalte === p.spalte, falsch, fertig: () => spiel.geloest(daten.erklaerung) });
+    ablegen({ teile, plaetze, passt: (t, p) => t.spalte === p.spalte, falsch, beiPassend: async t => {
+      if (!t.bild) return funken(szene, t.netz.position);
+      /* Das Bild erscheint groß vor dem Regal und sinkt dann in den Buchrücken. */
+      const [kx, kr] = t.netz.userData.kreis, ziel = t.netz.position.clone().add(V(kx, 0, tief / 2 + .035).applyQuaternion(q)), vorn = t.netz.position.clone().add(V(0, .06, .62).applyQuaternion(q)), m = stelle(bildMedaille(t.bild), szene, vorn.toArray(), q);
+      m.renderOrder = 6; funken(szene, vorn, 14); if (t.marke) t.marke.remove();
+      await welt.ablauf(langsam(520), (_, a) => { const r = 1 - a; m.scale.setScalar(Math.max(.001, .27 * (1 - 2.2 * r ** 3 + 1.2 * r * r))); }); await warte(langsam(520));
+      await welt.ablauf(langsam(520), a => { m.position.lerpVectors(vorn, ziel, a); m.scale.setScalar(.27 + (kr - .27) * a); }); t.netz.userData.zeigen(t.bild); entsorgen(m); welt.neu();
+    }, fertig: () => spiel.geloest(daten.erklaerung) });
     fahre(blick);
   }
 
   /* ================= 1 Tür und Schuhregal ================= */
   function gruss(weiter) {
     const daten = I.stationen[1].raetsel[0], spiel = aufgabe(daten, weiter, { hinweis: D.tafelHinweis });
-    welt.tuer(0);
-    hof.staender.visible = true; weg(() => { hof.staender.visible = false; hof.tafeln.forEach(t => { t.visible = false; }); });
+    welt.tuer(0); hof.sternlicht(0, 0);
+    hof.staender.visible = true; weg(() => { hof.staender.visible = false; hof.sternlicht(0, 0); hof.tafeln.forEach(t => { t.visible = false; }); });
     schild(daten.schild, V(0, 3.62, .16), "schild");
     const teile = hof.tafeln.map((netz, i) => {
       netz.visible = true; netz.position.set(-.35, TAFEL_Y[i], 1.97); netz.quaternion.identity(); netz.scale.setScalar(1);
@@ -150,7 +158,16 @@ export function raetselBauen(k3) {
     const falsch = app.hilfe(daten, spiel, () => daten.antworten.forEach((a, i) => { if (a.richtig) teile[i].marke = schild(I.hilfe.loesung, ueber(teile[i].netz, .25), "ding-name zeigen"); }));
     ablegen({ teile, noetig: 1, passt: t => daten.antworten[t.nr].richtig, falsch,
       plaetze: [{ box: [[-1.1, .9, -.2], [1.1, 3.3, .1]], wo: () => ({ ort: V(0, 1.85, -.08), q: lage() }) }],
-      fertig: () => { teile.forEach(t => { if (!t.fest) t.netz.visible = false; }); hof.staender.visible = false; spiel.geloest(daten.erklaerung); } });
+      fertig: async () => {
+        /* Friede sei mit euch: Das Muster leuchtet auf, die Tür geht einen Spalt auf, Licht fällt in den Hof. */
+        welt.sperren(true); const t = teile.find(a => a.fest); teile.forEach(a => { if (!a.fest) a.netz.visible = false; }); hof.staender.visible = false;
+        const staub = new Kleinwelt(); let hell = 0; staub.lichter(46, (i, z) => { const a = (z * .07 + i * .618) % 1, u = Math.sin(i * 12.9) * .5; return [u * (.5 + 3 * a), .25 + 1.9 * ((i * .37) % 1) + .15 * Math.sin(z + i), -.1 + a * 3.6, .05 + .03 * Math.sin(i), hell * Math.sin(a * Math.PI) * .7]; }, ["#ffd27a", "#fff0c4", "#ffb648"]); beleben(staub, hof.szene, [0, 0, 0]);
+        await welt.ablauf(langsam(1500), (_, a) => hof.sternlicht(a * 1.05)); await warte(langsam(500));
+        await welt.ablauf(langsam(600), a => { t.netz.scale.setScalar(Math.max(.001, 1 - a)); t.netz.position.z = -.08 + .5 * a; }); t.netz.visible = false; funken(hof.szene, V(0, 1.85, .45), 26);
+        await welt.ablauf(langsam(2300), a => { hell = a; hof.tuerlicht(a, 1); welt.tuer(.4 * a); });
+        welt.sperren(false); spiel.geloest(daten.erklaerung);
+      } });
+
     welt.fahren(ORTE[1].kamera, ORTE[1].blick);
   }
   function wegraeumen(weiter) {
@@ -236,10 +253,14 @@ export function raetselBauen(k3) {
     RAETSEL.schloss(daten, feld, { ...spiel, async geloest() {
       welt.sperren(true);
       await welt.ablauf(langsam(700), t => { hof.deckel.rotation.x = -1.15 * t; });
-      const a = V(...MUENZE), b = V(2.5, .95, .6);
-      await welt.ablauf(langsam(1500), t => { m.position.lerpVectors(a, b, t); m.position.y += Math.sin(t * Math.PI) * .75; m.rotation.x = t * 9; });
-      m.visible = false; m.rotation.x = 0; funken(hof.szene, V(2.5, 1.12, .7), 24);
+      /* Genau eine von vierzig Münzen fliegt, mit einem Schweif aus Licht. Danach steht auf der Kasse, wofür sie da ist. */
+      const a = V(...MUENZE), b = V(2.5, .95, .6), auf = a.clone().add(V(0, .42, .25)), ort = (t, z) => z.copy(a).lerp(b, t).setY(a.y + (b.y - a.y) * t + Math.sin(t * Math.PI) * .75).addScaledVector(V(0, .42, .25), (1 - t) ** 2), p = V();
+      let lauf = 0, an = 0; const schweif = new Kleinwelt(); schweif.lichter(34, (i, z) => { if (i > 32) return [m.position.x, m.position.y, m.position.z, .55, an * .55]; ort(Math.max(0, lauf - i * .011), p); return [p.x + .012 * Math.sin(i * 7 + z * 9), p.y + .012 * Math.cos(i * 5 + z * 8), p.z, .085 * (1 - i / 36), lauf - i * .011 > 0 ? an * (1 - i / 33) : 0]; }, ["#ffd36e", "#fff0c4", "#ffb648"]); beleben(schweif, hof.szene, [0, 0, 0]);
+      await welt.ablauf(langsam(900), t => { an = t; m.position.lerpVectors(a, auf, t); m.rotation.x = 1.35 * t; m.rotation.y = t * 6.28; m.scale.setScalar(1 + .7 * t); });
+      await welt.ablauf(langsam(1700), t => { lauf = t; ort(t, m.position); m.rotation.x = 1.35 + t * 11; m.scale.setScalar(1.7 - .7 * t); });
+      m.visible = false; m.rotation.set(0, 0, 0); m.scale.setScalar(1); an = 0; funken(hof.szene, V(2.5, 1.12, .7), 24);
       await welt.ablauf(langsam(600), t => { hof.deckel.rotation.x = -1.15 * (1 - t); });
+      const g = beleben(GABEN(), hof.szene, [2.5, 1.156, .6]); funken(hof.szene, V(2.5, 1.3, .7), 14); await welt.ablauf(langsam(700), (_, t) => { const r = 1 - t; g.g.scale.setScalar(Math.max(.001, 1.05 * (1 - 2.2 * r ** 3 + 1.2 * r * r))); kraft(g, t); });
       welt.sperren(false); spiel.geloest(daten.erklaerung3d);
     } });
     fahre("kasse");
@@ -279,12 +300,14 @@ export function raetselBauen(k3) {
   /* ================= 4 Himmel und Tisch ================= */
   let uhrLauf = 0;
   function uhr(nachZeit, mitBlick = true, ms = 420) {
-    const lauf = ++uhrLauf, von = welt.zeit, k = welt.k, g = k.gier, mitte = welt.sonnenBlick(12);
-    const abstand = Math.max(-1.5, Math.min(1.5, (nachZeit - 12) / 6 * W)), nach = mitte - abstand * .5;
+    const lauf = ++uhrLauf, von = welt.zeit, k = welt.k, g = k.gier, n = k.nick;
+    /* Der Blick folgt am Tag der Sonne und nachts dem Mond. */
+    const tags = Math.max(6, Math.min(18, nachZeit)), nacht = nachZeit > 12 ? Math.max(0, Math.min(1, (nachZeit - 18.4) / 1.2)) : Math.max(0, Math.min(1, (5.4 - nachZeit) / 1.2)), s = welt.sonnenBlick(tags), mo = welt.sonnenBlick(13.67);
+    const nach = s + Math.atan2(Math.sin(mo - s), Math.cos(mo - s)) * nacht, hoch = (.12 + .38 * Math.sin((tags - 6) / 12 * Math.PI)) * (1 - nacht) + .3 * nacht;
     return welt.ablauf(ms, t => {
       if (lauf !== uhrLauf) return;
       welt.zeitStellen(von + (nachZeit - von) * t);
-      if (mitBlick && !app.ruhig.matches && !welt.gesperrt) k.gier = g + Math.atan2(Math.sin(nach - g), Math.cos(nach - g)) * t;
+      if (mitBlick && !app.ruhig.matches && !welt.gesperrt) k.gier = g + Math.atan2(Math.sin(nach - g), Math.cos(nach - g)) * t, k.nick = n + (hoch - n) * t;
     });
   }
   function himmel(weiter) {
@@ -321,8 +344,8 @@ export function raetselBauen(k3) {
       if (gesetzt.includes(null)) return spiel.hinweis([["", I.hilfe.unvollstaendig]]);
       if (gesetzt.every((g, i) => g === daten.zeiten[daten.marken[i].richtig])) { fertig = true; spiel.geloest(daten.erklaerung); } else falsch();
     });
-    setzen(welt.zeit, true);
-    welt.fahren(ORTE[4].kamera, ORTE[4].blick);
+    welt.sonnenbahn(true); weg(() => welt.sonnenbahn(false)); setzen(welt.zeit, true);
+    const [bx, bz] = richtung(sonnenGrad(Math.max(6, Math.min(18, welt.zeit)))); welt.fahren([-2, 1.6, 10], [-2 + bx * 5, 3, 10 + bz * 5]);
   }
   function tisch(weiter) {
     const daten = I.stationen[4].raetsel[1], spiel = aufgabe(daten, weiter), { ort } = BLICKE.tisch, szene = hof.szene;
@@ -633,7 +656,10 @@ export function raetselBauen(k3) {
     moebel(szene, [X + .08, 0, -9.85], -W, s => { for (let j = 0; j < 6; j++) s.brett(1.02, .025, .12, [0, .3 + j * .27 - h / 2 - .014, 0], { farbe: "#a2622f" }); for (const w of [-.52, .52]) s.brett(.05, 1.85, .14, [w, .925, -.03], { farbe: F.brettDunkel }); s.matte(1.5, .8, "fleck", [0, .02, 0]); });
     const teile = daten.anfang.map((nr, j) => ({ nr, netz: stelle(tafel(daten.teile[nr].text, .98, h, { schrift: .105 }), szene, [X, .3 + j * .27, -9.85], q), gross: .4, seite: .66 }));
     const plaetze = daten.teile.map((_, i) => { const y = .2 + i * .237, z = -11.13 - i * .36; return { ort: V(X, y, z), q, box: [[X - .05, y - .11, z - .49], [X + .1, y + .11, z + .49]] }; });
-    moebel(szene, [0, 0, 0], 0, s => plaetze.forEach(p => s.dazu(new T.BoxGeometry(.02, h - .01, .98), "farbe", { farbe: "#e9c48a", kante: true, ort: [X + .035, p.ort.y, p.ort.z] })));
+    moebel(szene, [0, 0, 0], 0, s => plaetze.forEach(({ ort: { y, z } }) => {
+      s.kasten(.02, h - .01, .98, "farbe", [X + .035, y, z], { farbe: "#4a2c1a" }); for (const v of [-1, 1]) { s.kasten(.014, .009, .99, "messing", [X + .024, y + v * (h / 2 - .005), z], { farbe: F.gold }); s.kasten(.014, h - .01, .009, "messing", [X + .024, y, z + v * .49], { farbe: F.gold }); }
+      s.dazu(relief(sternForm(.06), .004, .004, 1), "messing", { farbe: F.gold, ort: [X + .025, y, z], dreh: [0, -W, 0] });
+    }));
     const ordnung = ordnen({ teile, plaetze });
     const falsch = app.hilfe(daten, spiel, () => ordnung.verraten(t => schild(`${daten.platz} ${t.nr + 1}`, () => V(t.netz.position.x, t.netz.position.y, t.netz.position.z + .5), "ding-name zeigen")));
     spiel.knopf(I.hilfe.pruefen, async () => {
@@ -641,11 +667,21 @@ export function raetselBauen(k3) {
       if (!ordnung.voll()) return spiel.hinweis([["", D.fehltNoch]]);
       if (ordnung.folge().some((t, i) => teile[t].nr !== i)) return falsch();
       ordnung.fertig = true; welt.sperren(true); teile.forEach(t => { if (t.marke) t.marke.hidden = true; });
+      /* Stufe für Stufe erscheint ein kleines Bild. Ein Lichtband wandert mit nach oben. */
+      const orte = plaetze.map(p => V(X - .12, p.ort.y - h / 2 + .012, p.ort.z + .655)), band = new Kleinwelt(), kurve = new T.CatmullRomCurve3(orte.map(o => o.clone().add(V(-.19, -.01, 0)))); let weit = 0, nah = -1;
+      band.lichter(46, (i, t) => { const a = (i / 46 + t * .035) % 1, o = kurve.getPoint(a); return [o.x, o.y + .012 * Math.sin(t * 2 + i), o.z, .05 + .02 * Math.sin(i * 3 + t), a < weit ? .75 : 0]; }, ["#ffd36e", "#fff0c4"]); beleben(band, szene, [0, 0, 0]);
       for (let i = 0; i < 6; i++) {
-        stelle(new T.Mesh(new T.BoxGeometry(.9, .012, .37), farbig("#ffd36e")), szene, [2.5, .235 * (i + 1) + .033, -10.95 - (i + .5) * .36 + .02]);
-        funken(szene, V(X - .1, plaetze[i].ort.y, plaetze[i].ort.z), 9); schild(daten.teile[i].danach, V(X, plaetze[i].ort.y, plaetze[i].ort.z + .68), "ding-name zeigen");
-        await warte(langsam(420));
+        const { x, y, z } = orte[i];
+        if (!app.ruhig.matches) await welt.fahren([x - .82, y + .34, z + .02], [x, y + .07, z - .1]);
+        if (!band.g.parent) return welt.sperren(false);
+        moebel(szene, [x, y, z], -W, s => { s.dazu(drechsel([[0, -.012], [.166, -.012], [.177, -.006], [.177, 0], [0, 0]], 40), "holz", { farbe: "#7a4526" }); s.dazu(new T.TorusGeometry(.175, .0035, 6, 44), "messing", { farbe: F.gold, dreh: [W, 0, 0] }); for (const v of [-1, 1]) s.dazu(rohr([[v * .07, -.012, .06], [v * .07, -.05, .03], [v * .07, -.1, -.085]], .006, 12, 6), "messing", { farbe: F.gold }); });
+        const w = beleben(LEBENSBILDER[i](), szene, [x, y + .001, z], lage(0, -W)); w.g.scale.setScalar(.001);
+        schild(daten.teile[i].danach, V(x - .16, y - .055, z), "ding-name zeigen"); funken(szene, V(x - .05, y + .1, z), 12);
+        await welt.ablauf(langsam(750), (_, t) => { const r = 1 - t; w.g.scale.setScalar(Math.max(.001, .5 * (1 - 2.2 * r ** 3 + 1.2 * r * r))); weit = (i + t) / 6; kraft(w, t); });
+        await warte(langsam(500));
+        ziel({ art: "knopf", radius: .16, punkt: () => V(x, y + .07, z), aktiv: () => ordnung.fertig && !welt.gesperrt, tun: () => { nah = nah === i ? -1 : i; if (nah < 0) fahre("kanzel"); else welt.fahren([x - .72, y + .3, z + .02], [x, y + .04, z]); } });
       }
+      weit = 1; await fahre("kanzel"); funken(szene, orte[5].clone(), 26);
       welt.sperren(false); spiel.geloest(daten.erklaerung);
     });
     fahre("kanzel");

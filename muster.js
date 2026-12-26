@@ -84,6 +84,56 @@ export function brettMit(bild, b, h, t = .035) {
   const mat = new T.MeshBasicMaterial({ map: bild, toneMapped: false }); mat.userData.eigen = true;
   return new T.Mesh(geo, mat);
 }
+const achtstern = (c, x, y, r) => { c.beginPath(); for (let i = 0; i < 16; i++) { const w = i * Math.PI / 8, l = i % 2 ? r * .7654 : r; c[i ? "lineTo" : "moveTo"](x + l * Math.sin(w), y - l * Math.cos(w)); } c.closePath(); };
+/* Verzierte Tafel für die Tür: Rahmen in Petrol und Gold, das Schriftfeld läuft an den Seiten spitz zu. */
+export function zierTafel(text, b, h) {
+  const q = 1024 / b, B = 1024, H = Math.round(h * q);
+  return brettMit(flaeche(B, H, c => {
+    const gold = c.createLinearGradient(0, 0, 0, H); gold.addColorStop(0, "#ffdf92"); gold.addColorStop(.5, "#e0a33c"); gold.addColorStop(1, "#b97a24");
+    c.fillStyle = gold; c.fillRect(0, 0, B, H); c.fillStyle = "#17525c"; c.fillRect(10, 10, B - 20, H - 20); c.strokeStyle = gold; c.lineWidth = 3; c.strokeRect(19, 19, B - 38, H - 38);
+    for (const x of [62, B - 62]) { c.fillStyle = gold; achtstern(c, x, H / 2, 38); c.fill(); c.fillStyle = "#a23c2c"; achtstern(c, x, H / 2, 25); c.fill(); c.fillStyle = "#ffe9b4"; achtstern(c, x, H / 2, 10); c.fill(); for (const y of [42, H - 42]) { c.fillStyle = "#4fb0ae"; achtstern(c, x, y, 11); c.fill(); } }
+    const o = 30, l = 116, r = B - 116; c.beginPath(); c.moveTo(l, H / 2); c.quadraticCurveTo(l + 34, H * .4, l + 44, o); c.lineTo(r - 44, o); c.quadraticCurveTo(r - 34, H * .4, r, H / 2); c.quadraticCurveTo(r - 34, H * .6, r - 44, H - o); c.lineTo(l + 44, H - o); c.quadraticCurveTo(l + 34, H * .6, l, H / 2); c.closePath();
+    const creme = c.createLinearGradient(0, o, 0, H - o); creme.addColorStop(0, "#fff4d9"); creme.addColorStop(1, "#f3dcae"); c.fillStyle = creme; c.fill(); c.lineWidth = 6; c.stroke();
+    let g = 104; c.font = `700 ${g}px Philosopher, serif`; while (c.measureText(text).width > r - l - 130) c.font = `700 ${g -= 3}px Philosopher, serif`;
+    c.fillStyle = "#2e211b"; c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(text, B / 2, H / 2 + g * .05);
+  }, { wiederholen: false }), b, h, .05);
+}
+/* Kleine Bilder in einem Kreis mit Radius 1, gezeichnet in Gold auf dunklem Grund. */
+const BILD = {
+  schiff(c) { c.beginPath(); c.moveTo(-.68, .12); c.quadraticCurveTo(-.5, .5, -.2, .5); c.lineTo(.3, .5); c.quadraticCurveTo(.55, .48, .7, .08); c.closePath(); c.fill(); c.fillRect(-.36, -.16, .7, .22); c.beginPath(); c.moveTo(-.46, -.14); c.lineTo(0, -.46); c.lineTo(.44, -.14); c.closePath(); c.fill(); c.lineWidth = .06; for (const y of [.64, .8]) { c.beginPath(); for (let x = -.6; x <= .61; x += .1) c.lineTo(x, y + .04 * Math.sin(x * 15 + y * 9)); c.stroke(); } },
+  suren(c) { for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { achtstern(c, (j - 1) * .46, (i - 1) * .46, .2); c.fill(); } },
+  kreuz(c) { c.fillRect(-.08, -.72, .16, 1.3); c.fillRect(-.42, -.36, .84, .16); c.beginPath(); c.ellipse(0, .62, .6, .16, 0, Math.PI, 0); c.fill(); },
+  brunnen(c) { c.lineWidth = .07; c.beginPath(); c.ellipse(0, .12, .46, .13, 0, 0, 7); c.stroke(); c.fillRect(-.46, .16, .92, .44); c.fillRect(-.42, -.56, .08, .7); c.fillRect(.34, -.56, .08, .7); c.beginPath(); c.moveTo(-.6, -.46); c.lineTo(0, -.8); c.lineTo(.6, -.46); c.closePath(); c.fill(); c.beginPath(); c.moveTo(0, -.5); c.lineTo(0, -.2); c.stroke(); c.fillRect(-.1, -.22, .2, .18); },
+  palme(c) { c.lineWidth = .11; c.beginPath(); c.moveTo(-.06, .7); c.quadraticCurveTo(.1, .2, 0, -.28); c.stroke(); c.lineWidth = .1; for (const [x, y, u, v] of [[-.7, .02, -.45, -.5], [.7, .02, .45, -.5], [-.52, -.52, -.2, -.6], [.52, -.52, .2, -.6], [-.48, .3, -.4, -.16], [.48, .3, .4, -.16], [0, -.76, .04, -.5]]) { c.beginPath(); c.moveTo(0, -.28); c.quadraticCurveTo(u, v, x, y); c.stroke(); } c.beginPath(); c.arc(-.1, -.16, .07, 0, 7); c.arc(.1, -.15, .07, 0, 7); c.fill(); c.fillRect(-.4, .68, .8, .07); },
+  buecher(c) { [[-.62, .16, .92], [-.42, .2, 1.16], [-.18, .14, .84], [0, .22, 1.24], [.26, .16, 1], [.46, .18, 1.12]].forEach(([x, b, h]) => c.fillRect(x, .58 - h, b - .035, h)); c.fillRect(-.7, .61, 1.4, .08); },
+  erde(c) { c.lineWidth = .06; c.beginPath(); c.arc(0, .08, .4, 0, 7); c.stroke(); c.beginPath(); c.ellipse(-.1, 0, .2, .15, .4, 0, 7); c.ellipse(.14, .26, .13, .1, -.4, 0, 7); c.fill(); for (let i = 0; i < 12; i++) { const w = i * Math.PI / 6; c.beginPath(); c.moveTo(Math.cos(w) * .52, .08 + Math.sin(w) * .52); c.lineTo(Math.cos(w) * .7, .08 + Math.sin(w) * .7); c.stroke(); } },
+  brief(c) { c.lineWidth = .07; c.strokeRect(-.6, -.12, .96, .66); c.beginPath(); c.moveTo(-.6, -.12); c.lineTo(-.12, .26); c.lineTo(.36, -.12); c.stroke(); c.beginPath(); c.moveTo(.1, .16); c.quadraticCurveTo(.26, -.5, .7, -.7); c.quadraticCurveTo(.66, -.2, .2, .04); c.closePath(); c.fill(); },
+  zeilen(c) { [1.24, 1.1, .92, .72, .5, .3].forEach((b, i) => c.fillRect(-b / 2, -.56 + i * .2, b, .1)); }
+};
+/* Buchrücken aus Leder mit Bünden und einem Kreis für das Bild. zeigen(bild) malt es hinein. */
+export function buchRuecken(text, b, h, tief, farbe) {
+  const q = 1024 / b, B = 1024, H = Math.round(h * q); let c;
+  const karte = flaeche(B, H, k => { c = k; }, { wiederholen: false }), kreis = H / 2 - 32, mx = 84 + kreis;
+  const malen = bild => {
+    c.fillStyle = farbe; c.fillRect(0, 0, B, H); for (let i = 0; i < 900; i++) { c.fillStyle = `rgba(${i % 2 ? "255,230,190" : "20,8,4"},.05)`; c.fillRect(i * 397 % B, i * 211 % H, 2 + i % 9, 2); }
+    const gold = c.createLinearGradient(0, 0, 0, H); gold.addColorStop(0, "#ffe19a"); gold.addColorStop(.55, "#dfa23e"); gold.addColorStop(1, "#a86c20");
+    for (const x of [30, B - 58]) { c.fillStyle = "rgba(0,0,0,.28)"; c.fillRect(x - 5, 0, 38, H); c.fillStyle = gold; c.fillRect(x, 0, 6, H); c.fillRect(x + 22, 0, 6, H); }
+    c.strokeStyle = gold; c.lineWidth = 4; c.strokeRect(76, 18, B - 152, H - 36);
+    c.fillStyle = bild ? "#241512" : "rgba(20,10,8,.35)"; c.beginPath(); c.arc(mx, H / 2, kreis, 0, 7); c.fill(); c.lineWidth = 5; c.stroke();
+    c.save(); c.translate(mx, H / 2); c.fillStyle = c.strokeStyle = bild ? "#ffd982" : gold; if (bild) { c.scale(kreis * .92, kreis * .92); c.lineCap = c.lineJoin = "round"; BILD[bild](c); } else { achtstern(c, 0, 0, kreis * .42); c.fill(); } c.restore();
+    const l = mx + kreis + 20, breit = B - 90 - l, worte = text.split(" "); let g = 74, zeilen; const setzen = () => { c.font = `700 ${g}px Philosopher, serif`; zeilen = [""]; for (const w of worte) { const z = (zeilen[zeilen.length - 1] + " " + w).trim(); if (c.measureText(z).width <= breit) zeilen[zeilen.length - 1] = z; else zeilen.push(w); } return zeilen.length * g * 1.08 <= H - 78 && zeilen.every(z => c.measureText(z).width <= breit); };
+    while (!setzen() && g > 20) g -= 2; c.fillStyle = "#fff3d8"; c.textAlign = "center"; c.textBaseline = "middle"; zeilen.forEach((z, i) => c.fillText(z, l + breit / 2, H / 2 - 10 + (i - (zeilen.length - 1) / 2) * g * 1.08 + g * .04));
+    const rund = c.createLinearGradient(0, 0, 0, H); rund.addColorStop(0, "rgba(0,0,0,.42)"); rund.addColorStop(.2, "rgba(255,240,210,.12)"); rund.addColorStop(.42, "rgba(255,240,210,.1)"); rund.addColorStop(1, "rgba(0,0,0,.42)"); c.fillStyle = rund; c.fillRect(0, 0, B, H); karte.needsUpdate = true;
+  };
+  malen(); const geo = new T.BoxGeometry(b, h, tief, 1, 10, 1), p = geo.attributes.position, n = geo.attributes.normal, uv = geo.attributes.uv;
+  for (let i = 0; i < p.count; i++) { if (n.getZ(i) < .5) uv.setXY(i, .5, .02); if (p.getZ(i) > 0) p.setZ(i, tief / 2 + .03 * (1 - (2 * p.getY(i) / h) ** 2)); }
+  const mat = new T.MeshBasicMaterial({ map: karte, toneMapped: false }); mat.userData.eigen = true; const netz = new T.Mesh(geo, mat); netz.userData.zeigen = malen; netz.userData.kreis = [(mx / B - .5) * b, kreis / q]; return netz;
+}
+/* Rundes Bild für sich, erscheint groß vor dem Buch */
+export function bildMedaille(bild) {
+  const t = flaeche(256, 256, c => { c.clearRect(0, 0, 256, 256); c.translate(128, 128); c.fillStyle = "#241512"; c.beginPath(); c.arc(0, 0, 122, 0, 7); c.fill(); c.strokeStyle = "#e9b04c"; c.lineWidth = 9; c.beginPath(); c.arc(0, 0, 116, 0, 7); c.stroke(); c.fillStyle = c.strokeStyle = "#ffd982"; c.scale(102, 102); c.lineCap = c.lineJoin = "round"; BILD[bild](c); }, { wiederholen: false });
+  const mat = new T.MeshBasicMaterial({ map: t, transparent: true, toneMapped: false }); mat.userData.eigen = true; return new T.Mesh(new T.CircleGeometry(1, 40), mat);
+}
 export const tafel = (text, b, h, mehr = {}) => brettMit(tafelBild(text, b, h, mehr), b, h, mehr.dicke);
 
 /* Kachel mit einer Zeichnung aus raetsel.js und ihrem Text */
