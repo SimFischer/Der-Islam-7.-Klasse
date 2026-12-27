@@ -260,3 +260,15 @@ body.film #leiste, body.film #zeile, body.film .vollbild.ecke, body.film #an-din
 @media (prefers-reduced-motion: reduce) { #bonus-vorschau > img { animation: none; } }
 
 .start-text ol { max-width: 26em; padding-left: 1.3em; display: grid; gap: 12px; }
+/* Niedriges, breites Fenster: Die Vergleichsfrage soll ohne Scrollen passen. */
+@media (max-height: 620px) {
+  .tafel.unten.vergleich { max-height: 68%; padding: 12px 26px 10px; gap: 6px; }
+  .tafel.unten.vergleich h2.frage { font-size: 25px; }
+  .vergleich .spalte { min-height: 60px; padding: 6px 10px; gap: 2px; font-size: 19px; line-height: 1.25; }
+  .vergleich .spalte .wort-urteil { font-size: 17px; }
+  .tafel.unten.vergleich .hinweis { font-size: 19px; line-height: 1.3; }
+  .tafel.unten.vergleich .fuss .knopf { min-height: 44px; padding-top: 4px; padding-bottom: 4px; }
+  .nebeneinander { padding-top: 84px; }
+  .nebeneinander p { font-size: 21px; padding: 3px 16px 5px; }
+  .nebeneinander b { font-size: 17px; }
+}

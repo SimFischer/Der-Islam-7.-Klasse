@@ -190,14 +190,14 @@ const INHALTE = {
         frage: `Stimmt das?`,
         antworten: [`stimmt`, `stimmt nicht`],
         fragen: [
-          { text: `Jesus kommt im Koran vor.`, richtig: 0, erklaerung: `Er heißt dort Isa und ist ein wichtiger Prophet.` },
-          { text: `Muslime glauben, dass Mohammed sich den Koran ausgedacht hat.`, richtig: 1, erklaerung: `Für Muslime ist der Koran Gottes Wort. Mohammed hat ihn nur weitergegeben.` },
-          { text: `Im Ramadan essen Muslime einen Monat lang nichts.`, richtig: 1, erklaerung: `Gefastet wird nur von der Morgendämmerung bis zum Sonnenuntergang.` },
-          { text: `Abraham ist auch für Muslime wichtig.`, richtig: 0, erklaerung: `Im Koran heißt er Ibrahim.` },
+          { text: `Der Koran erzählt von Jesus, aber nicht, dass er am Kreuz starb.`, richtig: 0, erklaerung: `Im Koran heißt er Isa. Dort steht, dass Gott ihn zu sich erhoben hat.` },
+          { text: `Für Muslime ist Mohammed der Verfasser des Korans.`, richtig: 1, erklaerung: `Für Muslime ist der Koran Gottes Wort. Mohammed hat ihn nur weitergegeben.` },
+          { text: `Der Ramadan kann im Sommer liegen und auch im Winter.`, richtig: 0, erklaerung: `Der islamische Kalender folgt dem Mond. Darum wandert der Ramadan durch das Jahr.` },
           { text: `Die meisten Muslime sind Araber.`, richtig: 1, erklaerung: `Die meisten leben in Asien, zum Beispiel in Indonesien und Pakistan.` },
-          { text: `Alle Musliminnen tragen ein Kopftuch.`, richtig: 1, erklaerung: `Manche tragen eines, andere nicht.` },
-          { text: `Islam und Islamismus sind dasselbe.`, richtig: 1, erklaerung: `Der Islam ist eine Religion. Islamismus ist eine politische Richtung, die sich auf ihn beruft.` },
-          { text: `Jede Moschee hat einen Turm.`, richtig: 1, erklaerung: `Diese hier hat keinen.` }
+          { text: `Wer ‚Allah‘ sagt, ist Muslim.`, richtig: 1, erklaerung: `„Allah“ ist das arabische Wort für Gott. Auch arabische Christen beten so.` },
+          { text: `Das Kopftuch ist eine der fünf Säulen.`, richtig: 1, erklaerung: `Die Säulen sind Bekenntnis, Gebet, Abgabe, Fasten und Pilgerfahrt. Manche Musliminnen tragen ein Kopftuch, andere nicht.` },
+          { text: `Islamismus ist eine besonders fromme Form des Islam.`, richtig: 1, erklaerung: `Islamismus ist eine politische Richtung, die sich auf den Islam beruft. Die große Mehrheit der Muslime lehnt sie ab.` },
+          { text: `Ein schlichter Raum ohne Kuppel und Minarett kann eine Moschee sein.`, richtig: 0, erklaerung: `Wichtig sind ein sauberer Boden und die Richtung nach Mekka.` }
         ],
         erklaerung: `Zu jedem Satz gehört ein Buchstabe. Jetzt fehlt nur noch das Wort.`
       }
@@ -318,7 +318,7 @@ const INHALTE = {
           `Ein bekannter Ausspruch Mohammeds vergleicht den Islam mit einem Gebäude, das auf fünf Stützen steht. Man nennt sie die **fünf Säulen**. Gemeint sind keine Gegenstände und keine Regeln für das Aussehen, sondern fünf Dinge, die Gläubige tun.`,
           `Am Anfang steht ein Satz. Muslime bezeugen, dass es keinen Gott gibt außer Gott und dass Mohammed sein Gesandter ist. Dieses Bekenntnis, die **Schahada**, gehört zum Gebetsruf, den viele Eltern ihrem neugeborenen Kind ins Ohr sprechen. Viele möchten es auch als letzte Worte sagen. Wer es aus Überzeugung vor Zeugen spricht, wird Muslim. Das zweite ist **Salat**. Damit ist kein Essen gemeint, sondern das Gebet, zu dem sich Muslime fünfmal am Tag nach Mekka wenden.`,
           `Zwei Säulen haben mit Verzicht zu tun. Bei der **Zakat** trennt man sich von einem Teil seines Geldes, damit andere davon leben können. Beim **Saum** verzichtet man im Monat Ramadan tagsüber auf Essen und Trinken. Die letzte Säule ist eine Reise: Zum **Hadsch** soll jeder einmal im Leben nach Mekka aufbrechen, vorausgesetzt, Gesundheit und Geld reichen dafür.`,
-          `Vieles, was Menschen von außen zuerst am Islam auffällt, kommt in dieser Aufzählung gar nicht vor. Manches davon ist Muslimen wichtig, anderes umstritten. Zu den Säulen zählt aber nur, was hier genannt ist.`
+          `Vieles, was Menschen von außen zuerst am Islam auffällt, kommt in dieser Aufzählung gar nicht vor. Manches davon ist Muslimen wichtig, anderes umstritten. Auch manches, was Muslime regelmäßig tun, fehlt: Die Waschung ist eine Vorbereitung auf das Gebet, und eine freiwillige Spende geht über die Pflicht hinaus. Zu den Säulen zählt nur, was hier genannt ist.`
         ], woerter: [[`bezeugen`, `öffentlich sagen, dass man von etwas überzeugt ist`], [`Gesandter`, `jemand, der mit einem Auftrag geschickt wird`]] }
       ],
       kirche: { titel: `Die Kollekte`, text: [
@@ -373,7 +373,7 @@ const INHALTE = {
       kirche: { titel: `Räume, die in eine Richtung zeigen`, text: [
         `Wer aus einer Moschee in eine Kirche kommt, bemerkt schnell, wie voll der Raum ist. Im Gebetsraum der Moschee liegt fast nur ein Teppich, denn beim Beten braucht jeder Platz, um sich niederzuwerfen. Eine evangelische oder katholische Gemeinde dagegen sitzt beim Zuhören und Singen in **Bankreihen**. Begleitet wird sie meist von einer **Orgel**. In der Moschee singt kein Chor, und es spielt kein Instrument. Der Koran wird mit der Stimme vorgetragen.`,
         `Alle Bänke sind auf den **Altar** ausgerichtet, den Tisch, an dem das Abendmahl gefeiert wird. Auf ihm oder über ihm sieht man ein Kreuz. In der Nähe steht das Becken für die Taufe. Für all das gibt es in der Moschee kein Gegenstück. Eine erhöhte Stelle für die Predigt, ein heiliges Buch und schöne Fenster findet man dagegen in beiden Räumen.`,
-        `Viele alte Kirchen haben noch eine Gemeinsamkeit mit der Moschee: Sie wurden nach einer Himmelsrichtung gebaut. Der Altar liegt am östlichen Ende. Feiert die Gemeinde früh am Tag Gottesdienst, scheint ihr das erste Licht entgegen. Nach den Evangelien fanden die Frauen das Grab Jesu am frühen Morgen leer, „als die Sonne aufging“ (Markus 16,2). Das wiederkehrende Licht wurde so zum Zeichen für die **Auferstehung**.`
+        `Viele alte Kirchen haben noch eine Gemeinsamkeit mit der Moschee: Sie wurden nach einer Himmelsrichtung gebaut. Der Altar liegt am östlichen Ende. Das gilt in Kiel genauso wie in anderen Ländern, denn überall auf der Welt geht die Sonne im Osten auf. Feiert die Gemeinde früh am Tag Gottesdienst, scheint ihr das erste Licht entgegen. Nach den Evangelien fanden die Frauen das Grab Jesu am frühen Morgen leer, „als die Sonne aufging“ (Markus 16,2). Das wiederkehrende Licht wurde so zum Zeichen für die **Auferstehung**.`
       ], woerter: [[`Gegenstück`, `etwas, das auf der anderen Seite dieselbe Aufgabe hat`]] }
     },
     6: {
@@ -385,9 +385,9 @@ const INHALTE = {
           `Manche Namen klingen nach Macht, etwa wie der Titel eines Herrschers. Andere klingen nach Nähe. Auch wer flüstert oder nur in Gedanken betet, kann darauf vertrauen, dass kein Wort verloren geht. Viele benutzen dabei eine **Gebetskette** und gehen mit den Fingern von Perle zu Perle.`
         ], woerter: [[`bereuen`, `etwas Falsches ehrlich bedauern`], [`Ursprung`, `das, woraus etwas entstanden ist`]] },
         { titel: `Ordnung in 99 Namen`, text: [
-          `Islamische Gelehrte haben früh versucht, die vielen Namen zu ordnen. Eine alte Einteilung unterscheidet die Namen der **Majestät** und die Namen der **Schönheit**. Zur Majestät zählt alles, was Gottes Größe zeigt. Vor dieser Kraft wird der Mensch klein, denn niemand herrscht über Gott und niemand kann ihn aufhalten. Solche Namen sollen Ehrfurcht wecken.`,
-          `Die Namen der Schönheit erzählen von einer anderen Seite. Hier geht es darum, wie Gott sich den Menschen zuwendet. Er hat Mitleid, er hilft, er verzeiht, und er steht zu ihnen wie jemand, auf den man sich verlassen kann. Fast jede Sure des Korans beginnt mit zwei Namen aus dieser Gruppe: „Im Namen Gottes, des Erbarmers, des Barmherzigen“.`,
-          `Einige Namen passen in keine der beiden Gruppen richtig hinein. Sie handeln davon, dass Gott nichts verborgen bleibt. Er nimmt wahr, was laut und was leise geschieht, was sichtbar ist und was jemand nur denkt. Man kann daraus eine **dritte Gruppe** bilden. Für die einen ist sie tröstlich, für andere eher eine Mahnung.`,
+          `Islamische Gelehrte haben früh versucht, die vielen Namen zu ordnen. Eine alte Einteilung unterscheidet die Namen der **Majestät** und die Namen der **Schönheit**. Zur Majestät zählt alles, was Gottes Größe zeigt. Vor dieser Kraft wird der Mensch klein, denn Gott steht über allem, niemand herrscht über ihn und niemand kann ihn aufhalten. Solche Namen sollen Ehrfurcht wecken.`,
+          `Die Namen der Schönheit erzählen von einer anderen Seite. Hier geht es darum, wie Gott sich den Menschen zuwendet. Er hat Mitleid, er gibt den Menschen, was sie zum Leben brauchen, er verzeiht, und er steht zu ihnen wie jemand, auf den man sich verlassen kann. Fast jede Sure des Korans beginnt mit zwei Namen aus dieser Gruppe: „Im Namen Gottes, des Erbarmers, des Barmherzigen“.`,
+          `Einige Namen passen in keine der beiden Gruppen richtig hinein. Sie handeln davon, dass Gott nichts verborgen bleibt. Er nimmt wahr, was laut und was leise geschieht, was sichtbar ist und was jemand nur denkt. Wie ein Zeuge ist er bei allem dabei. Man kann daraus eine **dritte Gruppe** bilden. Für die einen ist sie tröstlich, für andere eher eine Mahnung.`,
           `Eine solche Ordnung ist eine Hilfe zum Nachdenken und kein Gesetz. Der Theologe Abu Hamid al-Ghazali schrieb schon vor über 900 Jahren ein ganzes Buch über die Namen. Er warnte davor zu glauben, man habe Gott verstanden, wenn man seine Namen aufzählen kann.`
         ], woerter: [[`Majestät`, `Größe und Würde, wie bei einem Herrscher`], [`Ehrfurcht`, `tiefer Respekt`], [`Mahnung`, `ernste Erinnerung`]] },
         { titel: `Der Eine`, text: [
@@ -422,7 +422,7 @@ const INHALTE = {
       kirche: { titel: `Wo und wann gepredigt wird`, text: [
         `Eine Predigt soll jeder verstehen können, auch in der letzten Reihe. Bevor es Mikrofone gab, half nur eines: Wer sprach, musste höher stehen als alle anderen. In vielen Kirchen führt deshalb eine kleine Treppe zu einem Platz mit Brüstung, der **Kanzel**. Seit der Reformation ist sie in evangelischen Kirchen besonders wichtig. Martin Luther wollte, dass die Menschen Gottes Wort hören und verstehen. Am Altar dagegen wird gebetet und Abendmahl gefeiert.`,
         `In der Moschee gibt es eine Treppe, die einer Kanzel sehr ähnlich sieht. Sie heißt **Minbar**. Schon Mohammed soll zum Sprechen auf einige Stufen gestiegen sein. Der **Imam** bleibt meist nicht ganz oben stehen, denn die höchste Stufe lässt man aus Respekt vor dem Propheten frei.`,
-        `Unterschiedlich ist der Tag. Für Christen ist der erste Tag der Woche entscheidend, weil Jesus nach den Evangelien an diesem Tag auferstanden ist. In Deutschland ist er gesetzlich geschützt, und die Geschäfte bleiben geschlossen. Das gemeinsame Mittagsgebet der Muslime mit der Predigt findet zwei Tage vorher statt. Der Koran ruft dazu auf, dann den Handel ruhen zu lassen (Sure 62,9). Weil es bei uns ein normaler Arbeitstag ist, müssen viele dafür ihre Pause nutzen.`
+        `Unterschiedlich ist der Tag. Für Christen ist der erste Tag der Woche entscheidend, weil Jesus nach den Evangelien an diesem Tag auferstanden ist. In Deutschland ist er gesetzlich geschützt, und die Geschäfte bleiben geschlossen. Das gemeinsame Mittagsgebet der Muslime mit der Predigt findet zwei Tage vorher statt. Der Koran ruft dazu auf, dann den Handel ruhen zu lassen (Sure 62,9). Ist das Gebet beendet, darf man wieder an die Arbeit gehen. Weil es bei uns ein normaler Arbeitstag ist, müssen viele dafür ihre Pause nutzen.`
       ], woerter: [[`Brüstung`, `halbhohe Mauer oder Wand zum Festhalten`], [`Imam`, `Leiter des Gebets in der Moschee`]] }
     },
     8: {
@@ -506,12 +506,12 @@ const INHALTE = {
         {
           // "ding" ist der Gegenstand in der 3D-Moschee
           art: "mehrfach",
-          frage: `Der Teppich drinnen soll sauber bleiben. Was bleibt draußen?`,
+          frage: `Masdschid heißt „Ort der Niederwerfung“. Was darf deshalb nicht auf den Teppich?`,
           anleitung: `Tippt alles an, was draußen bleibt.`,
           anleitung3d: `Tippt ein Ding an und dann das Regal oder den Korb.`,
           antworten: [
-            { text: `blaue Schuhe`, ding: "schuh0", richtig: true, tipp: `Womit seid ihr gerade über die Straße gelaufen?` },
-            { text: `Gebetskette`, ding: "kette", tipp: `Wozu benutzt man sie? Der Name verrät es.` },
+            { text: `blaue Schuhe`, ding: "schuh0", richtig: true, tipp: `Beim Beten berührt die Stirn den Boden. Was bringen Schuhe von draußen mit?` },
+            { text: `Gebetskette`, ding: "kette", tipp: `Damit zählt man kurze Gebete. Spricht etwas dagegen, sie mit hineinzunehmen?` },
             { text: `rote Schuhe`, ding: "schuh1", richtig: true, tipp: `Womit läuft man über die Straße?` },
             { text: `Fußball`, ding: "ball", richtig: true, tipp: `Wo hat er wohl zuletzt gelegen?` },
             { text: `Gebetsteppich`, ding: "rolle", tipp: `Wozu benutzt man ihn? Der Name verrät es.` }
@@ -530,17 +530,17 @@ const INHALTE = {
         wo: [`Man legt es gleich am Eingang ab. Dreht euch um.`, `Es sitzt auf dem Kopf.`],
         gefunden: `In der Kirche behält man die Schuhe an. Viele Christen nehmen aber Mütze oder Hut ab.`,
         links: `Schuhe ausziehen`, rechts: `Hut oder Mütze abnehmen`,
-        frage: `Schuhe aus, Hut ab. Was ist an beiden Orten gleich?`,
+        frage: `In der Moschee zieht man die Schuhe aus, in der Kirche nimmt man den Hut ab. Welcher Gedanke steckt hinter beidem?`,
         antworten: [
-          { text: `Man macht es sich bequem.`, tipp: `Ohne Hut sitzt man nicht bequemer. Es geht um etwas anderes.` },
-          { text: `Man zeigt Respekt vor dem Ort.`, richtig: true },
-          { text: `Man schützt sich vor Regen.`, tipp: `Drinnen regnet es nicht. Es geht um etwas anderes.` }
+          { text: `Der Raum soll sauber bleiben.`, tipp: `Bei den Schuhen spielt Sauberkeit mit. Aber macht ein Hut eine Kirche schmutzig?` },
+          { text: `Man zeigt Respekt vor einem besonderen Ort.`, richtig: true },
+          { text: `Arme und Reiche sollen gleich aussehen.`, tipp: `Dieser Gedanke gehört zur Pilgerfahrt nach Mekka. Hier behält jeder seine eigene Kleidung an.` }
         ],
         tipps: [
-          `Überlegt, warum man die Schuhe auszieht oder den Hut abnimmt.`,
-          `An beiden Orten geht es um Gott.`
+          `Im Supermarkt behält man Schuhe und Hut an. Was ist an Moschee und Kirche anders?`,
+          `Für Gläubige ist es ein Ort, an dem sie Gott nahe sein wollen.`
         ],
-        erklaerung: `In der Moschee zieht man die Schuhe aus, in der Kirche nimmt man oft die Mütze ab. Beides zeigt Respekt.`
+        erklaerung: `Moschee und Kirche sind für Gläubige keine Räume wie alle anderen, denn hier geht es um Gott. Das zeigen sie auf verschiedene Weise. Der Respekt vor dem Ort ist beiden gemeinsam.`
       }
     },
 
@@ -583,17 +583,17 @@ const INHALTE = {
         wo: [`Geht nach vorn zum Altar.`, `Das Wasser steht in einem Becken aus Stein, links vom Altar.`],
         gefunden: `Das ist das Taufbecken. Mit der Taufe gehört ein Mensch zur christlichen Gemeinschaft.`,
         links: `Waschen vor dem Gebet`, rechts: `Wasser bei der Taufe`,
-        frage: `Muslime waschen sich immer wieder, bevor sie beten. Wie oft wird ein Christ getauft?`,
+        frage: `Emir wäscht sich immer wieder vor dem Gebet. Lea wurde als Baby getauft, und das bleibt ihre einzige Taufe. Warum ist das so verschieden?`,
         antworten: [
-          { text: `einmal im Leben`, richtig: true },
-          { text: `jeden Sonntag`, tipp: `Sonntags ist Gottesdienst. Dabei wird aber nicht jeder noch einmal getauft.` },
-          { text: `jedes Jahr zu Ostern`, tipp: `Ostern feiert man jedes Jahr. Die Taufe gilt aber länger als ein Jahr.` }
+          { text: `Die Waschung bereitet auf das Gebet vor, die Taufe ist eine Zusage für immer.`, richtig: true },
+          { text: `Die Waschung macht zum Muslim, aber nur bis zum nächsten Gebet.`, tipp: `Emir bleibt Muslim, auch wenn er sich gerade nicht gewaschen hat.` },
+          { text: `Reinheit ist im Islam wichtig, im Christentum spielt sie keine Rolle.`, tipp: `Auch das Wasser der Taufe steht für einen reinen Anfang. Warum genügt der ein einziges Mal?` }
         ],
         tipps: [
-          `Viele Christen werden als Baby getauft.`,
-          `Die Taufe gilt für immer.`
+          `Was wäre anders, wenn Emir die Waschung ausließe? Und was, wenn Lea nicht getauft wäre?`,
+          `Das eine gehört zu jedem neuen Gebet, das andere zu einem ganzen Leben.`
         ],
-        erklaerung: `Getauft wird man nur einmal. In der Moschee bereitet das Waschen auf das Gebet vor, in der Kirche gehört Wasser zur Taufe.`
+        erklaerung: `Beide Male geht es um Wasser, aber nicht um dasselbe. Durch die Taufe gehört man zur christlichen Gemeinschaft, und das muss nicht erneuert werden. Die Waschung gehört zum Beten.`
       }
     },
 
@@ -633,16 +633,16 @@ const INHALTE = {
           anleitung3d: `Tippt ein Brett an und dann eine Säule.`,
           antworten: [
             { text: `Salat: Gebet`, richtig: true, fehlt: `Es fehlt noch etwas, das viele Muslime fünfmal am Tag tun.` },
-            { text: `Hidschab: Kopftuch`, tipp: `Ist das etwas, das man tut, oder ein Kleidungsstück?` },
+            { text: `Wudu: Waschung`, tipp: `Die Waschung ist eine Vorbereitung. Auf welche Säule bereitet sie vor?` },
             { text: `Hadsch: Pilgerfahrt`, richtig: true, fehlt: `Es fehlt noch eine Reise.` },
             { text: `Zakat: Abgabe`, richtig: true, fehlt: `Es fehlt noch etwas, das mit Geld zu tun hat.` },
             { text: `Schahada: Bekenntnis`, richtig: true, fehlt: `Es fehlt noch ein Satz, den man spricht.` },
-            { text: `Minarett: Turm`, tipp: `Ist das etwas, das man tut, oder ein Bauwerk?` },
+            { text: `Sadaqa: Spende`, tipp: `Diese Spende ist freiwillig. Welche Abgabe ist dagegen Pflicht?` },
             { text: `Saum: Fasten`, richtig: true, fehlt: `Es fehlt noch etwas, das zum Ramadan gehört.` }
           ],
           urteilFalsch: `keine der fünf Säulen`,
           tipps: [
-            `Die Säulen sind Dinge, die Muslime tun, keine Kleidung und kein Bauwerk.`,
+            `Nicht alles, was Muslime tun, ist eine Säule. Fragt euch: Ist es selbst eine Pflicht oder nur Vorbereitung oder freiwillig?`,
             `Bekennen, beten, geben, fasten und reisen gehören dazu.`
           ],
           erklaerung: `Die erste Säule ist die Schahada: Es gibt keinen Gott außer Gott, und Mohammed ist sein Gesandter. Dann folgen Salat, Zakat, Saum und Hadsch.`
@@ -654,17 +654,17 @@ const INHALTE = {
         wo: [`Viele geben etwas, wenn sie die Kirche verlassen.`, `Schaut auf den kleinen Tisch neben der Tür.`],
         gefunden: `In den Korb kommt die Kollekte. So heißt das Geld, das im Gottesdienst gesammelt wird.`,
         links: `Zakat, einmal im Jahr`, rechts: `Kollekte im Gottesdienst`,
-        frage: `Frau Yıldız gibt 100 Euro Zakat. Wie viel muss Herr Petersen in die Kollekte geben?`,
+        frage: `Herr Petersen sagt: „Ich gebe in der Kirche, was ich möchte. Was Pflicht ist, kommt nicht von Herzen.“ Was könnte Frau Yıldız antworten?`,
         antworten: [
-          { text: `auch 100 Euro`, tipp: `Frau Yıldız muss rechnen. Steht am Korb auch ein Betrag?` },
-          { text: `2,5 Prozent vom Ersparten`, tipp: `Diese Regel gehört zur Zakat, also zum Islam.` },
-          { text: `Das entscheidet er selbst.`, richtig: true }
+          { text: `„Die Zakat ist eine Steuer. Mit meinem Glauben hat sie nichts zu tun.“`, tipp: `Die Zakat ist eine der fünf Säulen. Kann sie dann nichts mit dem Glauben zu tun haben?` },
+          { text: `„Mein Besitz gehört am Ende Gott. Die Pflicht erinnert mich daran, zu teilen.“`, richtig: true },
+          { text: `„Stimmt. Darum zählen im Islam nur freiwillige Spenden.“`, tipp: `Freiwillige Spenden gibt es im Islam auch. Aber welche Abgabe gehört zu den fünf Säulen?` }
         ],
         tipps: [
-          `Neben dem Korb steht kein Preis.`,
-          `Bei der Kollekte rechnet niemand nach.`
+          `Überlegt, warum es für Frau Yıldız überhaupt eine Pflicht gibt.`,
+          `Wem gehört Besitz nach islamischem Glauben?`
         ],
-        erklaerung: `Zakat ist ein fester Teil, meist 2,5 Prozent. Bei der Kollekte entscheidet jeder selbst.`
+        erklaerung: `Beide wollen teilen, begründen es aber verschieden. Die Pflicht sorgt dafür, dass Arme nicht von der Laune anderer abhängen. Bei der Kollekte kommt es darauf an, gern zu geben. Was überzeugt euch mehr?`
       }
     },
 
@@ -703,10 +703,10 @@ const INHALTE = {
           anleitung3d: `Tippt die Platzkarten an und stellt dort einen Teller hin.`,
           antworten: [
             { text: `ein kleines Kind`, richtig: true, fehlt: `Es fehlt noch jemand, der zu jung zum Fasten ist.` },
-            { text: `ein gesunder Erwachsener`, tipp: `Wer erwachsen und gesund ist, für den gilt das Fasten.` },
+            { text: `ein Vater im Büro`, tipp: `Die Arbeit im Büro macht müde. Gefährdet Fasten dabei die Gesundheit?` },
             { text: `eine Schwangere`, richtig: true, fehlt: `Es fehlt noch jemand, der Kraft für zwei braucht.` },
             { text: `eine Reisende`, richtig: true, fehlt: `Es fehlt noch jemand, der unterwegs ist.` },
-            { text: `eine gesunde Studentin`, tipp: `Sie ist erwachsen und gesund. Lernen ist kein Grund, nicht zu fasten.` },
+            { text: `eine Studentin`, tipp: `Sie ist erwachsen, und vom Lernen wird man nicht krank. Gilt eine Ausnahme für sie?` },
             { text: `ein Kranker`, richtig: true, fehlt: `Es fehlt noch jemand, der erst wieder gesund werden soll.` }
           ],
           urteilRichtig: `muss nicht fasten`,
@@ -726,17 +726,17 @@ const INHALTE = {
         wo: [`Geht nach vorn.`, `Es hängt am Altar und ist aus Stoff.`],
         gefunden: `Violett steht für die Wochen vor Ostern. Viele Christen verzichten dann auf etwas Bestimmtes, zum Beispiel Süßes.`,
         links: `Fasten im Ramadan`, rechts: `Fastenzeit vor Ostern`,
-        frage: `Lea isst bis Ostern keine Süßigkeiten, Emir fastet im Ramadan. Beide sitzen mittags in der Mensa. Was passiert?`,
+        frage: `Lea isst bis Ostern keine Süßigkeiten, Emir fastet im Ramadan. Lea sagt: „Dann machen wir ja dasselbe.“ Was antwortet ihr?`,
         antworten: [
-          { text: `Beide essen nichts.`, tipp: `Lea verzichtet nur auf Süßigkeiten.` },
-          { text: `Lea isst zu Mittag, Emir wartet bis zum Abend.`, richtig: true },
-          { text: `Emir isst zu Mittag, Lea wartet bis Ostern.`, tipp: `Im Ramadan isst Emir tagsüber nichts. Und Lea verzichtet nur auf Süßigkeiten.` }
+          { text: `Stimmt. Beide verzichten wochenlang und essen erst am Ende wieder normal.`, tipp: `Was tut Emir jeden Abend nach Sonnenuntergang? Und was isst Lea mittags?` },
+          { text: `Stimmt nicht. Nur bei Emir hat der Verzicht mit dem Glauben zu tun.`, tipp: `Woran denken Christen in den Wochen vor Ostern?` },
+          { text: `Stimmt zum Teil. Der Sinn ist ähnlich, die Regeln sind verschieden.`, richtig: true }
         ],
         tipps: [
-          `Worauf verzichtet Lea genau?`,
-          `Im Ramadan wird erst nach Sonnenuntergang gegessen.`
+          `Trennt zwei Fragen: Warum verzichten sie? Und wie verzichten sie?`,
+          `Wer hat die Regel selbst ausgesucht, und für wen steht sie schon fest?`
         ],
-        erklaerung: `Wer im Ramadan fastet, isst und trinkt tagsüber nichts. Christen verzichten vor Ostern oft nur auf etwas Bestimmtes.`
+        erklaerung: `Beide unterbrechen den Alltag, um an Gott zu denken. Für Emir steht fest, wann er nichts isst und trinkt. Lea hat sich selbst ausgesucht, worauf sie verzichtet.`
       }
     },
 
@@ -844,17 +844,17 @@ const INHALTE = {
         wo: [`Oben links könnt ihr zwischen Kirche und Moschee wechseln.`, `Worauf sitzt die Gemeinde? Und was steht ganz vorn?`],
         gefunden: `Bänke, Altar, Kreuz, Taufbecken und Orgel gibt es im Gebetsraum der Moschee nicht. Dort ist der Boden frei zum Beten.`,
         links: `Alle beten nach Mekka`, rechts: `Der Altar steht im Osten`,
-        frage: `Beide Räume zeigen in eine Richtung. Warum zeigen viele alte Kirchen nach Osten?`,
+        frage: `Moscheen zeigen in Kiel nach Südosten und in Südafrika nach Norden. Viele alte Kirchen zeigen in ganz verschiedenen Ländern nach Osten. Woran liegt das?`,
         antworten: [
-          { text: `Dort geht die Sonne auf.`, richtig: true },
-          { text: `Dort liegt Rom.`, tipp: `Rom liegt von hier aus im Süden.` },
-          { text: `Dort liegt die Kaaba.`, tipp: `Nach der Kaaba richten sich Muslime beim Beten, nicht Christen.` }
+          { text: `Moscheen richten sich nach einem Ort, Kirchen nach dem Sonnenaufgang.`, richtig: true },
+          { text: `Moscheen zeigen nach Mekka, Kirchen nach Jerusalem.`, tipp: `Bei Mekka stimmt es. Aber von Kiel aus liegt Jerusalem im Südosten, nicht im Osten.` },
+          { text: `Beide richten sich nach der Sonne, sie steht aber überall anders.`, tipp: `Nach der Sonne richten sich die Gebetszeiten. Wohin drehen sich Muslime beim Beten?` }
         ],
         tipps: [
           `Seht euch das große Fenster über dem Altar an. Was scheint morgens hindurch?`,
-          `Das Licht am Morgen erinnert Christen an die Auferstehung Jesu.`
+          `Zu einem Ort führt von jedem Land eine andere Richtung. Was ist dagegen überall im Osten?`
         ],
-        erklaerung: `Die aufgehende Sonne erinnert Christen an die Auferstehung Jesu. Muslime richten sich nach der Kaaba in Mekka.`
+        erklaerung: `Alle Moscheen zeigen zur Kaaba in Mekka, darum ist die Richtung in jedem Land anders. Die Sonne geht überall im Osten auf. Sie erinnert Christen an die Auferstehung Jesu.`
       }
     },
 
@@ -886,13 +886,13 @@ const INHALTE = {
           spalten: [`Gott ist mächtig`, `Gott ist gut`, `Gott weiß alles`],
           karten: [
             { text: `Der Allsehende`, spalte: 2, tipp: `Wer alles sieht, bekommt alles mit.` },
-            { text: `Der Starke`, spalte: 0, tipp: `Denkt an Kraft.` },
+            { text: `Der Erhabene`, spalte: 0, tipp: `Erhaben ist, wer über allem steht.` },
             { text: `Der Freund`, spalte: 1, tipp: `Wie ist ein Freund zu euch?` },
             { text: `Der Barmherzige`, spalte: 1, tipp: `Barmherzig ist, wer anderen hilft und verzeiht.` },
-            { text: `Der Allwissende`, spalte: 2, tipp: `Welches Wort steckt in dem Namen?` },
-            { text: `Der König`, spalte: 0, tipp: `Was hat ein König, was andere nicht haben?` },
-            { text: `Der Mächtige`, spalte: 0, tipp: `Welches Wort steckt in dem Namen?` },
-            { text: `Der Gütige`, spalte: 1, tipp: `Welches kurze Wort steckt in „Güte“?` },
+            { text: `Der Zeuge`, spalte: 2, tipp: `Ein Zeuge war dabei. Was kann er deshalb?` },
+            { text: `Der König`, spalte: 0, tipp: `Ein König herrscht. Welche Seite von Gott zeigt sich darin?` },
+            { text: `Der Bezwinger`, spalte: 0, tipp: `Niemand kann ihm widerstehen. Geht es um Güte, um Wissen oder um etwas anderes?` },
+            { text: `Der Versorger`, spalte: 1, tipp: `Er gibt, was man zum Leben braucht. Welche Seite von Gott zeigt sich darin?` },
             { text: `Der Allhörende`, spalte: 2, tipp: `Wer alles hört, dem entgeht nichts.` }
           ],
           tipps: [
@@ -929,17 +929,17 @@ const INHALTE = {
         gefunden: `„Der HERR ist mein Hirte“, so beginnt der Psalm. Die Bibel hat viele Bilder für Gott: Hirte, Burg, Licht, Vater.`,
         namen: [`Der Barmherzige`, `Der Schöpfer`, `Der Vergebende`, `Der Freund`],
         links: `99 schöne Namen`, rechts: `viele Bilder aus der Bibel`,
-        frage: `Welchen Satz können Christen und Muslime beide sagen?`,
+        frage: `99 Namen im Islam, viele Bilder in der Bibel. Warum begnügen sich beide Religionen nicht mit einem einzigen Wort für Gott?`,
         antworten: [
-          { text: `Gott ist unser Vater.`, tipp: `„Der Vater“ gehört nicht zu den 99 Namen.` },
-          { text: `Gott hat genau 99 Namen.`, tipp: `Die 99 Namen gehören zum Islam. Die Bibel zählt ihre Bilder für Gott nicht.` },
-          { text: `Kein Wort kann Gott ganz beschreiben.`, richtig: true }
+          { text: `Jeder Name stand früher für einen anderen Gott.`, tipp: `Beide Religionen glauben an einen einzigen Gott. Alle Namen meinen denselben.` },
+          { text: `Jedes Wort zeigt nur eine Seite. Keines beschreibt Gott ganz.`, richtig: true },
+          { text: `Wer alle Namen und Bilder kennt, hat Gott verstanden.`, tipp: `Davor hat der Gelehrte al-Ghazali gewarnt: Namen aufzählen heißt noch nicht verstehen.` }
         ],
         tipps: [
-          `Einen der Namen habt ihr vorhin in die Kirche gebracht.`,
-          `Warum gibt es so viele Namen und Bilder und nicht nur eines?`
+          `Ist Gott für den Psalmdichter wirklich eine Burg? Was will er damit sagen?`,
+          `Stellt euch vor, ihr dürftet einen Menschen nur mit einem einzigen Wort beschreiben.`
         ],
-        erklaerung: `Im Islam gibt es 99 schöne Namen, in der Bibel viele Bilder. Jedes zeigt nur eine Seite von Gott.`
+        erklaerung: `Ein Hirte sorgt, ein Richter urteilt, eine Burg schützt. Erst zusammen ergeben die Worte ein Bild, und für Christen und Muslime bleibt Gott größer als alle Worte.`
       }
     },
 
@@ -1002,17 +1002,17 @@ const INHALTE = {
         wo: [`Es ist ein erhöhter Platz, wie der Minbar in der Moschee.`, `Schaut vorn rechts neben den Altar.`],
         gefunden: `Das ist die Kanzel. Hier wird die Predigt gehalten, genau wie auf dem Minbar.`,
         links: `Minbar`, rechts: `Kanzel`,
-        frage: `Der Imam und die Pastorin sind Nachbarn. An welchen Tagen predigen sie meistens?`,
+        frage: `Jemand sagt: „Der Freitag ist für Muslime das, was der Sonntag für Christen ist.“ Was haltet ihr davon?`,
         antworten: [
-          { text: `beide am Sonntag`, tipp: `Für die Pastorin stimmt das. Muslime treffen sich aber an einem anderen Tag.` },
-          { text: `der Imam am Freitag, die Pastorin am Sonntag`, richtig: true },
-          { text: `der Imam am Samstag, die Pastorin am Freitag`, tipp: `Der Freitag stimmt, aber nicht für die Pastorin.` }
+          { text: `Das stimmt genau: Beide Religionen verlangen an ihrem Tag völlige Ruhe von der Arbeit.`, tipp: `Der Koran ruft dazu auf, den Handel für das Gebet zu unterbrechen. Gilt das für den ganzen Tag?` },
+          { text: `Das stimmt zum Teil: Gepredigt wird an beiden Tagen, aber der Freitag muss kein Ruhetag sein.`, richtig: true },
+          { text: `Das stimmt nicht: Freitags betet jeder für sich, und niemand hält eine Predigt.`, tipp: `Wozu braucht die Moschee dann einen Minbar?` }
         ],
         tipps: [
-          `Wann treffen sich Muslime zum gemeinsamen Gebet? Das stand am Anfang der Station.`,
-          `Für Christen ist der Sonntag der wichtigste Tag der Woche.`
+          `Vergleicht zuerst, was in Moschee und Kirche geschieht, und dann den Rest des Tages.`,
+          `Viele Muslime in Deutschland nutzen für das Freitagsgebet ihre Mittagspause.`
         ],
-        erklaerung: `Muslime treffen sich freitags zum gemeinsamen Gebet, Christen meistens am Sonntag.`
+        erklaerung: `An beiden Tagen kommt die Gemeinde zusammen und hört eine Predigt. Nach dem Freitagsgebet darf man wieder arbeiten. Der Sonntag erinnert Christen an die Auferstehung Jesu und ist bei uns ein Ruhetag.`
       }
     },
 
@@ -1116,17 +1116,17 @@ const INHALTE = {
         wo: [`Sie liegt dort, wo alle hinschauen.`, `Geht nach vorn und schaut auf den Altar.`],
         gefunden: `Die Bibel liegt auf dem Altar. Jesus und Maria kommen in beiden Büchern vor.`,
         links: `Koran auf dem Buchständer`, rechts: `Bibel auf dem Altar`,
-        frage: `Christen glauben, dass Jesus Gottes Sohn ist. Was glauben Muslime über Jesus?`,
+        frage: `Für Muslime zeigt sich Gott vor allem im Koran. Wo zeigt er sich für Christen vor allem?`,
         antworten: [
-          { text: `Er ist ein wichtiger Prophet.`, richtig: true },
-          { text: `Er hat den Koran geschrieben.`, tipp: `Für Muslime ist der Koran Gottes Wort. Mohammed trug ihn vor, nicht Jesus.` },
-          { text: `Er kommt in ihrem Buch nicht vor.`, tipp: `Doch. Im Koran heißt er Isa.` }
+          { text: `in der Bibel, denn Gott hat sie Wort für Wort diktiert`, tipp: `Die Bibel ist für Christen sehr wichtig. Aber wie viele Menschen haben an ihr geschrieben?` },
+          { text: `in den Propheten, denn Jesus ist für Christen einer von ihnen`, tipp: `So sehen Muslime Isa. Was sagen Christen über Jesus, das Muslime nicht sagen?` },
+          { text: `in Jesus, denn in ihm ist Gott für sie Mensch geworden`, richtig: true }
         ],
         tipps: [
-          `Welcher Name aus dem Koran gehörte zu Jesus?`,
-          `Isa steht in einer Reihe mit Ibrahim und Musa.`
+          `Was feiern Christen an Weihnachten?`,
+          `Dem Buch auf der einen Seite steht auf der anderen kein Buch gegenüber.`
         ],
-        erklaerung: `Im Koran heißt er Isa. Für Muslime ist er ein wichtiger Prophet, aber nicht Gottes Sohn.`
+        erklaerung: `Darum kann man Koran und Bibel nicht einfach gleichsetzen. Christen nennen Jesus Gottes Sohn. Für Muslime ist Isa ein wichtiger Prophet, aber nicht Gottes Sohn.`
       }
     }
   }
